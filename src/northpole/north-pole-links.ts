@@ -77,6 +77,10 @@ export function northPoleLinks(level: string): readonly OutboundLink[] {
   return links ? httpsOnly(links).map((link) => ({ ...link, href: tagged(link.href, level) })) : [];
 }
 
+/** The links a place's panel shows: all of them but those only its game opens, such as the Academy's pretend booths. */
+export const panelLinks = (place: string): readonly OutboundLink[] =>
+  northPoleLinks(place).filter((link) => link.panel !== false);
+
 /**
  * Which place a panel's links come from: a level's own panel, a landmark's
  * room, one of a level's squares, or an attraction with links of its own. The links themselves come from

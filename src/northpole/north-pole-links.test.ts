@@ -5,6 +5,7 @@ import {
   linksHome,
   NORTH_POLE_LINKS,
   northPoleLinks,
+  panelLinks,
   visitablePlace,
 } from './north-pole-links';
 import { isNorthPoleLevel } from './north-pole-levels';
@@ -169,6 +170,8 @@ describe("the Academy's pretend booths", () => {
         .slice(0, 5)
         .some((link) => 'panel' in link),
     ).toBe(false);
+    expect(panelLinks('the-academy')).toEqual(academy().slice(0, 5));
+    expect(panelLinks('the-studio')).toEqual(northPoleLinks('the-studio'));
   });
 
   it('open the booth form filled in with the booth, its look and its name', () => {
