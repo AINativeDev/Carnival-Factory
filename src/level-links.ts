@@ -4,11 +4,11 @@
  * fixed list (`northpole/north-pole-links.ts`); each is built with DOM calls,
  * never as HTML, and opens in a new tab (ADR 0038).
  */
-import { northPoleLinks } from './northpole/north-pole-links';
+import { panelLinks } from './northpole/north-pole-links';
 
 /** Puts the links of `home`, if it's a North Pole level with any, right after `description`. */
 export function showLevelLinks(description: Element, home: string | undefined) {
-  const links = home ? northPoleLinks(home) : [];
+  const links = home ? panelLinks(home) : [];
   if (!links.length) return;
   const row = document.createElement('p');
   row.className = 'level-links';

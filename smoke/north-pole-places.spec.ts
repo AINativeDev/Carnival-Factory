@@ -3,7 +3,7 @@ import { expect, test, type Page } from './coverage';
 import theAcademy from '../carnival/levels/the-academy/level';
 import theStudio from '../carnival/levels/the-studio/level';
 import { levelWorld, type NorthPoleLevel } from '../src/northpole/level';
-import { northPoleLinks } from '../src/northpole/north-pole-links';
+import { panelLinks } from '../src/northpole/north-pole-links';
 import { stillCamera, walkToDoor } from './level-walk';
 
 /**
@@ -38,7 +38,8 @@ function watch(page: Page) {
 /** Checks a panel's links out: each a button with its label, to its https address, in a new tab. */
 async function expectLinks(page: Page, panel: string, id: string) {
   const links = page.locator(`${panel} .level-links a.level-link`);
-  const expected = northPoleLinks(id);
+  // The links its game alone opens, such as the Academy's pretend booths, stay off the panel.
+  const expected = panelLinks(id);
   expect(expected.length).toBeGreaterThan(0);
   await expect(links).toHaveCount(expected.length);
   for (const [n, { label, href }] of expected.entries()) {

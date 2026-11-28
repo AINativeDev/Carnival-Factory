@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderMap } from './map-page';
 import { switchFlags } from './test-support/feature-flags';
 import { whenNamed } from './map-page-markup';
-import { visit } from './page';
+import { NUDGE } from './nudge';
+import { closeCard, visit } from './page';
 import {
   lastHud,
   lastMap,
@@ -94,9 +95,11 @@ describe('renderMap', () => {
     expect(page.app.querySelector('.hud-overview')?.textContent).toBe('Show the whole island');
 
     visit(page, 'booth', 'ana', false);
+    const focus = vi.spyOn(page.app.querySelector('canvas') ?? document.body, 'focus');
     click(page, '.hud-back');
     expect(lastHud().close).toHaveBeenCalled();
-    expect(document.activeElement).toBe(page.app.querySelector('canvas'));
+    // Back on the map, without the page jumping to the canvas.
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 
   it('features the ferris wheel in the Booths panel, and stops it with the map', () => {
@@ -116,6 +119,45 @@ describe('renderMap', () => {
     expect(panel?.stop).toHaveBeenCalled();
     expect(pending.stop).toHaveBeenCalled();
     expect(page.panel).toBeUndefined();
+  });
+});
+
+describe('the nudge to build your own, on the map', () => {
+  it('walks the player to the nearest free spot from its Show me, after a booth enjoyed', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    localStorage.clear();
+    const page = newPage();
+    renderMap(page);
+    vi.advanceTimersByTime(NUDGE.settle);
+    visit(page, 'booth', 'ana', false);
+    vi.advanceTimersByTime(NUDGE.inside);
+    closeCard(page, false);
+    vi.advanceTimersByTime(NUDGE.delay);
+    const focus = vi.spyOn(page.app.querySelector('canvas') ?? document.body, 'focus');
+    page.app.querySelector<HTMLButtonElement>('.nudge-go')?.click();
+    expect(lastMap().claimNextDoor).toHaveBeenCalledOnce();
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    page.stop?.();
+    expect(page.nudge).toBeUndefined();
+    vi.useRealTimers();
+  });
+});
+
+describe('the nudge, for someone with a booth of their own', () => {
+  it('never shows once the visitor said which booth is theirs', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    localStorage.clear();
+    const page = newPage();
+    renderMap(page);
+    Object.assign(page.panel ?? {}, { me: 'ana' });
+    vi.advanceTimersByTime(NUDGE.settle);
+    visit(page, 'booth', 'ana', false);
+    vi.advanceTimersByTime(NUDGE.inside);
+    closeCard(page, false);
+    vi.advanceTimersByTime(NUDGE.delay);
+    expect(page.app.querySelector('.nudge')).toBeNull();
+    page.stop?.();
+    vi.useRealTimers();
   });
 });
 
