@@ -393,6 +393,31 @@
         }
       }
     },
+    "implement-tessl-docs": {
+      "on": [
+        "github:issues.labeled"
+      ],
+      "when": {
+        "event.label.name": "tessl",
+        "event.sender.id": {
+          "in": [
+            41898282
+          ]
+        },
+        "event.issue.labels.*.name": {
+          "any": {
+            "equals": "tessl-docs"
+          }
+        }
+      },
+      "action": {
+        "use": "implement",
+        "inputs": {
+          "GITHUB_ISSUE_LABEL": "tessl",
+          "GITHUB_ISSUE_NUMBER": "{{ event.issue.number }}"
+        }
+      }
+    },
     "implement-booth-by-maintainer": {
       "on": [
         "github:issues.labeled"

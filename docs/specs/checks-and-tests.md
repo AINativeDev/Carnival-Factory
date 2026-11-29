@@ -50,6 +50,13 @@ What runs on every pull request, and what each check guarantees.
   updates the open one; the implement loop removes them
   ([ADR 0068](../adr/0068-override-cleanup.md); enforced by:
   scripts/override-check.test.ts).
+- Every day `.github/workflows/tessl-docs.yml` reads Tessl's two changelog
+  feeds and the reference pages this factory is built on, against
+  `docs/tessl-docs/seen.json`. When something is new it files one "Tessl docs
+  changed: what to adopt" issue, labelled `tessl-docs` and `tessl`, or updates
+  the open one; the implement loop proposes what to adopt and records what it
+  saw ([ADR 0069](../adr/0069-follow-tessl-docs.md); enforced by:
+  scripts/tessl-docs.test.ts).
 - Claude Code hooks (`.claude/settings.json`) check each file an agent edits,
   and run types, Knip and the tests before it finishes. When the installed packages
   don't match `package-lock.json`, the Stop hook says only that, and asks for
