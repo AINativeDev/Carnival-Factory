@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { DEBT_TITLE } from './mutation-debt';
 import { mutatedFiles } from './mutation-score';
 
 /**
@@ -47,5 +48,39 @@ describe('the weekly mutation run', () => {
     ];
     expect(mutatedFiles(helpers)).toEqual([]);
     expect(mutatedFiles(['src/a.test.ts', 'src/a.d.ts', 'src/a.ts'])).toEqual(['src/a.ts']);
+  });
+});
+
+describe('the ticket a failing weekly run files', () => {
+  const debtJob = weekly.slice(weekly.indexOf('  debt:'));
+  const tessl = JSON.parse(read('tessl.json')) as {
+    triggers: Record<
+      string,
+      { on: string[]; when: Record<string, unknown>; action: { use: string } }
+    >;
+  };
+
+  it('is filed only from main, once a part fails, with the title the script gives it', () => {
+    expect(debtJob).toContain("if: failure() && github.ref == 'refs/heads/main'");
+    expect(debtJob).toContain('needs: mutation');
+    expect(debtJob).toContain(`--title '${DEBT_TITLE}'`);
+    // A later run updates the open issue rather than filing another.
+    expect(debtJob).toContain('gh issue list --label mutation-debt --state open');
+    expect(debtJob.indexOf('--add-label mutation-debt')).toBeLessThan(
+      debtJob.indexOf('--add-label tessl'),
+    );
+  });
+
+  it("starts the implement loop only for GitHub Actions' own bot, by its numeric id, on that ticket", () => {
+    const trigger = Object.entries(tessl.triggers).find(
+      ([name]) => name === 'implement-mutation-debt',
+    )?.[1];
+    expect(trigger?.on).toEqual(['github:issues.labeled']);
+    expect(trigger?.when).toEqual({
+      'event.label.name': 'tessl',
+      'event.sender.id': { in: [41898282] },
+      'event.issue.labels.*.name': { any: { equals: 'mutation-debt' } },
+    });
+    expect(trigger?.action.use).toBe('implement');
   });
 });
