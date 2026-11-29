@@ -64,8 +64,11 @@ A booth is one participant's square on the map: the folder
   scripts/square-code.test.ts).
 - Pull requests from outside the repository are closed with a pointer to the
   issue forms, unless the author has write access; the factory's `tessl/`
-  branches are left alone (enforced by:
-  .github/workflows/outside-pull-requests.yml).
+  branches are left alone, and so are Dependabot's `dependabot/` branches of
+  this repository, known by its numeric user id
+  ([ADR 0060](../adr/0060-dependabot.md); enforced by:
+  .github/workflows/outside-pull-requests.yml,
+  scripts/outside-pull-requests.test.ts).
 
 ## Where it lives
 
