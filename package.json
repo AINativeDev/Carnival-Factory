@@ -50,5 +50,10 @@
   },
   "allowScripts": {
     "fsevents@2.3.3": true
+  },
+  "overrides": {
+    "minimatch": "^11.0.9",
+    "qs": "^6.17.1",
+    "katex": "^0.19.1"
   }
 }
