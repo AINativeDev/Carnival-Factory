@@ -17,8 +17,8 @@ Tap to play, and the visitor gets their ATTENDEE badge, dropping in on its
 lanyard. Then attendees put their hands up round the hall, each with a
 question in a bubble and a bar that runs down while they wait.
 
-- Tap a question about building software with AI (agents, specs, skills,
-  evals, context, tests) to pass its asker the mic. The mic flies to them from
+- Tap a question about building software with AI (loops, skills, software
+  factories, risk, code review, specs and evals) to pass its asker the mic. The mic flies to them from
   its stand in the aisle, they jump up cheering, and the clap and the glow of
   everyone's badges spread out from there. A quick answer scores more, and the
   hype meter fills.
@@ -28,7 +28,8 @@ question in a bubble and a bar that runs down while they wait.
 
 The screen shows the talk on now. Each good question adds one of its points to
 the slide, and every five the hall claps the next speaker on: six talks in
-all. As the keynote goes on, questions come quicker, wait less and stray off
+all: loops, skills, software factories, risk, the code review bottleneck,
+and evals. As the keynote goes on, questions come quicker, wait less and stray off
 topic more often. The talks are examples of the topics, not the real
 programme, and name nobody.
 

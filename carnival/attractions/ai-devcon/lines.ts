@@ -5,18 +5,18 @@
  * bubble reads at a glance.
  */
 export const ON_TOPIC = [
-  'How do agents run tests?',
-  'Spec first, then code?',
-  'What makes a good eval?',
-  'How much context?',
-  'Can a skill run a script?',
-  'Who reviews agent PRs?',
-  'How do you test prompts?',
-  'When should agents ask?',
+  'What starts a loop?',
   'How do I write a skill?',
+  'Can a skill run a script?',
+  'What makes a factory?',
+  'Where do the gates go?',
+  'How do you score risk?',
+  'When must a person look?',
+  'Can review keep up?',
+  'What is a review lens?',
+  'Who fixes the findings?',
   'Evals in CI?',
-  'What goes in a spec?',
-  'How do agents plan?',
+  'Spec first, then code?',
 ] as const;
 
 /** Fair questions, but not for this keynote: leave them be. */

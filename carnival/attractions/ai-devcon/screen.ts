@@ -116,7 +116,13 @@ function slide(ctx: CanvasRenderingContext2D, answered: number, time: number, si
     if (k < shown) {
       ctx.fillStyle = colors.mint;
       ctx.fillRect(SCREEN.x + 7, y - 1, 2, 2);
-      words(ctx, point, SCREEN.x + 11, y, { size: 2.5, color: colors.text, align: 'left' });
+      // Kept inside the screen, however long the point.
+      words(ctx, point, SCREEN.x + 11, y, {
+        size: 2.5,
+        color: colors.text,
+        align: 'left',
+        max: SCREEN.w - 14,
+      });
     } else {
       ctx.fillStyle = colors.muted;
       ctx.globalAlpha *= 0.25;
