@@ -8,7 +8,10 @@ name: Outside pull requests
 # closed; if that check fails, the job fails and the pull request stays open.
 # It runs on pull_request_target and never checks out or runs the pull
 # request's code: it only reads the event and calls the API. The factory's own
-# pull requests, from tessl/ branches of this repository, are left alone.
+# pull requests, from tessl/ branches of this repository, are left alone, and
+# so are Dependabot's, from dependabot/ branches of this repository, known by
+# its numeric user id (ADR 0060): it can't write here, so without this every
+# update it opened was closed at once.
 on:
   pull_request_target:
     types: [opened, reopened]
@@ -21,7 +24,10 @@ jobs:
     if: >-
       !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association) &&
       !(github.event.pull_request.head.repo.full_name == github.repository &&
-        startsWith(github.event.pull_request.head.ref, 'tessl/'))
+        startsWith(github.event.pull_request.head.ref, 'tessl/')) &&
+      !(github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.id == 49699333 &&
+        startsWith(github.event.pull_request.head.ref, 'dependabot/'))
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
