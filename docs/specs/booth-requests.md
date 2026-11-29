@@ -59,6 +59,13 @@ accepted ones.
 - The latest request wins. Accepting one closes the author's older open
   requests of that kind; a superseded request's pull request never merges on
   its own.
+- Every action and trigger in `tessl.json` has a `description`, 20 to 4096
+  characters, and every action exactly one group tag: `booth-requests`,
+  `levels`, `pull-request-care`, `platform-and-maintenance` or `community`,
+  listed in that order. `tessl loop validate` runs on every pull request that
+  changes the file ([ADR 0070](../adr/0070-tessl-json-described-and-grouped.md);
+  enforced by: scripts/tessl-json.test.ts,
+  .github/workflows/validate-tessl.yml).
 - Factory actions in `tessl.json`, by trigger:
   - `tessl` added by the Tessl App to a `booth-request`: `implement-booth`.
     Only a booth request reaches the booth builder, so a ticket the Tessl App

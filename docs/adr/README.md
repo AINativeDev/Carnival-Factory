@@ -115,3 +115,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0067](0067-overrides-for-dev-tool-advisories.md) | npm overrides for advisories in the development tools | Accepted |
 | [0068](0068-override-cleanup.md) | A weekly run files a ticket when an override can go | Accepted |
 | [0069](0069-follow-tessl-docs.md) | A daily run follows Tessl's docs and suggests what to adopt | Accepted |
+| [0070](0070-tessl-json-described-and-grouped.md) | Every loop in tessl.json is described and grouped | Accepted |
