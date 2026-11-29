@@ -37,6 +37,13 @@ What runs on every pull request, and what each check guarantees.
   locally (enforced by: scripts/mutation-score.test.ts,
   scripts/mutation-setup.test.ts, scripts/mutation-check.ts,
   scripts/baselines-shrink.ts).
+- Every day `.github/workflows/tessl-docs.yml` reads Tessl's two changelog
+  feeds and the reference pages this factory is built on, against
+  `docs/tessl-docs/seen.json`. When something is new it files one "Tessl docs
+  changed: what to adopt" issue, labelled `tessl-docs` and `tessl`, or updates
+  the open one; the implement loop proposes what to adopt and records what it
+  saw ([ADR 0069](../adr/0069-follow-tessl-docs.md); enforced by:
+  scripts/tessl-docs.test.ts).
 - Claude Code hooks (`.claude/settings.json`) check each file an agent edits,
   and run types, Knip and the tests before it finishes. When the installed packages
   don't match `package-lock.json`, the Stop hook says only that, and asks for
