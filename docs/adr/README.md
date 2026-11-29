@@ -112,3 +112,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0064](0064-keys-inside-a-square.md) | A square hears the arrows, Enter and Space while someone is inside | Accepted |
 | [0065](0065-nudge-to-build-your-own.md) | A well-timed nudge to build your own, and the Academy's ticket as a real request | Accepted |
 | [0067](0067-overrides-for-dev-tool-advisories.md) | npm overrides for advisories in the development tools | Accepted |
+| [0068](0068-override-cleanup.md) | A weekly run files a ticket when an override can go | Accepted |
