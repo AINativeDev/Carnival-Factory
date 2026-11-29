@@ -1,0 +1,26 @@
+name: Validate tessl.json
+
+# Tessl's own validator on every change to tessl.json
+# (docs/adr/0070-tessl-json-described-and-grouped.md): a file the Tessl service
+# would refuse fails the pull request, instead of quietly stopping every loop.
+# It checks the file only, with no Tessl login.
+on:
+  pull_request:
+    paths:
+      - tessl.json
+      - .github/workflows/validate-tessl.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install the Tessl CLI
+        uses: tesslio/setup-tessl@v2
+      - name: Validate the actions and triggers
+        run: tessl loop validate
