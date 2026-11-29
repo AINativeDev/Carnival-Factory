@@ -41,9 +41,8 @@ export function codeSpan(text: string, max = 80): string {
 
 /** Every report's files together: the weekly run's four parts each mutate their own. */
 export function mergeReports(reports: readonly DetailedReport[]): DetailedReport {
-  return {
-    files: Object.assign({}, ...reports.map((report) => report.files)) as DetailedReport['files'],
-  };
+  // Own properties only, so no key in a report can reach an object's prototype.
+  return { files: Object.fromEntries(reports.flatMap((report) => Object.entries(report.files))) };
 }
 
 /** The lines for one file under its bar: its problem, then the changes the tests miss, by line. */
@@ -82,7 +81,8 @@ export function debtIssue(
   const sections = Object.entries(report.files)
     .sort(([a], [b]) => a.localeCompare(b))
     .flatMap(([file, entry]) => {
-      const [problem] = mutationProblems(scoresOf({ files: { [file]: entry } }), debts, new Set());
+      const one = { files: Object.fromEntries([[file, entry]]) };
+      const [problem] = mutationProblems(scoresOf(one), debts, new Set());
       return problem ? [fileSection(file, problem, entry.mutants)] : [];
     });
   if (!sections.length) return undefined;
