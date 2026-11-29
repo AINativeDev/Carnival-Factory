@@ -168,6 +168,9 @@
       "agent": "claude",
       "model": "claude-sonnet-5-5",
       "skill": "file:plugins/north-pole#welcome-feedback",
+      "git": {
+        "depth": 1
+      },
       "concurrency": {
         "keys": [
           {
