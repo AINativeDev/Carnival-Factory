@@ -1,0 +1,8 @@
+# Snyk (https://snyk.io) policy file
+# Test files never ship: their made-up keys, logins and storage names aren't
+# secrets, so Snyk Code leaves them out. Everything else, scripts/ included, is
+# scanned: some scripts read text participants wrote.
+version: v1.25.0
+exclude:
+  global:
+    - '**/*.test.ts'
