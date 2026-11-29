@@ -60,8 +60,10 @@ accepted ones.
   requests of that kind; a superseded request's pull request never merges on
   its own.
 - Factory actions in `tessl.json`, by trigger:
-  - `tessl` added by the Tessl App to an issue without `level-request`:
-    `implement-booth`.
+  - `tessl` added by the Tessl App to a `booth-request`: `implement-booth`.
+    Only a booth request reaches the booth builder, so a ticket the Tessl App
+    files for anything else, such as one from Turn findings into tickets,
+    never does (enforced by: scripts/tessl-routing.test.ts).
   - `tessl` added by the Tessl App to a `level-request`: `implement-level`.
   - `tessl` added by a maintainer to a `booth-request`: `implement-booth`.
   - `tessl` added by a maintainer to any issue without `booth-request`:
