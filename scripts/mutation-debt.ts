@@ -5,13 +5,14 @@
  * builds the fix from it, as from any maintainer's issue, so the text is the
  * spec for that fix: plain, short, and only from our own merged code.
  *
- *   node scripts/mutation-debt.ts <report.json>... > issue.md
+ *   node scripts/mutation-debt.ts > issue.md
  *
- * prints nothing, and exits 0, when every file is at its bar.
+ * reads every part's report from reports/parts/<part>/mutation.json, where the
+ * workflow downloads them, and prints nothing when every file is at its bar.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { BAR, BASELINE_FILE, mutationProblems, scoresOf } from './mutation-score.ts';
-import { safePath } from './safe-path.ts';
 
 /** One change Stryker made: what it was, where, and what the tests made of it. */
 export interface Mutant {
@@ -97,19 +98,22 @@ export function debtIssue(
   ].join('\n');
 }
 
+/** Where the weekly run downloads each part's report: a fixed folder, so no path comes from outside. */
+const PARTS = 'reports/parts';
+
 /* v8 ignore start -- the command line: the disk and the console */
 if (process.argv[1]?.endsWith('mutation-debt.ts')) {
-  // Each report path comes from the command line: only one inside the repository or a temporary folder is read.
-  // deepcode ignore PT: safePath (scripts/safe-path.ts, tested) throws for any path outside the repository and the temporary folders before it's read.
-  const readJson = (file: string): unknown => JSON.parse(readFileSync(safePath(file), 'utf8'));
-  const report = mergeReports(
-    process.argv.slice(2).map((file) => readJson(file) as DetailedReport),
-  );
+  const readJson = (file: string): unknown => JSON.parse(readFileSync(file, 'utf8'));
+  const parts = existsSync(PARTS) ? readdirSync(PARTS) : [];
+  const reports = parts
+    .map((part) => join(PARTS, part, 'mutation.json'))
+    .filter((file) => existsSync(file))
+    .map((file) => readJson(file) as DetailedReport);
   const debts = existsSync(BASELINE_FILE)
     ? (readJson(BASELINE_FILE) as Record<string, number>)
     : {};
   const run = `${process.env.GITHUB_SERVER_URL ?? ''}/${process.env.GITHUB_REPOSITORY ?? ''}/actions/runs/${process.env.GITHUB_RUN_ID ?? ''}`;
-  const issue = debtIssue(report, debts, run);
+  const issue = debtIssue(mergeReports(reports), debts, run);
   if (issue) process.stdout.write(`${issue}\n`);
 }
 /* v8 ignore stop */

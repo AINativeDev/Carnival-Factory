@@ -101,7 +101,7 @@ jobs:
             echo "No part wrote a report: the run failed before mutating, so no issue."
             exit 0
           fi
-          node scripts/mutation-debt.ts "${reports[@]}" > "$RUNNER_TEMP/debt.md"
+          node scripts/mutation-debt.ts > "$RUNNER_TEMP/debt.md"
           if [ ! -s "$RUNNER_TEMP/debt.md" ]; then
             echo "Every file is at its bar: the run failed for another reason, so no issue."
             exit 0
