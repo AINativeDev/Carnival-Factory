@@ -20,13 +20,13 @@ jobs:
       matrix:
         include:
           - part: northpole-a-l
-            mutate: 'src/northpole/[a-l]*.ts,!**/*.test.ts,!**/*.d.ts'
+            mutate: 'src/northpole/[a-l]*.ts'
           - part: northpole-m-z
-            mutate: 'src/northpole/[m-z]*.ts,!**/*.test.ts,!**/*.d.ts'
+            mutate: 'src/northpole/[m-z]*.ts'
           - part: src-and-lint
-            mutate: 'src/*.ts,lint/**/*.ts,!**/*.test.ts,!**/*.d.ts'
+            mutate: '{src/*.ts,lint/**/*.ts}'
           - part: scripts
-            mutate: 'scripts/**/*.ts,!**/*.test.ts,!**/*.d.ts'
+            mutate: 'scripts/**/*.ts'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
@@ -47,12 +47,17 @@ jobs:
           path: reports/stryker-incremental-${{ matrix.part }}.json
           key: mutation-${{ matrix.part }}-${{ github.run_id }}
           restore-keys: mutation-${{ matrix.part }}-
+      # The part goes to stryker.config.mjs, which keeps the tests' own helpers
+      # out of every part. Stryker runs without GitHub's own variables, so the
+      # tests don't report to GitHub: every mutant they kill would add an
+      # annotation and a line to the job summary, past its 1 MB limit. A step
+      # can't override GITHUB_* in its env, so they're unset for the one command.
       - name: Mutate ${{ matrix.part }}
         env:
-          MUTATE: ${{ matrix.mutate }}
+          MUTATE_PART: ${{ matrix.mutate }}
           PART: ${{ matrix.part }}
         run: |
-          npx stryker run --mutate "$MUTATE" --incremental \
+          env -u GITHUB_ACTIONS -u GITHUB_STEP_SUMMARY npx stryker run --incremental \
             --incrementalFile "reports/stryker-incremental-$PART.json"
           node scripts/mutation-check.ts
       # The report, to see which changes the tests miss, file by file.
