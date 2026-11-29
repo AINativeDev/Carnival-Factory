@@ -37,6 +37,14 @@ What runs on every pull request, and what each check guarantees.
   locally (enforced by: scripts/mutation-score.test.ts,
   scripts/mutation-setup.test.ts, scripts/mutation-check.ts,
   scripts/baselines-shrink.ts).
+- Overrides in `package.json` pin fixed versions of packages the tools pull in
+  ([ADR 0067](../adr/0067-overrides-for-dev-tool-advisories.md)). Every Monday
+  `.github/workflows/maintenance.yml` checks whether each is still needed, and
+  when every package pulling one in accepts a fixed version on its own, files
+  one "Overrides that can go" issue, labelled `override-cleanup` and `tessl`, or
+  updates the open one; the implement loop removes them
+  ([ADR 0068](../adr/0068-override-cleanup.md); enforced by:
+  scripts/override-check.test.ts).
 - Every day `.github/workflows/tessl-docs.yml` reads Tessl's two changelog
   feeds and the reference pages this factory is built on, against
   `docs/tessl-docs/seen.json`. When something is new it files one "Tessl docs
