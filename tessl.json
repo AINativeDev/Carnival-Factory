@@ -401,8 +401,8 @@
         "event.label.name": "tessl",
         "event.sender.id": "{{ github.tesslApp.userId }}",
         "event.issue.labels.*.name": {
-          "none": {
-            "equals": "level-request"
+          "any": {
+            "equals": "booth-request"
           }
         }
       },
