@@ -42,6 +42,14 @@ What runs on every pull request, and what each check guarantees.
   scripts/mutation-setup.test.ts, scripts/mutation-debt.test.ts,
   scripts/mutation-check.ts,
   scripts/baselines-shrink.ts).
+- Overrides in `package.json` pin fixed versions of packages the tools pull in
+  ([ADR 0067](../adr/0067-overrides-for-dev-tool-advisories.md)). Every Monday
+  `.github/workflows/maintenance.yml` checks whether each is still needed, and
+  when every package pulling one in accepts a fixed version on its own, files
+  one "Overrides that can go" issue, labelled `override-cleanup` and `tessl`, or
+  updates the open one; the implement loop removes them
+  ([ADR 0068](../adr/0068-override-cleanup.md); enforced by:
+  scripts/override-check.test.ts).
 - Claude Code hooks (`.claude/settings.json`) check each file an agent edits,
   and run types, Knip and the tests before it finishes. When the installed packages
   don't match `package-lock.json`, the Stop hook says only that, and asks for
