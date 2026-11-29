@@ -100,6 +100,7 @@ export function debtIssue(
 /* v8 ignore start -- the command line: the disk and the console */
 if (process.argv[1]?.endsWith('mutation-debt.ts')) {
   // Each report path comes from the command line: only one inside the repository or a temporary folder is read.
+  // deepcode ignore PT: safePath (scripts/safe-path.ts, tested) throws for any path outside the repository and the temporary folders before it's read.
   const readJson = (file: string): unknown => JSON.parse(readFileSync(safePath(file), 'utf8'));
   const report = mergeReports(
     process.argv.slice(2).map((file) => readJson(file) as DetailedReport),
