@@ -1,6 +1,7 @@
 /**
  * The keynote's running order: six short talks on building software with AI,
- * and the conference's own facts for the closing card. The talks are the
+ * from loops and skills to software factories, risk and the code review
+ * bottleneck, and the conference's own facts for the closing card. The talks are the
  * attraction's own examples of the topics, not the real programme, and name
  * nobody. The game moves the keynote on: every few good questions the next
  * speaker comes on, and a point of the talk appears on the slide with each.
@@ -15,21 +16,15 @@ export interface Talk {
 }
 
 const FIRST: Talk = {
-  title: 'Agents that ship',
-  subtitle: 'Plan, act, check, repeat',
-  points: ['Small steps, often', 'Run the tests every loop', 'A human merges'],
-  speaker: 'an agent wrangler',
+  title: 'Loops, not prompts',
+  subtitle: 'An event wakes an agent with a skill',
+  points: ['An event starts it', 'A skill says how', 'Every result is checked'],
+  speaker: 'a loop builder',
 };
 
-/** The keynote's talks, in order. */
+/** The keynote's talks, in order: from one loop to a whole factory, and keeping it trustworthy. */
 export const TALKS: readonly Talk[] = [
   FIRST,
-  {
-    title: 'Specs before code',
-    subtitle: 'Say what it should do first',
-    points: ['Plain words, clear limits', 'Examples beat adjectives', 'Keep the spec true'],
-    speaker: 'a spec writer',
-  },
   {
     title: 'Skills for agents',
     subtitle: 'Teach a task once, reuse it',
@@ -37,22 +32,28 @@ export const TALKS: readonly Talk[] = [
     speaker: 'a skills builder',
   },
   {
+    title: 'Software factories',
+    subtitle: 'Loops chained, with gates between',
+    points: ['Small, checked steps', 'A gate after each loop', 'People steer the skills'],
+    speaker: 'a factory engineer',
+  },
+  {
+    title: 'Risk, not every line',
+    subtitle: 'Know which changes need a person',
+    points: ['Score every change', 'Low risk merges alone', 'Any doubt goes to a person'],
+    speaker: 'a risk analyst',
+  },
+  {
+    title: 'The review bottleneck',
+    subtitle: 'Agents write faster than we read',
+    points: ['Review with lenses', 'Agents fix the findings', 'People judge what matters'],
+    speaker: 'a reviewer at scale',
+  },
+  {
     title: 'Evals, not vibes',
-    subtitle: 'Measure what the model gets right',
-    points: ['A fixed set of cases', 'Score every change', 'Catch regressions early'],
+    subtitle: 'Measure what the agent gets right',
+    points: ['A spec says what to build', 'Score every change', 'Catch regressions early'],
     speaker: 'an eval enthusiast',
-  },
-  {
-    title: 'Context is the product',
-    subtitle: 'The right docs at the right time',
-    points: ['Less, but relevant', 'Docs agents can read', 'Fresh, never stale'],
-    speaker: 'a context engineer',
-  },
-  {
-    title: 'Tests keep agents honest',
-    subtitle: 'Red, green, then merge',
-    points: ['Write the test first', 'Agents run them too', 'CI has the last word'],
-    speaker: 'a test gardener',
   },
 ];
 

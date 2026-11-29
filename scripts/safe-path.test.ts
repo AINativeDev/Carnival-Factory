@@ -17,7 +17,11 @@ describe('a path a script was given', () => {
   });
 
   it('refuses one that climbs out, or an absolute one elsewhere', () => {
-    expect(() => safePath('../../etc/passwd')).toThrow(/outside the repository/);
+    // Climbing to the very top, so it's outside even when the repository's copy
+    // sits in a temporary folder, as Stryker's sandbox does under /tmp.
+    expect(() => safePath(`${'../'.repeat(root.split('/').length)}etc/passwd`)).toThrow(
+      /outside the repository/,
+    );
     expect(() => safePath('/etc/passwd')).toThrow(/outside the repository/);
     expect(() => safePath('public/../../x', [root])).toThrow(/outside the repository/);
   });

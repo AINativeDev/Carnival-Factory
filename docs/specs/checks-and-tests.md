@@ -30,9 +30,13 @@ What runs on every pull request, and what each check guarantees.
   the code files it changes in `src/`, `scripts/` and `lint/`, and each needs
   90% of the changes its tests run caught. Older files below that are frozen
   at their debt in `lint/mutation-baseline.json`, which only shrinks. The
-  whole of it runs weekly in `.github/workflows/mutation.yml`, and
-  `npm run mutation` runs it locally (enforced by: scripts/mutation-score.test.ts,
-  scripts/mutation-check.ts, scripts/baselines-shrink.ts).
+  whole of it runs weekly in `.github/workflows/mutation.yml`, in four parts
+  each given to Stryker as `MUTATE_PART`, so the config's exclusions (the
+  tests' own helpers) hold in every part, and with GitHub's own variables unset
+  so the mutant runs never overflow the job summary. `npm run mutation` runs it
+  locally (enforced by: scripts/mutation-score.test.ts,
+  scripts/mutation-setup.test.ts, scripts/mutation-check.ts,
+  scripts/baselines-shrink.ts).
 - Overrides in `package.json` pin fixed versions of packages the tools pull in
   ([ADR 0067](../adr/0067-overrides-for-dev-tool-advisories.md)). Every Monday
   `.github/workflows/maintenance.yml` checks whether each is still needed, and

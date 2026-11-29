@@ -1,5 +1,6 @@
 import { realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import process from 'node:process';
 import { join } from 'node:path';
 
 /**
@@ -17,11 +18,15 @@ export default {
   plugins: ['@stryker-mutator/vitest-runner', './lint/stryker-ignore-glob.mjs'],
   ignorers: ['import-meta-glob'],
   vitest: { configFile: 'vitest.config.ts' },
+  // The weekly run mutates one part at a time (MUTATE_PART, a glob), and the
+  // files below stay out whichever part it is: a --mutate on the command line
+  // would replace this whole list, exclusions and all.
   mutate: [
-    '{src,scripts,lint}/**/*.ts',
+    process.env.MUTATE_PART || '{src,scripts,lint}/**/*.ts',
     '!**/*.test.ts',
     '!**/*.d.ts',
     // The tests' own helpers: what they fake is the tests' business, not the site's.
+    // Keep in step with mutatedFiles in scripts/mutation-score.ts.
     '!src/test-support/**',
     '!src/northpole/sandbox-fakes.ts',
     '!scripts/merge-gate-world.ts',
