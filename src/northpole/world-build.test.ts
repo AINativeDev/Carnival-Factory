@@ -70,7 +70,9 @@ describe('buildWorld', () => {
       ['amy', 4],
       ['bob', 5],
     ]);
-    expect(world.spots.filter((p) => p.kind === 'open').map((p) => p.number)).toEqual([6, 7, 8]);
+    expect(world.spots.filter((p) => p.kind === 'open').map((p) => p.number)).toEqual([
+      6, 7, 8, 9, 10,
+    ]);
     // The site stands where the booth will, and nothing else moves.
     const landed = buildWorld(ATTRACTIONS, [...booths(4), 'amy'], undefined, {
       files: { amy: { spot: 4, issue: 7 } },
