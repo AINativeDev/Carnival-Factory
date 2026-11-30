@@ -118,11 +118,22 @@ say yes. For example:
   different: see **A picture to draw from**;
 - a character or logo someone else owns: propose an original character _in
   the spirit of_ it;
+- a real person's face, likeness or name, such as a podcast's hosts: propose
+  generic characters in the same role ("two podcast hosts"), with no names;
 - fast flashing: propose a gentle glow or a slow twinkle;
 - a stall shape the map doesn't draw, like a castle or a spaceship: propose
   the closest of the shapes it does draw (a turret for a castle), with the
   rest of the idea in the drawing on its front;
 - more than one idea, or a whole town: propose the single best scene from it.
+
+A proposal describes the experience, not only the picture, the way the
+builder will make it (plugins/north-pole/skills/build-a-booth): what the
+visitor sees in the first second, what reacts when they move or tap, and,
+when the idea leaves room, the small game they can play, with its goal. Turn
+a limit into the game where you can: "viewers can only control the volume"
+of a film with no sound becomes keeping the volume just right for the
+audience. Keep every part of the request a booth **can** do, such as a sign
+with the words the author asked for.
 
 ### A picture to draw from
 

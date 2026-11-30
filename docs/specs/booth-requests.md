@@ -141,6 +141,13 @@ accepted ones.
 - `implement-booth` and `implement-level` keep every change inside the
   author's folder and never run the smoke test (enforced by: their
   instructions in tessl.json, scripts/check-booth-ownership.ts).
+- `implement-booth`, on Opus, follows the `build-a-booth` skill first, so a
+  booth wows in its first second however short its request: a hero that
+  fills the frame, alive before any touch, a reaction to the pointer and the
+  first tap, a small game with a goal when there's room, and no real people.
+  The assessment proposes that experience, not only the picture
+  ([ADR 0072](../adr/0072-booths-wow-in-the-first-second.md); enforced by:
+  its instructions in tessl.json, review of the preview).
 
 ## Where it lives
 

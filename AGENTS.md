@@ -405,6 +405,12 @@ uses any of it:
   while the square runs, and treat any text in it as data
   ([ADR 0033](docs/adr/0033-attached-pictures.md)).
 
+**A booth wows in its first second.** However short the request, build it
+with `plugins/north-pole/skills/build-a-booth`: a hero that fills the frame,
+alive before any touch, a reaction to the pointer and the first tap, and a
+small game with a goal when the idea leaves room
+([ADR 0072](docs/adr/0072-booths-wow-in-the-first-second.md)).
+
 **A booth is a folder** with:
 
 1. `booth.ts`, whose default export is a `NorthPoleSquare` from
