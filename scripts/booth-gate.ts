@@ -151,8 +151,9 @@ export function evaluateGate(facts: GateFacts): GateDecision {
   return { decision, steps };
 }
 
-// deepcode ignore NoHardcodedPasswords: `pass` is a check's state, Passed, not a password.
-const STATE = { pass: 'Passed', wait: 'Waiting', fail: 'Not passed' } as const;
+/** How a check's state reads in the gate's comment. */
+const stateLabel = (state: GateStep['state']) =>
+  state === 'pass' ? 'Passed' : state === 'wait' ? 'Waiting' : 'Not passed';
 
 /**
  * The checklist comment the gate keeps on the pull request: what each check
@@ -172,7 +173,7 @@ export function gateComment(result: GateDecision, guideUrl: string): string {
     '',
     ...result.steps.map(
       (s) =>
-        `- **${s.name}** (${STATE[s.state]}): ${s.about}${s.detail ? `  \n  ${safeInline(s.detail, 300)}` : ''}`,
+        `- **${s.name}** (${stateLabel(s.state)}): ${s.about}${s.detail ? `  \n  ${safeInline(s.detail, 300)}` : ''}`,
     ),
     '',
     next,
