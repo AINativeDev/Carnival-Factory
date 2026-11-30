@@ -33,7 +33,7 @@ describe('a booth that replaced its construction site', () => {
     const options = northPoleOptions([], { wereSites: ['jedi4ever'] });
     const running = start({ ...options, focus: { kind: 'booth', id: 'jedi4ever' } });
     expect(fingerprint(frames(running, 10_000, 13_000, 500))).toMatchInlineSnapshot(
-      `"4f6f7437aeb6f64d (97396 calls)"`,
+      `"36c2182b81471abe (104865 calls)"`,
     );
   });
 
@@ -57,7 +57,7 @@ describe('the spot the player is at', () => {
     running.step(0);
     running.controls.claimNextDoor();
     expect(fingerprint(frames(running, 100, 700, 200))).toMatchInlineSnapshot(
-      `"e8a0681f36701ac9 (48137 calls)"`,
+      `"ec6643416c0429b3 (52369 calls)"`,
     );
   });
 
@@ -70,7 +70,7 @@ describe('the spot the player is at', () => {
     running.step(0);
     expect(running.canvas.dataset.near).toBe(`platform:${String(platform.id)}`);
     expect(fingerprint(frames(running, 100, 500, 200))).toMatchInlineSnapshot(
-      `"13a9f6a200794f2e (38469 calls)"`,
+      `"5b0aa21555ff8c5d (41679 calls)"`,
     );
   });
 });

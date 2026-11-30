@@ -31,7 +31,7 @@ import {
 } from './world-town';
 
 /** The open spots waiting for a booth, on top of the booths and the sites: there's always at least one. */
-export const OPEN_SPOTS = 3;
+export const OPEN_SPOTS = 5;
 /** How much forest grows round the edge of the town, inside the island's fence: a thin band, so the carnival fills the island. */
 const FOREST = 3;
 

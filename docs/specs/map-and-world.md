@@ -18,7 +18,7 @@ square stands on a numbered spot, and the page's hash decides what is shown.
   square, booths on 2 by 2 spots along the lanes. Each attraction stands as
   its landmark, and each booth as its stall shape, the one it chose or the
   one its id picks, so no two neighbours need look alike (ADR 0042).
-- There are always 3 free spots on top of the booths and the construction
+- There are always 5 free spots on top of the booths and the construction
   sites: each has a "Free spot" sign, its
   tag says "Free spot", and the call to action at it says "Build your booth
   here". A click, E or Enter at one opens the booth form.
