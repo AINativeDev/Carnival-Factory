@@ -77,14 +77,14 @@ describe('share pages', () => {
   });
 
   it("reads the square's own name, not an earlier object's", () => {
-    const source = `const GIFTS = [{ name: 'Stocking stuffer' }];\nconst a = {\n  id: 'gift-shop',\n  name: 'Gift Shop',\n  description: 'Gifts.',\n};`;
-    expect(readSquareInfo(source, 'gift-shop')).toEqual({
-      name: 'Gift Shop',
-      description: 'Gifts.',
+    const source = `const CUPS = [{ name: 'Marshmallow' }];\nconst a = {\n  id: 'cocoa-stand',\n  name: 'Cocoa Stand',\n  description: 'Cocoa.',\n};`;
+    expect(readSquareInfo(source, 'cocoa-stand')).toEqual({
+      name: 'Cocoa Stand',
+      description: 'Cocoa.',
     });
     // Without the id, or with one the source never sets, it reads the first.
-    expect(readSquareInfo(source).name).toBe('Stocking stuffer');
-    expect(readSquareInfo(source, 'elsewhere').name).toBe('Stocking stuffer');
+    expect(readSquareInfo(source).name).toBe('Marshmallow');
+    expect(readSquareInfo(source, 'elsewhere').name).toBe('Marshmallow');
     expect(readSquareInfo("name: 'First'").name).toBe('First');
   });
 

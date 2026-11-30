@@ -1,7 +1,7 @@
 /**
  * Each stall shape a booth may choose, drawn on its spot: the market stall, the
  * shed, the tent and the kiosk here, the cabin in `stall-cabin.ts`. `drawStall`
- * looks the shape up in `STALL_BODIES` and draws its honours over whichever it
+ * looks the shape up in `STALL_BODIES` and draws its pennant over whichever it
  * is, so a new shape is one more entry, not another branch.
  */
 import { block, quad } from './brushes';

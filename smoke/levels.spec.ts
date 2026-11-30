@@ -55,7 +55,7 @@ for (const login of logins) {
       default: NorthPoleLevel;
     };
     // Each stop is a walk, a visit of a second and a half and the way out: about 12 seconds on a
-    // laptop. A gallery of 14 items outlasts a flat two minutes, so the budget grows with the stops.
+    // laptop. A level of many squares outlasts a flat two minutes, so the budget grows with the stops.
     test.setTimeout(60_000 + 20_000 * ((level.squares?.length ?? 0) + 1));
     // The same squares the page finds: every squares/<id>/square.ts, if any.
     const folder = join(root, 'carnival', 'levels', login, 'squares');
@@ -149,7 +149,6 @@ test("a level's panel tells how it was built beside its map, clear of the way ho
     // A level unlocks once you have a booth (ADR 0048).
     await expect(panel.locator('.visit-want')).toContainText('Get a booth first, then a level');
     await expect(panel.locator('.visit-level')).toHaveAttribute('href', /02-your-level\.yml$/);
-    await expect(panel.locator('.visit-remix-link')).toBeHidden();
     const home = await page.locator('.hud-home').boundingBox();
     const box = await panel.boundingBox();
     if (!home || !box) throw new Error('The way home or the panel has no box');

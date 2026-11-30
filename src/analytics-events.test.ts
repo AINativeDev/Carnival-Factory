@@ -6,7 +6,6 @@ describe('routeEvent: what a visitor is looking at', () => {
   it('names each view of the map', () => {
     expect(routeEvent({ view: 'map' })).toEqual({ event: 'map_viewed', properties: {} });
     expect(routeEvent({ view: 'factory' })).toEqual({ event: 'factory_viewed', properties: {} });
-    expect(routeEvent({ view: 'advent' })).toEqual({ event: 'advent_viewed', properties: {} });
   });
 
   it('says which square or level was opened, by its public id', () => {

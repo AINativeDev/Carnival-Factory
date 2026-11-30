@@ -2,7 +2,7 @@
  * The panel beside a level's map: a square's visit panel (visit-hud.ts), fitted
  * to a whole level. It shows the level's name, who it's by and its description,
  * then how it was built, Share, a booth first and then a level, and More. A level has
- * no remix, no People's Choice vote and nothing to leave, and the player walks
+ * nothing to leave, and the player walks
  * on with the keys while it's open. It stands beside the map rather than over
  * it, and inside one of the level's squares, that square's own panel takes its
  * place (docs/specs/levels.md).

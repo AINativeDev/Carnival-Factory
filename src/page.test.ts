@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderMap } from './map-page';
-import { closeCard, showAdvent, showFactory, visit } from './page';
+import { closeCard, showFactory, visit } from './page';
 import { lastHud, lastMap, newPage, panels, resetFakes } from './test-support/page-fakes';
 
 vi.mock('./northpole/map', async () => (await import('./test-support/page-fakes')).mapModule);
@@ -13,7 +13,6 @@ vi.mock(
 vi.mock('./northpole/levels', async () => (await import('./test-support/page-fakes')).levelsModule);
 vi.mock('./visit-hud', async () => (await import('./test-support/page-fakes')).visitModule);
 vi.mock('./factory', async () => (await import('./test-support/page-fakes')).factoryModule);
-vi.mock('./advent', async () => (await import('./test-support/page-fakes')).adventModule);
 vi.mock('./booths-hud', async () => (await import('./test-support/page-fakes')).boothsHudModule);
 vi.mock('./pending', async () => (await import('./test-support/page-fakes')).pendingModule);
 
@@ -114,7 +113,7 @@ describe('closeCard', () => {
   });
 });
 
-describe('the factory and the advent calendar', () => {
+describe("the factory's numbers", () => {
   it('open over the map, counting its squares, and close back to it', () => {
     const page = onTheMap();
     showFactory(page, true);
@@ -122,11 +121,6 @@ describe('the factory and the advent calendar', () => {
       squares: { booths: 2, attractions: 1, people: 2 },
     });
     expect(page.cardFromHistory).toBe(true);
-    call('onClose');
-    expect(page.card).toBeUndefined();
-    showAdvent(page, false);
-    expect(lastHud().kind).toBe('advent');
-    expect(lastHud().options.now).toBeInstanceOf(Date);
     call('onClose');
     expect(page.card).toBeUndefined();
   });

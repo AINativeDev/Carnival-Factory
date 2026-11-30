@@ -30,7 +30,6 @@ export const MENU_ITEMS: readonly MenuItem[] = [
     label: 'Booths',
     icon: '<path d="M3 9l1.5-5h15L21 9z"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>',
   },
-  // The Advent calendar's item goes here once its feature flag is on (src/feature-flags.ts).
   {
     id: 'get-a-booth',
     label: 'Get a booth',

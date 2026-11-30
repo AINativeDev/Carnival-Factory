@@ -1,6 +1,5 @@
 /**
- * The map pages' markup: the North Pole's map with its HUD, People's Choice
- * and a guide to every square for screen readers, and a level's map with its
+ * The map pages' markup: the North Pole's map with its HUD and a guide to every square for screen readers, and a level's map with its
  * way home. Kept apart from the pages' wiring (src/map-page.ts,
  * src/level-page.ts). Every square's name and owner goes in later, as text.
  */
@@ -8,7 +7,6 @@ import { BOOTHS_PANEL } from './booths-hud-markup';
 import { CLAIM_URL } from './northpole/links';
 import type { SandboxedSquare } from './northpole/sandbox';
 import type { NorthPoleSquare } from './northpole/square';
-import { CHOICE_PANEL } from './peoples-choice-hud';
 import { the } from './dom';
 
 /** The North Pole's map. */
@@ -30,7 +28,6 @@ export const NORTH_POLE_MAP = `
           <button class="hud hud-overview" type="button">Show the whole island</button>
         </div>
       </div>
-      ${CHOICE_PANEL}
       <div class="visually-hidden">
         <p>
           Welcome to the North Pole. The attractions round the town square are part of the North

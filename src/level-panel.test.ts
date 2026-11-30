@@ -50,7 +50,7 @@ describe("a level's panel", () => {
     );
   });
 
-  it('shares the level, asks for a booth first and then a level, and has no remix, vote, leaving or map link', () => {
+  it('shares the level, asks for a booth first and then a level, and has no leaving or map link', () => {
     const { card } = open();
     const share = the(card, '.visit-share-text') as HTMLTextAreaElement;
     expect(share.value).toContain('@bo built Ice <b>Maze</b>, a level,');
@@ -64,7 +64,7 @@ describe("a level's panel", () => {
     expect(the(card, '.visit-level').getAttribute('href')).toBe(LEVEL_REQUEST_URL);
     expect(the(card, '.visit-level').textContent).toBe('a level');
     expect(the(card, '.visit-next').hidden).toBe(true);
-    for (const hidden of ['.visit-remix-link', '.visit-vote', '.visit-leave', '.visit-map'])
+    for (const hidden of ['.visit-leave', '.visit-map'])
       expect(the(card, hidden).hidden).toBe(true);
     expect(the(card, '.visit-claim').hidden).toBe(true);
     expect(the(card, '.visit-help').textContent).toContain('Is this yours?');

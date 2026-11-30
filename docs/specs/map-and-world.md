@@ -83,7 +83,7 @@ square stands on a numbered spot, and the page's hash decides what is shown.
   `#/attraction/<id>` the map with the player inside it (opening a landmark
   from the map goes to its level instead, ADR 0035); `#/level/<login>`,
   `#/level/<login>?square=<id>` and `#/level/<login>/<id>` a level;
-  `#/factory`; `#/advent`; `#/season/<login>` a season card; `#/keep-posted`
+  `#/factory`; `#/season/<login>` a season card; `#/keep-posted`
   a placeholder page; `#/spot/<id>`, a link from before booths were called
   spots, is replaced by `#/booth/<id>`. Anything else is the plain map.
 - A deep link to a booth or attraction that isn't there says so in a note on

@@ -2,13 +2,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from './coverage';
 import { SHOTS, frameOf, watch } from './support/carnival';
-import { FLAGS } from './support/feature-flags';
 
 /**
  * Everything a visitor takes away from a booth: the Share line and the share
- * page it links to, the season card that downloads as a picture, and the Elf
- * Engineer badges served as plain files. Apart from the visit itself because
- * these all leave the map, by clipboard, download or another page.
+ * page it links to, and the season card that downloads as a picture. Apart
+ * from the visit itself because these all leave the map, by clipboard,
+ * download or another page.
  */
 
 test("Share copies a friendly line with the booth's share page, which unfurls and leads back", async ({
@@ -88,28 +87,6 @@ test('a booth links to its season card, which downloads as a PNG and copies its 
   await page.goto('#/season/nobody-here-yet');
   await expect(page.getByRole('heading', { name: 'No season yet' })).toBeVisible();
   await expect(page.getByText("@nobody-here-yet doesn't have a booth yet.")).toBeVisible();
-});
-
-test('the Elf Engineer badges and their snippets are plain files on the site', async ({
-  request,
-}) => {
-  for (const name of [
-    'elf-engineer',
-    'elf-engineer-bronze',
-    'elf-engineer-silver',
-    'elf-engineer-gold',
-  ]) {
-    const badge = await request.get(`badges/${name}.svg`);
-    expect(badge.ok()).toBe(true);
-    const svg = await badge.text();
-    expect(svg).toContain('Elf Engineer');
-    expect(svg).not.toMatch(/<script|href=/i);
-  }
-  // The badges' snippet page waits for the Elf Engineer feature flag; the images stay.
-  if (!FLAGS.elfEngineer) return;
-  const page = await (await request.get('badges/index.html')).text();
-  expect(page).toContain('badges/elf-engineer-gold.svg)]');
-  expect(page).not.toMatch(/<script/i);
 });
 
 test("the tab shows the Carnival Factory's tent, and a phone's home screen does too", async ({

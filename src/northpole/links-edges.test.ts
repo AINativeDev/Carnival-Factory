@@ -1,40 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  BOOTH_REQUEST_URL,
-  keepPostedHref,
-  profileUrl,
-  remixUrl,
-  signupNote,
-  signupOffer,
-} from './links';
+import { keepPostedHref, profileUrl, signupNote, signupOffer } from './links';
 
 /** The links' rules at their edges: lengths, anchors and the case of a scheme. */
-const whatOf = (url: string) => new URL(url).searchParams.get('what');
-
-describe('remixUrl, word for word', () => {
-  it('pre-fills the title and the first lines, encoded after the form', () => {
-    expect(remixUrl('ana', 'Penguin Pond')).toBe(
-      `${BOOTH_REQUEST_URL}&title=${encodeURIComponent("My booth: a remix of @ana's booth")}` +
-        `&what=${encodeURIComponent("Start from @ana's Penguin Pond, copied into my own booth and credited to @ana. Then:\n\n")}`,
-    );
-  });
-
-  it('keeps a name of forty characters whole, and cuts a longer one to forty with an ellipsis', () => {
-    expect(whatOf(remixUrl('ana', 'x'.repeat(40)))).toMatch(
-      new RegExp(`^Start from @ana's x{40}, `),
-    );
-    expect(whatOf(remixUrl('ana', 'x'.repeat(41)))).toMatch(
-      new RegExp(`^Start from @ana's x{39}…, `),
-    );
-  });
-
-  it('squeezes the spaces in a name to one, and keeps letters beyond the basic plane whole', () => {
-    expect(whatOf(remixUrl('ana', '  Penguin   \t Pond 🐧 '))).toMatch(
-      /^Start from @ana's Penguin Pond 🐧, /,
-    );
-  });
-});
-
 describe('profileUrl, at the edges', () => {
   it('links a login of up to 39 characters, in any case', () => {
     expect(profileUrl('a'.repeat(39))).toBe(`https://github.com/${'a'.repeat(39)}`);

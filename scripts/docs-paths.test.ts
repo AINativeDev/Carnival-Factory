@@ -20,12 +20,24 @@ const docs = [
   ),
 ];
 
+/**
+ * A superseded record is history: it keeps naming the files it decided about,
+ * even once a later record removed them (docs/adr/README.md).
+ */
+const superseded = (text: string) => /^- Status: Superseded\b/m.test(text);
+
 describe('the docs name only files that exist', () => {
   it.each(docs)('%s', (doc) => {
-    const missing = namedPaths(readFileSync(join(root, doc), 'utf8')).filter(
-      (path) => !existsSync(join(root, path)),
+    const text = readFileSync(join(root, doc), 'utf8');
+    const missing = namedPaths(text).filter((path) => !existsSync(join(root, path)));
+    expect(superseded(text) ? [] : missing).toEqual([]);
+  });
+
+  it('lets only a superseded record name what is gone', () => {
+    expect(superseded('# 1. Old\n\n- Status: Superseded by [2](2.md)\n')).toBe(true);
+    expect(superseded('# 1. Kept\n\n- Status: Accepted; partly Superseded by [2](2.md)\n')).toBe(
+      false,
     );
-    expect(missing).toEqual([]);
   });
 });
 

@@ -49,14 +49,6 @@ To switch a misbehaving square off, add its login to `booths`, or its id to
 its `draw` never runs. Its code is still loaded, so for code that misbehaves as
 soon as it loads, remove its folder instead.
 
-To open People's Choice, open an issue titled exactly `People's Choice` from a
-maintainer's account, pin it, and leave it unlocked: on a locked issue, people
-without write access can't react, so they couldn't vote. Every deploy then adds a comment for each new booth and
-Elf Engineer while voting is open (`scripts/write-peoples-choice.ts`, with the
-deploy's own token), and counts the 👍. Until the issue exists, the map
-shows no standings. To move the closing date, change `VOTING_CLOSES` in
-`src/northpole/peoples-choice.ts`.
-
 Every pull request from this repository gets a **Preview** link to its build,
 published next to the live map under `previews/pr-<number>/` and removed when
 it closes. Tessl Code Review's lenses are set in `.tessl-code-review.yml`. To publish the map, go to **Settings → Pages** and set

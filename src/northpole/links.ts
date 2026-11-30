@@ -15,33 +15,10 @@ export const BOOTH_REQUEST_URL = `${REPO_URL}/issues/new?template=01-your-booth.
 export const LEVEL_REQUEST_URL = `${REPO_URL}/issues/new?template=02-your-level.yml`;
 
 /**
- * The Elf Engineer form: asks for the badge, for someone who set up a Tessl
- * factory on a repository of their own. It waits in
- * `.github/issue-templates-later/` with the badge's feature flag: switching
- * the flag on moves it back to `.github/ISSUE_TEMPLATE/`.
- */
-export const BADGE_REQUEST_URL = `${REPO_URL}/issues/new?template=03-elf-engineer.yml`;
-
-/**
- * The Advent challenge form: marks one of the advent calendar's challenges
- * done, with a link that shows it, so the owner's booth gets a decoration.
- * Like the badge's, it waits in `.github/issue-templates-later/` with the
- * advent calendar's feature flag.
- */
-export const ADVENT_REQUEST_URL = `${REPO_URL}/issues/new?template=04-advent-challenge.yml`;
-
-/**
  * The feedback form: what a visitor thinks of the site or the factory, kept
  * open and welcomed (docs/specs/booth-requests.md).
  */
 export const FEEDBACK_URL = `${REPO_URL}/issues/new?template=05-feedback.yml`;
-
-/**
- * The Year in Review form: a visitor's answer to one of the room's questions,
- * or a question of their own, shown in the room once it's accepted
- * (docs/specs/year-in-review.md).
- */
-export const YEAR_IN_REVIEW_URL = `${REPO_URL}/issues/new?template=07-year-in-review.yml`;
 
 /** Where "claim a booth" links go: the same form, for someone without a booth.
  * @alias the same form under the name its links use
@@ -52,35 +29,6 @@ export const CLAIM_URL = BOOTH_REQUEST_URL;
  * @alias the same form under the name its links use
  */
 export const BUILD_YOUR_OWN_URL = BOOTH_REQUEST_URL;
-
-/** The longest booth name a remix link carries. */
-const MAX_REMIX_NAME = 40;
-
-/**
- * Where "Remix this booth" goes: the booth form, pre-filled to start from
- * `login`'s booth. The factory copies that booth into the new owner's own
- * folder and credits the original. The name is the booth's own text, so it's
- * capped and only ever goes in encoded.
- */
-export function remixUrl(login: string, name: string): string {
-  // A lone surrogate would make encodeURIComponent throw, so it becomes U+FFFD.
-  const chars = [...name.replace(/\s+/g, ' ').trim()].map((char) =>
-    /^[\uD800-\uDFFF]$/.test(char) ? '\uFFFD' : char,
-  );
-  const short =
-    chars.length > MAX_REMIX_NAME
-      ? `${chars.slice(0, MAX_REMIX_NAME - 1).join('')}…`
-      : chars.join('');
-  const start = `Start from @${login}'s ${short || 'booth'}`;
-  const fields = {
-    title: `My booth: a remix of @${login}'s booth`,
-    what: `${start}, copied into my own booth and credited to @${login}. Then:\n\n`,
-  };
-  const query = Object.entries(fields)
-    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
-    .join('&');
-  return `${BOOTH_REQUEST_URL}&${query}`;
-}
 
 /** A GitHub login's profile, or nothing for text that isn't a login. */
 export function profileUrl(login: string): string | undefined {

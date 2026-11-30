@@ -8,21 +8,16 @@ A booth is one participant's square on the map: the folder
 - Every folder in `carnival/booths/` with a `booth.ts` is a booth. The build
   finds it, so a new booth needs no change anywhere else.
 - A booth's sign shows `@<login>` and the owner's avatar, or an elf's
-  silhouette when the build has none. Elf Engineer pins, People's Choice
-  trophies and advent decorations are drawn on the stall by the map.
+  silhouette when the build has none.
 - A booth's stall stands in the shape its `stall` names, one of 16
   (`STALL_SHAPES`), with the drawing on its front and the name board over it.
   A booth with no `stall` gets a shape and colours picked from its login, the
   same every time, so the lanes are varied without any request
   (`src/northpole/stall-default.ts`). The factory picks a shape that suits
   each booth unless the request names one.
-- Inside a booth, the visit panel offers Remix this booth, Ask for a change,
+- Inside a booth, the visit panel offers Ask for a change,
   Share it as yours and the owner's season card (see
   [visit panel](visit-panel-and-history.md)).
-- A remix starts from "Start from @<login>'s <name>". The factory copies
-  `carnival/booths/<login>/` into the author's folder, except `spot.json`, sets
-  `id` to the author's login and credits the original at the top of the
-  README. It never touches `carnival/booths/<login>/`.
 
 ## Rules
 
@@ -74,8 +69,7 @@ A booth is one participant's square on the map: the folder
 
 `carnival/booths/`, `src/northpole/booths.ts`, `scripts/ownership.ts`,
 `scripts/check-booth-ownership.ts`, `.github/workflows/booth-ownership.yml`,
-`.github/workflows/outside-pull-requests.yml`, `eslint.config.js`,
-`src/northpole/links.ts` (`remixUrl`).
+`.github/workflows/outside-pull-requests.yml`, `eslint.config.js`.
 
 ## Tested by
 

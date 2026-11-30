@@ -15,12 +15,10 @@ function listedSkills(plugin: string): string[] {
 // `file:<plugin>#<skill>` through that plugin's manifest. A skill missing from
 // the manifest fails the whole sync, so no Loop runs at all.
 describe("the factory's plugins", () => {
-  for (const plugin of ['plugins/north-pole', 'plugins/north-pole-gifts']) {
-    it(`${plugin} lists every skill folder it has, and no other`, () => {
-      const folders = readdirSync(join(root, plugin, 'skills')).sort();
-      expect(listedSkills(plugin)).toEqual(folders);
-    });
-  }
+  it('plugins/north-pole lists every skill folder it has, and no other', () => {
+    const folders = readdirSync(join(root, 'plugins/north-pole', 'skills')).sort();
+    expect(listedSkills('plugins/north-pole')).toEqual(folders);
+  });
 
   it('lists every skill an action in tessl.json runs', () => {
     const manifest = JSON.parse(readFileSync(join(root, 'tessl.json'), 'utf8')) as {

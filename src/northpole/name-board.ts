@@ -17,7 +17,7 @@ export interface Owner {
   color: string;
   avatar?: CanvasImageSource;
   you: boolean;
-  /** What the sign says under the name in place of "by @id", for a stall nobody owns; such a stall wears no badges. */
+  /** What the sign says under the name in place of "by @id", for a stall nobody owns. */
   by?: string;
 }
 

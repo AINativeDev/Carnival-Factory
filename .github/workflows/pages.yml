@@ -42,17 +42,13 @@ jobs:
     # A merged pull request also pushes to main, and that run retires its
     # preview too, so the close event only publishes for one closed unmerged.
     # One run instead of two puts a merged booth on the map sooner. Issue
-    # events only matter for booth requests, which move a construction site,
-    # and advent challenges, whose acceptance decorates a booth: taking
-    # advent-done off one takes its decoration away too.
+    # events only matter for booth requests, which move a construction site.
     if: >-
       (github.event_name == 'pull_request_target' &&
        ((github.event.action == 'closed' && !github.event.pull_request.merged) ||
         github.event.label.name == 'needs-human')) ||
       (github.event_name == 'issues' &&
-       (contains(github.event.issue.labels.*.name, 'booth-request') ||
-        contains(github.event.issue.labels.*.name, 'advent-done') ||
-        github.event.label.name == 'advent-done')) ||
+       contains(github.event.issue.labels.*.name, 'booth-request')) ||
       github.event_name == 'push' || github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'workflow_run' &&
        github.event.workflow_run.conclusion == 'success' &&
@@ -98,10 +94,8 @@ jobs:
     permissions:
       contents: write
       actions: read
-      # The squares' histories, the accepted Elf Engineer badge requests for
-      # the badge holders, the accepted advent challenges, and the People's
-      # Choice ballot: its votes, and a comment on it for each new entry.
-      issues: write
+      # The squares' histories and the booth requests being built.
+      issues: read
       pull-requests: read
       # The checks on the booth requests' pull requests, for their stage.
       checks: read
@@ -182,20 +176,6 @@ jobs:
           node scripts/download-avatars.ts ||
             echo "::warning title=No avatars::Couldn't download the booth owners' avatars, so this build shows the fallback."
 
-      # The Elf Engineer badge holders, from the accepted badge requests, for
-      # the build to bake into the page: the page itself never asks the network.
-      - name: List the Elf Engineer badge holders
-        working-directory: main
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        # A failed or slow read publishes the map without pins rather than
-        # holding up the deploy.
-        run: |
-          timeout 2m node scripts/badge-holders.ts "$RUNNER_TEMP/badge-holders.json" || {
-            echo "::warning title=No badge holders::Couldn't read the Elf Engineer badge requests, so this build has no badge pins."
-            echo '[]' > "$RUNNER_TEMP/badge-holders.json"
-          }
-
       # Every participant's season, for the season card. A failure here, or a
       # count still running after two minutes, leaves the season empty rather
       # than stopping or holding up the deploy.
@@ -207,49 +187,6 @@ jobs:
           timeout 120 node scripts/season-data.ts > season.json || {
             echo "::warning title=Season not counted::The season card shows no numbers in this build."
             rm -f season.json
-          }
-
-      # How many advent challenges each participant has had accepted, from the
-      # accepted Advent challenge issues, for the build to bake into the page
-      # and decorate their booths: the page itself never asks the network.
-      - name: Count the accepted advent challenges
-        working-directory: main
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        # A failed or slow read publishes the map undecorated rather than
-        # holding up the deploy.
-        run: |
-          timeout 2m node scripts/write-advent.ts "$RUNNER_TEMP/advent.json" || {
-            echo "::warning title=No advent decorations::Couldn't read the advent challenges, so this build decorates no booths."
-            echo '{}' > "$RUNNER_TEMP/advent.json"
-          }
-
-      # The People's Choice standings, from the 👍 on its ballot issue, for the
-      # build to bake into the page. It also adds a comment for every new booth
-      # and home factory. Without the ballot, the map shows no standings.
-      - name: Count the People's Choice votes
-        working-directory: main
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          BADGE_HOLDERS_FILE: ${{ runner.temp }}/badge-holders.json
-        run: |
-          timeout 2m node scripts/write-peoples-choice.ts "$RUNNER_TEMP/peoples-choice.json" || {
-            rm -f "$RUNNER_TEMP/peoples-choice.json"
-            echo "::warning title=No People's Choice standings::Couldn't read the votes, so this build shows no standings."
-          }
-
-      # The Year in Review's accepted answers, from the issues labelled
-      # year-in-review-accepted, for the build to bake into the page
-      # (docs/adr/0047-year-in-review-answers.md). Without them, every item
-      # asks for the first answer.
-      - name: Read the Year in Review's answers
-        working-directory: main
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          timeout 2m node scripts/write-year-in-review.ts "$RUNNER_TEMP/year-in-review.json" || {
-            rm -f "$RUNNER_TEMP/year-in-review.json"
-            echo "::warning title=No Year in Review answers::Couldn't read the answers, so this build shows none."
           }
 
       # Every run rebuilds the root from main, not only a push: GitHub keeps one
@@ -265,10 +202,7 @@ jobs:
           VITE_POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
         run: |
           npm ci
-          BADGE_HOLDERS_FILE="$RUNNER_TEMP/badge-holders.json" \
-            PEOPLES_CHOICE_FILE="$RUNNER_TEMP/peoples-choice.json" \
-            YEAR_IN_REVIEW_FILE="$RUNNER_TEMP/year-in-review.json" \
-            ADVENT_FILE="$RUNNER_TEMP/advent.json" npm run build
+          npm run build
           # Pages lets caches keep a page for up to 10 minutes, so a visitor can
           # still be on the last build, asking for its files. Built files have
           # a hash in their name, so old and new never clash: keep the old ones

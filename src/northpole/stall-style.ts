@@ -75,7 +75,7 @@ export type Scene = (typeof SCENES)[number];
  * The landmarks an attraction may stand as on the home map, each drawn at its
  * 3 by 3 spot's size as what it is: The Factory's lettered tower, a big
  * wheel, a merry-go-round, a big top, a coaster, an ice rink, a gingerbread
- * house, a shopfront, a cocoa hut, a game stall, a schoolhouse, a studio and a gallery.
+ * house, a cocoa hut, a game stall, a schoolhouse and a studio.
  * Only attractions get one: the map drops it from a booth's or a level's
  * square (ADR 0042).
  */
@@ -87,12 +87,10 @@ export const LANDMARKS = [
   'coaster',
   'ice-rink',
   'gingerbread-house',
-  'shopfront',
   'cocoa-hut',
   'game-stall',
   'schoolhouse',
   'studio',
-  'gallery',
 ] as const;
 
 export type Landmark = (typeof LANDMARKS)[number];

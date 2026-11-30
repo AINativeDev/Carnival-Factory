@@ -13,7 +13,6 @@ vi.mock(
 vi.mock('./northpole/levels', async () => (await import('./test-support/page-fakes')).levelsModule);
 vi.mock('./visit-hud', async () => (await import('./test-support/page-fakes')).visitModule);
 vi.mock('./factory', async () => (await import('./test-support/page-fakes')).factoryModule);
-vi.mock('./advent', async () => (await import('./test-support/page-fakes')).adventModule);
 vi.mock('./booths-hud', async () => (await import('./test-support/page-fakes')).boothsHudModule);
 vi.mock('./pending', async () => (await import('./test-support/page-fakes')).pendingModule);
 
