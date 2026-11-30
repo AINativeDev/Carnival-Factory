@@ -4,10 +4,8 @@
  * each fingerprint was taken before the split and must never change with a
  * move. A change that means to draw differently updates its pin on purpose.
  */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pinDrawing } from '../test-support/recording-canvas';
-import { switchFlags } from '../test-support/feature-flags';
-import { FEATURE_FLAGS } from '../feature-flags';
 import { STALL_SHAPES, type NorthPoleSquare, type StallStyle } from './square';
 import type { Spot } from './world';
 import type { Owner } from './name-board';
@@ -15,21 +13,6 @@ import { drawPlatform, drawUpdateSign } from './platform';
 import { drawSpotGlow, drawSelectionBeam, drawSelectionRing, drawSparkles } from './spot-marks';
 import { drawSpot } from './render';
 import { drawSite } from './site';
-
-// The honours come from data the build bakes in: here one booth holds them all.
-vi.mock('./badges', async (load) => ({
-  ...(await load<typeof import('./badges')>()),
-  badgeFor: (login: string) => (login === 'honoured' ? { login, repo: 'a/b' } : undefined),
-}));
-vi.mock('./advent', async (load) => ({
-  ...(await load<typeof import('./advent')>()),
-  // A login with no count at all decorates nothing, like one with none.
-  adventCountFor: (login: string) => ({ honoured: 24, some: 13, plain: 0 })[login],
-}));
-vi.mock('./peoples-choice', async (load) => ({
-  ...(await load<typeof import('./peoples-choice')>()),
-  trophyFor: (login: string) => (login === 'honoured' ? 2 : undefined),
-}));
 
 const TIMES = [0, 4321];
 const front: Spot = {
@@ -71,37 +54,18 @@ const square = (id: string, stall?: StallStyle): NorthPoleSquare => ({
 const atTimes = (spot: Spot, sq: NorthPoleSquare | undefined, near = false, owner?: Owner) =>
   pinDrawing((ctx, paint) => TIMES.map((t) => drawSpot(ctx, spot, sq, paint, t, near, owner)));
 
-describe('the stalls while the Elf Engineer and advent feature flags are off', () => {
-  // The live build hangs no badge pin and no advent decorations on any stall.
-  it('draws an honoured stall with only its trophy, and a decorated one undecorated', () => {
-    const at = (id: string) => atTimes(front, square(id), false, OWNERS[1]);
-    const off = { some: at('some'), honoured: at('honoured') };
-    Object.assign(FEATURE_FLAGS, { elfEngineer: true, advent: true });
-    try {
-      expect(off.some).not.toBe(at('some'));
-      expect(off.honoured).not.toBe(at('honoured'));
-    } finally {
-      Object.assign(FEATURE_FLAGS, { elfEngineer: false, advent: false });
-    }
-    expect(off).toMatchSnapshot();
-  });
-});
-
 describe('the spots, pinned before the renderer split', () => {
-  // The pins were taken with every honour showing: the badge pin and the advent decorations.
-  switchFlags({ elfEngineer: true, advent: true });
-  it('draws every stall shape the same, on either face, for every owner and honour', () => {
+  it('draws every stall shape the same, on either face, for every owner', () => {
     const prints: Record<string, string> = {};
     for (const shape of STALL_SHAPES)
-      for (const id of ['plain', 'some', 'honoured'])
-        for (const [p, spot] of [front, side].entries())
-          for (const [o, owner] of OWNERS.entries())
-            prints[`${shape} ${id} ${String(p)} ${String(o)}`] = atTimes(
-              spot,
-              square(id, { shape, roof: 'pine' }),
-              false,
-              owner,
-            );
+      for (const [p, spot] of [front, side].entries())
+        for (const [o, owner] of OWNERS.entries())
+          prints[`${shape} plain ${String(p)} ${String(o)}`] = atTimes(
+            spot,
+            square('plain', { shape, roof: 'pine' }),
+            false,
+            owner,
+          );
     prints['default stall'] = atTimes(front, square('plain'));
     prints.trimmed = atTimes(side, square('x', { shape: 'tent', roof: 'gold', trim: 'violet' }));
     expect(prints).toMatchSnapshot();
@@ -115,7 +79,7 @@ describe('the spots, pinned before the renderer split', () => {
     for (const shape of STALL_SHAPES)
       prints[`attraction ${shape}`] = atTimes(
         attraction,
-        square('honoured', { shape, roof: 'berry' }),
+        square('grand', { shape, roof: 'berry' }),
       );
     prints.tower = atTimes(
       attraction,

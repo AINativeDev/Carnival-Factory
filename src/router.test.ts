@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderKeepPosted } from './keep-posted';
 import { route, startRouter } from './router';
 import { renderSeason } from './season-card';
-import { switchFlags } from './test-support/feature-flags';
 import { huds, lastHud, lastMap, maps, newPage, resetFakes } from './test-support/page-fakes';
 
 vi.mock('./northpole/map', async () => (await import('./test-support/page-fakes')).mapModule);
@@ -19,7 +18,6 @@ vi.mock('./northpole/level', async (original) => ({
 }));
 vi.mock('./visit-hud', async () => (await import('./test-support/page-fakes')).visitModule);
 vi.mock('./factory', async () => (await import('./test-support/page-fakes')).factoryModule);
-vi.mock('./advent', async () => (await import('./test-support/page-fakes')).adventModule);
 vi.mock('./booths-hud', async () => (await import('./test-support/page-fakes')).boothsHudModule);
 vi.mock('./pending', async () => (await import('./test-support/page-fakes')).pendingModule);
 vi.mock('./level-panel', () => ({ openLevelPanel: vi.fn() }));
@@ -88,29 +86,17 @@ describe('route', () => {
     expect(maps[0]?.stop).toHaveBeenCalled();
   });
 
-  describe('with the advent calendar switched on', () => {
-    switchFlags({ advent: true });
-    it('shows the factory and the advent calendar over the map, starting it when it is not running', () => {
-      const page = newPage('#/season/ana');
-      route(page);
-      const stopSeason = page.stop;
-      go(page, '#/factory');
-      expect(stopSeason).toHaveBeenCalled();
-      expect([maps.length, lastHud().kind]).toEqual([1, 'factory']);
-      go(page, '#/advent');
-      expect([maps.length, lastHud().kind]).toEqual([1, 'advent']);
-      page.stop?.();
-      page.map = undefined;
-      go(page, '#/advent');
-      expect(maps).toHaveLength(2);
-    });
-  });
-
-  it("shows the plain map at the advent calendar's address while its feature flag is off", () => {
-    const page = newPage('#/advent');
+  it('shows the factory over the map, starting it when it is not running', () => {
+    const page = newPage('#/season/ana');
     route(page);
-    expect(maps).toHaveLength(1);
-    expect(huds).toHaveLength(0);
+    const stopSeason = page.stop;
+    go(page, '#/factory');
+    expect(stopSeason).toHaveBeenCalled();
+    expect([maps.length, lastHud().kind]).toEqual([1, 'factory']);
+    page.stop?.();
+    page.map = undefined;
+    go(page, '#/factory');
+    expect(maps).toHaveLength(2);
   });
 
   it('gives a page of its own to a season card and to Keep me posted, stopping the map', () => {

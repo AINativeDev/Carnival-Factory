@@ -81,7 +81,7 @@ describe("a square's panel", () => {
   it('leads with how it was built, a timeline that credits its maker even without history', () => {
     const { card } = open({ kind: 'booth', square: square('ana', "Ana's booth") });
     const sections = [...card.children].map((child) => child.className.split(' ')[0]);
-    expect(sections.indexOf('visit-story')).toBeLessThan(sections.indexOf('visit-actions'));
+    expect(sections.indexOf('visit-story')).toBeLessThan(sections.indexOf('visit-footer'));
     const steps = [...card.querySelectorAll<HTMLElement>('.story-step')];
     expect(steps.map((step) => step.dataset.kind)).toEqual(['made', 'live']);
     expect(steps[0]?.textContent).toBe('Made by @ana');

@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  BOOTH_REQUEST_URL,
-  keepPostedHref,
-  profileUrl,
-  remixUrl,
-  signupNote,
-  signupOffer,
-  withUtm,
-} from './links';
+import { keepPostedHref, profileUrl, signupNote, signupOffer, withUtm } from './links';
 
 describe('keepPostedHref', () => {
   it('goes to the placeholder page while there is no form yet', () => {
@@ -34,34 +26,6 @@ describe('signupOffer', () => {
       url: 'https://tessl.io/signup',
       text: 'Free credits',
     });
-  });
-});
-
-describe('remixUrl', () => {
-  it('opens the booth form, pre-filled to start from the booth', () => {
-    const url = new URL(remixUrl('ana', 'Penguin Pond'));
-    expect(url.href.startsWith(BOOTH_REQUEST_URL)).toBe(true);
-    expect(url.searchParams.get('template')).toBe('01-your-booth.yml');
-    expect(url.searchParams.get('title')).toBe("My booth: a remix of @ana's booth");
-    expect(url.searchParams.get('what')).toMatch(/^Start from @ana's Penguin Pond, /);
-  });
-
-  it("keeps the booth's name to one encoded line of a set length", () => {
-    const url = new URL(remixUrl('ana', `a&b=c#\n${'x'.repeat(80)}`));
-    const what = url.searchParams.get('what') ?? '';
-    expect(what.startsWith("Start from @ana's a&b=c# xxx")).toBe(true);
-    expect(what).toContain('…,');
-    expect(url.hash).toBe('');
-  });
-
-  it('survives a name with a lone surrogate', () => {
-    const url = new URL(remixUrl('ana', 'Pond \uD800 \uDC00'));
-    expect(url.searchParams.get('what')).toMatch(/^Start from @ana's Pond \uFFFD \uFFFD, /);
-  });
-
-  it('calls a booth with a blank name just a booth', () => {
-    const url = new URL(remixUrl('ana', ' \n '));
-    expect(url.searchParams.get('what')).toMatch(/^Start from @ana's booth, /);
   });
 });
 

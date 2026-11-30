@@ -1,6 +1,6 @@
 # 0046. Launch with unfinished features behind feature flags
 
-- Status: Accepted
+- Status: Accepted; its four features and their flags were removed, superseded by [ADR 0071](0071-remove-switched-off-features.md); the flags themselves stay, for `levels`
 - Date: 2026-11-25
 - Spec: [checks-and-tests.md](../specs/checks-and-tests.md)
 

@@ -40,10 +40,6 @@ export const VISIT_PANEL = `
       <p class="history-empty" hidden></p>
       <p class="visit-craft" hidden></p>
     </section>
-    <div class="visit-actions">
-      <a class="visit-vote" target="_blank" rel="noopener" hidden>Vote for this booth</a>
-      <a class="visit-remix-link" target="_blank" rel="noopener">Remix this booth</a>
-    </div>
     <div class="visit-footer">
       <div class="visit-ask">
         <p class="visit-want">Want one too? <a class="visit-build" href="${BUILD_YOUR_OWN_URL}" target="_blank" rel="noopener">Get a booth</a><button class="visit-claim" type="button" hidden>Get the spot next door</button></p>
@@ -57,7 +53,6 @@ export const VISIT_PANEL = `
         <textarea id="visit-share-text" class="visit-share-text" rows="4"></textarea>
         <a class="visit-map">See it on the map</a>
       </div>
-      <p class="visit-factory" hidden><a target="_blank" rel="noopener"></a></p>
       <p><a class="history-factory-link" href="#/factory">See the factory's numbers</a> · <a class="history-own-link" href="${OWN_REPO_URL}" target="_blank" rel="noopener">Run a factory on your own repo</a></p>
       ${SIGNUP_OFFER}
       <div class="visit-help"></div>

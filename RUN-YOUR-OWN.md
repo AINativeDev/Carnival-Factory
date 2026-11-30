@@ -47,7 +47,7 @@ Run your own copy, with you as the maintainer.
 7. **Create the labels** the loops use:
 
    ```sh
-   for l in tessl booth-request level-request badge-request badge-granted needs-info declined; do gh label create "$l"; done
+   for l in tessl booth-request level-request needs-info declined; do gh label create "$l"; done
    ```
 
 8. **File your first issue** with the **Your booth** form, and watch it come
@@ -56,15 +56,14 @@ Run your own copy, with you as the maintainer.
 ## Make it yours
 
 - **Point the site at your fork.** Set `REPO_URL` in `src/northpole/links.ts`
-  to your fork's address. The issue forms, share links and People's Choice
-  standings all use it.
+  to your fork's address. The issue forms and share links both use it.
 - **Rename the edition** in `src/edition.ts`, the name and edition shown in the
   banner, the page title and share text, and in `public/404.html`.
 - **Start fresh, or keep ours.** The booths in `carnival/booths/` belong to this
   project's participants; delete the folders you don't want, and clear their
   pins in `src/northpole/spots.json`.
 - **Then run it like a maintainer:** [MAINTAINING.md](MAINTAINING.md) covers the
-  settings, the merge gate, the kill switch and People's Choice.
+  settings, the merge gate and the kill switch.
 
 ## Keep up with this project
 

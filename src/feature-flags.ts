@@ -2,7 +2,7 @@ import { readFeatureFlags, type FeatureFlag } from './feature-flag-names';
 
 /**
  * The `FEATURE_FLAGS` setting the page was built with (vite.config.ts), such as
- * `remix,advent`. The unit tests build with none, as the live site does.
+ * `levels`. The unit tests build with none, as the live site does.
  */
 declare const __FEATURE_FLAGS__: string;
 

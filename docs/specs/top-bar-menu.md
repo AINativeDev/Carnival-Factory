@@ -22,9 +22,6 @@ one click away from anywhere, on a laptop and on a phone.
     new tab.
   - **About**: opens the first-visit intro ([intro](intro.md)). It took the
     place of the banner's "What is this?".
-- The Advent calendar, remixes and badges get no item yet: they wait behind
-  feature flags for launch, and the place an Advent item would go is marked
-  in `src/top-menu-items.ts`.
 - The current place has `aria-current="page"`: only **Map** is ever current,
   on `#/` and the map's deep links, and the mark follows the address.
 - Its links are plain hash links, so picking one while inside a square

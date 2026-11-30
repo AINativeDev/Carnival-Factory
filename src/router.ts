@@ -1,14 +1,14 @@
 /**
  * The page's router: reads the address's hash (src/route.ts) and puts the
- * page there, the North Pole's map, a level, a square, the factory's numbers,
- * the advent calendar or a page of its own, keeping the world running when it
+ * page there, the North Pole's map, a level, a square, the factory's numbers
+ * or a page of its own, keeping the world running when it
  * only needs to move the player. Every page it opens shares one state
  * (src/page.ts).
  */
 import { renderKeepPosted } from './keep-posted';
 import { jumpInLevel, renderLevel } from './level-page';
 import { renderMap } from './map-page';
-import { closeCard, showAdvent, showFactory, visit, type Page } from './page';
+import { closeCard, showFactory, visit, type Page } from './page';
 import { parseHash, type Route } from './route';
 import { renderSeason } from './season-card';
 
@@ -44,10 +44,10 @@ function routeLevel(page: Page, route: Extract<Route, { view: 'level' }>, fromHi
     visit(page, 'attraction', route.inside, fromHistory);
 }
 
-/** On the North Pole: inside a square, the factory's numbers, the advent calendar, or the map. */
+/** On the North Pole: inside a square, the factory's numbers, or the map. */
 function routeNorthPole(
   page: Page,
-  route: Extract<Route, { view: 'map' | 'square' | 'factory' | 'advent' }>,
+  route: Extract<Route, { view: 'map' | 'square' | 'factory' }>,
   fromHistory: boolean,
 ) {
   // Coming back from a level, the North Pole starts again.
@@ -59,9 +59,6 @@ function routeNorthPole(
   } else if (route.view === 'factory') {
     needMap(page);
     showFactory(page, fromHistory);
-  } else if (route.view === 'advent') {
-    needMap(page);
-    showAdvent(page, fromHistory);
   } else if (page.map && page.card) {
     // Back from a visit, or See it on the map: the player comes out, and the world stays.
     closeCard(page, false);

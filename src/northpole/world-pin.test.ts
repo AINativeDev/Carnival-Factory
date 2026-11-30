@@ -72,7 +72,6 @@ describe('the worlds the map lays out', () => {
         "../../carnival/levels/the-academy/level.ts: 625c2cf717eb4c6f",
         "../../carnival/levels/the-factory/level.ts: eb1b99c5e2ae014d",
         "../../carnival/levels/the-studio/level.ts: 192594fc31bc94e6",
-        "../../carnival/levels/the-year-in-review/level.ts: e30103b32e87dd4d",
       ]
     `);
   });

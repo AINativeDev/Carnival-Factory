@@ -39,11 +39,6 @@ export async function need<T>(path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-/** Whether GET `path` answers 2xx: for endpoints that say yes with 204 and no with 404. */
-export async function exists(path: string): Promise<boolean> {
-  return (await answer(path)).status !== 404;
-}
-
 /** Every item of a list endpoint, a hundred a page. A list that isn't there is empty. */
 export async function getAll<T>(path: string): Promise<T[]> {
   const items: T[] = [];
@@ -80,12 +75,11 @@ export type AskGraphQL = (query: string, variables: Record<string, unknown>) => 
 /** What the scripts read GitHub through, so their tests can hand them a fake. */
 export interface GitHubReader {
   get<T>(path: string): Promise<T | undefined>;
-  exists(path: string): Promise<boolean>;
   getAll<T>(path: string): Promise<T[]>;
 }
 
 /** The real GitHub, through the functions above. */
-export const github: GitHubReader = { get, exists, getAll };
+export const github: GitHubReader = { get, getAll };
 
 /** A repository path for the API, each part encoded. */
 export const repoPath = (repo: string) =>

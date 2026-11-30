@@ -94,7 +94,7 @@ export const mapModule = {
   },
 };
 
-/** Every panel opened over the map, newest last: a square's, the factory's numbers or the advent calendar. */
+/** Every panel opened over the map, newest last: a square's or the factory's numbers. */
 export const huds: { kind: string; options: Record<string, unknown>; close: () => void }[] = [];
 const openHud = (kind: string) => (_frame: HTMLElement, options: Record<string, unknown>) => {
   const hud = { kind, options, close: vi.fn() };
@@ -103,7 +103,6 @@ const openHud = (kind: string) => (_frame: HTMLElement, options: Record<string, 
 };
 export const visitModule = { openVisitHud: openHud('visit') };
 export const factoryModule = { openFactoryHud: openHud('factory') };
-export const adventModule = { openAdventHud: openHud('advent') };
 
 /** The Booths panel, as the map page starts it. */
 export const panels: {

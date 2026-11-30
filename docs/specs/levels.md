@@ -4,8 +4,7 @@ A level is a whole patch of the North Pole of a participant's own,
 `carnival/levels/<login>/`, reached by sleigh from the sleigh station. The
 North Pole has levels of its own too: The Factory,
 `carnival/levels/the-factory/`, The Academy, `carnival/levels/the-academy/`,
-The Recording Studio, `carnival/levels/the-studio/`, and The Year in Review,
-`carnival/levels/the-year-in-review/`
+and The Recording Studio, `carnival/levels/the-studio/`
 ([ADR 0035](../adr/0035-north-pole-levels.md)).
 
 ## Behaviour
@@ -30,7 +29,7 @@ The Recording Studio, `carnival/levels/the-studio/`, and The Year in Review,
   built** from the level's own requests, then Share (the level's link,
   `#/level/<login>`), "Want one too? Get a booth first, then a level" (the
   booth form, then the level form: a level unlocks once you have a booth,
-  [ADR 0048](../adr/0048-a-level-unlocks-after-a-booth.md)) and **More**. A level has no Remix, no People's Choice vote and
+  [ADR 0048](../adr/0048-a-level-unlocks-after-a-booth.md)) and **More**. A level has
   no Leave: the player walks on with the keys while it shows. Inside one of
   the level's squares, that square's panel takes its place, and it comes back
   on leaving.
@@ -38,7 +37,7 @@ The Recording Studio, `carnival/levels/the-studio/`, and The Year in Review,
   with a note: "There's no level for @<login> yet." or "@<login>'s level is
   closed for repairs." A link to a square a level doesn't have says so too.
 - Inside a level's square, the visit panel credits the level's owner, has no
-  Remix link and no history, and its "See it in the level" and Share link
+  history, and its "See it in the level" and Share link
   open the level in front of the square.
 - The theme (`dusk`, `aurora-night`, `candy-cane`, `frozen-lake`,
   `gingerbread`) tints the sky and colours the signs.
@@ -159,26 +158,11 @@ The Recording Studio, `carnival/levels/the-studio/`, and The Year in Review,
   the Microphone and the Headphones in the sound booth's corner, the Mixing
   desk, the Camera on the video set, the ON AIR light by the doors, the Guest
   sofa and the Episode wall.
-- The Year in Review, `#/level/the-year-in-review`, is a gallery room indoors,
-  19 tiles each way, with a question about the year in AI on each of 14
-  displays ([year-in-review.md](year-in-review.md),
-  [ADR 0047](../adr/0047-year-in-review-answers.md)): the old masters' wing on
-  the upper left wall looks back on '26, the modern wing on the upper right
-  wall, painted white, looks ahead to '27, and the guestbook of visitors' own
-  questions stands at the reception. Its gallery props are `framed-picture`
-  (a picture of an attraction, its style picked by the variant: gilded and
-  old, or thin, black and modern, each under a track light), `neon-art`,
-  `wall-sign` (back under 0.5, ahead from 0.5), `statue` (a marble elf, stacked
-  spheres or a twisted ribbon by thirds), `mobile`, `velvet-rope`, `art-sign`
-  (WET PAINT under 0.5, DO NOT TOUCH from 0.5), `gallery-elf` (a guard under
-  0.5, a visitor with an audio guide from 0.5), `balloons`, `confetti` (flat)
-  and `mirrorball`, any level may place (`src/northpole/gallery-*.ts`).
 - A North Pole level may link out: its links, from `NORTH_POLE_LINKS` in
   `src/northpole/north-pole-links.ts`, show as buttons under the description
   on the level's panel, its landmark's room and each of its squares' panels,
   and open in a new tab. The Academy has "Start the Academy"; The Recording
-  Studio has "Listen to the podcast" and "Watch on YouTube"; The Year in
-  Review has "Add your answer", to its issue form
+  Studio has "Listen to the podcast" and "Watch on YouTube"
   ([ADR 0038](../adr/0038-north-pole-links.md)).
 
 ## Rules

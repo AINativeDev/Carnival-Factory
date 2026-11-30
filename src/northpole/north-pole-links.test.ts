@@ -9,7 +9,7 @@ import {
   visitablePlace,
 } from './north-pole-links';
 import { isNorthPoleLevel } from './north-pole-levels';
-import { BOOTH_REQUEST_URL, withUtm, YEAR_IN_REVIEW_URL } from './links';
+import { BOOTH_REQUEST_URL, withUtm } from './links';
 import { SETTINGS } from '../settings';
 
 /** The ways on after an explainer, tagged with its place, except the booth form, which is this repository's own. */
@@ -64,13 +64,6 @@ describe("the North Pole's own links out", () => {
     ]);
   });
 
-  it('asks for your answer in the Year in Review, on its own form', () => {
-    expect(northPoleLinks('the-year-in-review')).toEqual([
-      { label: 'Add your answer', href: YEAR_IN_REVIEW_URL },
-    ]);
-    expect(YEAR_IN_REVIEW_URL).toMatch(/\/issues\/new\?template=07-year-in-review\.yml$/);
-  });
-
   it("gives links only to the North Pole's own places, never a participant's level", () => {
     // AI DevCon's room is the one place with links that isn't a level.
     for (const id of Object.keys(NORTH_POLE_LINKS))
@@ -120,14 +113,6 @@ describe('links of their own', () => {
   });
 });
 
-describe("the North Pole's links out, tagged", () => {
-  it('leaves the Year in Review form, on GitHub, as it is', () => {
-    expect(northPoleLinks('the-year-in-review')).toEqual([
-      { label: 'Add your answer', href: YEAR_IN_REVIEW_URL },
-    ]);
-  });
-});
-
 describe('the addresses a link out may open', () => {
   it("are the North Pole's own, tagged, and nothing else, not even the same site untagged", () => {
     const signup = northPoleLinks('the-factory')[0]?.href ?? '';
@@ -144,7 +129,7 @@ describe('the places a game may send a visitor on to', () => {
       expect(visitablePlace(place)).toBe(place);
       expect(northPoleLinks(place).length).toBeGreaterThan(0);
     }
-    for (const place of ['ferris-wheel', 'the-year-in-review', 'jedi4ever', 'constructor', ''])
+    for (const place of ['ferris-wheel', 'jedi4ever', 'constructor', ''])
       expect(visitablePlace(place)).toBeUndefined();
   });
 });

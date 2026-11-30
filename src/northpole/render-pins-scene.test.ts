@@ -14,7 +14,7 @@ import { drawThing } from './render';
 import { drawAurora, drawClouds, drawMountains, drawSky, drawSnowfall } from './sky';
 
 const TIMES = [0, 4321];
-const world = buildWorld(['ferris-wheel', 'gift-shop'], ['ann', 'bob', 'cat'], undefined, {
+const world = buildWorld(['ferris-wheel', 'cocoa-stand'], ['ann', 'bob', 'cat'], undefined, {
   levels: ['dan'],
 });
 const island = {

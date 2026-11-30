@@ -1,32 +1,16 @@
 /**
  * A booth's stall on the map: laid out on its spot, its body drawn in the
- * shape the booth chose (`stall-shapes.ts`), then what it has earned over
- * whatever shape it is: the Elf Engineer pin, the People's Choice trophy, the
- * advent decorations, the owner's pennant and the visitor's "You" tag.
+ * shape the booth chose (`stall-shapes.ts`), then over whatever shape it is
+ * the owner's pennant and the visitor's "You" tag.
  */
-import { adventCountFor, decorationsFor } from './advent';
-import { adventCrown, drawAdventDecorations } from './advent-decorations';
-import { badgeFor } from './badges';
-import { isOn } from '../feature-flags';
 import { middle, quad, shadow } from './brushes';
-import { faceOf, onFace, type Face, type PaintSquare } from './faces';
+import { faceOf, onFace, type PaintSquare } from './faces';
 import type { Owner } from './name-board';
-import { trophyFor } from './peoples-choice';
-import { shownChoice } from './peoples-choice-standings';
 import type { NorthPoleSquare } from './square';
-import { drawElfHatPin, drawTrophy } from './stall-honours';
 import { SHAPE_PLANS } from './stall-catalogue';
 import { chosenStall } from './stall-default';
 import { STALL_BODIES } from './stall-shapes';
-import {
-  spotPoint,
-  STALL,
-  stallLook,
-  stallOutline,
-  stallReach,
-  stallSignLow,
-  standing,
-} from './stall-plan';
+import { spotPoint, STALL, stallLook, stallOutline, stallReach, standing } from './stall-plan';
 import { canvasFont, theme } from './theme';
 import type { Box, Spot, Tile } from './world';
 
@@ -66,39 +50,15 @@ export function drawStall(
     owner,
     time,
   });
-  // A stall nobody owns wears no honours.
-  const who = owner.by === undefined ? square.id : '';
-  drawHonours(ctx, face, who);
-  // The owner's advent challenges, as decorations the map hangs on whatever shape the stall is.
-  const decorations = decorationsFor(isOn('advent') ? adventCountFor(who) : 0);
-  const crown = stallReach(look.shape) + 6;
-  const centre = spotPoint(face, deep, { along: 0.5, depth: 0.5 });
-  drawAdventDecorations(ctx, face, centre, crown, decorations, time);
   // The owner's pennant, on a pole at the front's far corner, over whatever shape the stall is.
   const top = look.shape === 'stall' ? STALL.wall + 22 : wall;
   const foot = onFace(face, 0.96, top, look.shape === 'stall' ? -0.5 : 0);
   const pole = 30;
   ownerPennant(ctx, foot, pole, owner.color, Math.sin(time / 500 + spot.number) * 2);
-  const reach = Math.max(stallReach(look.shape), top + pole, crown + adventCrown(decorations));
+  // A little headroom over the roof, so a tall shape's top stays inside what the stall covers.
+  const reach = Math.max(stallReach(look.shape) + 6, top + pole);
   if (owner.you) youTag(ctx, onFace(face, 0.5, reach + 8, -0.5));
   return standing(spot, reach + (owner.you ? 22 : 0));
-}
-
-/** An Elf Engineer's pin on the name board's right end, and a People's Choice trophy on its left. */
-function drawHonours(ctx: CanvasRenderingContext2D, face: Face, who: string) {
-  const badge = isOn('elfEngineer') ? badgeFor(who) : undefined;
-  if (badge) {
-    const signLow = stallSignLow(face);
-    const pin = onFace(face, 0.94, (signLow + STALL.wall - 2) / 2, 0.1);
-    drawElfHatPin(ctx, pin.x, pin.y, (STALL.wall - 2 - signLow) * 0.42, badge.tier);
-  }
-  // The trophy stands for the top three, clear of the portrait.
-  const place = trophyFor(who, shownChoice());
-  if (place) {
-    const r = (STALL.wall - 2 - stallSignLow(face)) * 0.42;
-    const cup = onFace(face, 0.12, STALL.wall - 2 + r, 0.1);
-    drawTrophy(ctx, cup.x, cup.y, r, place);
-  }
 }
 
 /** The owner's pennant in their colour, on a pole `pole` tall from `foot`, waving by `wave`. */

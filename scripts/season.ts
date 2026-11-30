@@ -19,8 +19,6 @@ export interface SeasonStats {
   featured?: number;
   /** Votes their booth received (#34). */
   votes?: number;
-  /** Advent challenges done. */
-  advent?: number;
 }
 
 /** What the build hands the page: every participant's season, by lower-case login. */
@@ -95,7 +93,6 @@ export function readSeason(value: unknown): SeasonData {
       findingsFixed: count(s.findingsFixed),
       ...(s.featured !== undefined && { featured: count(s.featured) }),
       ...(s.votes !== undefined && { votes: count(s.votes) }),
-      ...(s.advent !== undefined && { advent: count(s.advent) }),
     };
   }
   return { countedAt: typeof countedAt === 'string' ? countedAt : null, participants: out };

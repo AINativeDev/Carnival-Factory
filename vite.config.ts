@@ -3,10 +3,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vitest/config';
 import { fillEdition } from './src/edition.ts';
-import { BADGE_REQUEST_URL } from './src/northpole/links.ts';
 import { readBoothAddedDates } from './scripts/booth-dates.ts';
-import { badgeHolders, deployData, squareCraft, squareNames } from './scripts/build-data.ts';
-import { badgePage } from './scripts/badge-page.ts';
+import { squareCraft, squareNames } from './scripts/build-data.ts';
 import {
   factorySharePage,
   readSquareInfo,
@@ -15,10 +13,6 @@ import {
   type ShareKind,
 } from './scripts/share-pages.ts';
 import { EMPTY_SEASON, readSeason } from './scripts/season.ts';
-import { attractionShown, readFeatureFlags } from './src/feature-flag-names.ts';
-
-/** The feature flags `FEATURE_FLAGS=remix,advent` switches on: none unless it says so (ADR 0046). */
-const FLAGS = readFeatureFlags(process.env.FEATURE_FLAGS);
 
 /** This build's id: the commit and the time, so every build differs. */
 const BUILD_ID = (() => {
@@ -108,7 +102,7 @@ const sharePages: Plugin = {
       const off = new Set(disabled[`${kind}s`].map((id) => id.toLowerCase()));
       for (const id of readdirSync(dir)) {
         const file = join(dir, id, `${kind}.ts`);
-        if (!existsSync(file) || (kind === 'attraction' && !attractionShown(id, FLAGS))) continue;
+        if (!existsSync(file)) continue;
         const info = readSquareInfo(readFileSync(file, 'utf8'), id);
         const name = info.name ?? (kind === 'booth' ? `@${id}'s booth` : id);
         const description = off.has(id) ? 'Closed for repairs.' : (info.description ?? '');
@@ -122,32 +116,12 @@ const sharePages: Plugin = {
   },
 };
 
-/** Writes badges/index.html: the Elf Engineer badges, and the Markdown to paste for each. */
-const BADGE_HOLDERS = badgeHolders(process.env.BADGE_HOLDERS_FILE);
-
-const badgePages: Plugin = {
-  name: 'badge-pages',
-  apply: 'build',
-  generateBundle() {
-    // The Elf Engineer badges' page waits for their feature flag.
-    if (!FLAGS.elfEngineer) return;
-    this.emitFile({
-      type: 'asset',
-      fileName: 'badges/index.html',
-      source: badgePage(siteUrl(process.env) ?? '', BADGE_REQUEST_URL),
-    });
-  },
-};
-
 export default defineConfig(({ command }) => ({
-  plugins: [editionNames, versionFile, pendingFile, sharePages, badgePages],
+  plugins: [editionNames, versionFile, pendingFile, sharePages],
   define: {
     __FEATURE_FLAGS__: JSON.stringify(process.env.FEATURE_FLAGS ?? ''),
     __BUILD_ID__: JSON.stringify(command === 'build' ? BUILD_ID : 'dev'),
-    __BADGE_HOLDERS__: JSON.stringify(BADGE_HOLDERS),
     __SEASON__: JSON.stringify(SEASON),
-    // People's Choice, the advent decorations and the Year in Review's answers, from the deploy's files.
-    ...deployData(process.env, import.meta.dirname),
     // Each square's craft badges, from its own files (docs/adr/0029-booth-craft.md).
     __SQUARE_CRAFT__: JSON.stringify(squareCraft(import.meta.dirname)),
     // When each booth's folder first appeared, for the Booths panel's Recently added.

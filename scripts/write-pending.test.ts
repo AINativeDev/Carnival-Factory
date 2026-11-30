@@ -97,4 +97,8 @@ describe('pendingRequests', () => {
     expect(requests).toHaveLength(12);
     expect(requests.every((request) => request.pull === undefined)).toBe(true);
   });
+
+  it('has nothing being built when GitHub lists no requests', async () => {
+    expect(await pendingRequests(fakeGitHub({}), 'o/r')).toEqual([]);
+  });
 });

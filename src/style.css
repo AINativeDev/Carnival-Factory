@@ -794,42 +794,6 @@ body[data-view='map'] .map:has(> .hud-level) {
   content: ' ↗';
 }
 
-/* The Year in Review's answers under a question: each visitor's own words, newest first (ADR 0047). */
-.year-answers {
-  margin: 8px 0 4px;
-}
-
-.year-answer-list {
-  display: grid;
-  gap: 8px;
-  max-height: 40vh;
-  margin: 6px 0 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
-}
-
-.year-answer {
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--color-snow);
-}
-
-.year-answer p {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.year-answer-question {
-  font-weight: 700;
-}
-
-.year-answer-by,
-.year-answers-empty {
-  font-size: 13px;
-  font-style: italic;
-}
-
 .hud-group {
   margin: 8px 0 0;
   color: var(--color-slabShade);
@@ -1114,55 +1078,6 @@ kbd {
   cursor: pointer;
 }
 
-/* The advent calendar: the factory page's panel, with a door a day. */
-.advent-doors {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
-  gap: 8px;
-  margin: 12px 0;
-  padding: 0;
-  list-style: none;
-  text-align: left;
-}
-
-.advent-door {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  padding: 8px 10px;
-  border: 1px dashed color-mix(in srgb, var(--color-cocoa) 50%, transparent);
-  border-radius: var(--radius);
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-
-.advent-door[data-open] {
-  border: 1px solid var(--color-gold);
-}
-
-.advent-day {
-  color: var(--color-berry);
-  font-size: 22px;
-  font-weight: bold;
-  line-height: 1;
-}
-
-.advent-title {
-  font-size: 14px;
-}
-
-.advent-check,
-.advent-shut {
-  font-size: 12px;
-  font-style: italic;
-  opacity: 0.85;
-}
-
-.advent .history-offer {
-  margin-top: 8px;
-}
-
 /* Inside a square: the map draws the room, the world's HUD steps aside, and the visit's HUD stands beside the room. */
 .map-frame[data-visiting] .map-prompt,
 .map-frame[data-visiting] .hud-actions,
@@ -1187,11 +1102,6 @@ kbd {
   text-align: center;
   transform: translateX(-50%);
   animation: visit-in 0.5s ease-out;
-}
-
-/* The advent calendar is wider, for its doors. */
-.advent {
-  width: min(720px, calc(100% - 24px));
 }
 
 .factory-intro,
@@ -1639,16 +1549,6 @@ kbd {
   color: var(--color-muted);
 }
 
-/* One quiet row of actions under the story. */
-.visit-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin: 16px 0 6px;
-  font-size: 14px;
-}
-
 /* The words, out of sight but read out, and shown as a tooltip. */
 .visit-copy-label,
 .visit-full-label {
@@ -1730,14 +1630,6 @@ kbd {
   font-size: 16px;
 }
 
-.visit-actions a {
-  font-weight: 600;
-}
-
-.visit-actions [hidden] {
-  display: none;
-}
-
 .visit-copy,
 .visit-claim {
   border: 0;
@@ -1805,10 +1697,6 @@ kbd {
 .visit-more p,
 .visit-help p {
   margin: 4px 0;
-}
-
-.visit-factory[hidden] {
-  display: none;
 }
 
 .visit-help {
@@ -1950,58 +1838,6 @@ kbd {
 .season-offer small {
   display: block;
   font-size: 12px;
-}
-
-/* People's Choice, below the map: one line folded, the standings open. */
-.choice {
-  flex: none;
-  padding: 6px 16px;
-  background: var(--color-cream);
-  color: var(--color-ink);
-  font-size: 14px;
-}
-
-.choice summary {
-  cursor: pointer;
-}
-
-.choice-title {
-  font-weight: bold;
-}
-
-.choice-body {
-  max-height: 40vh;
-  overflow: auto;
-}
-
-.choice-note {
-  margin: 6px 0;
-}
-
-.choice-lists {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 32px;
-}
-
-.choice-group {
-  margin: 4px 0;
-  font-size: 14px;
-}
-
-.choice-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.choice-place {
-  display: inline-block;
-  min-width: 2em;
-}
-
-.choice-votes {
-  opacity: 0.75;
 }
 
 /* Inside a square on a laptop, both columns take on the drawing's own colour (`--visit-tint`,

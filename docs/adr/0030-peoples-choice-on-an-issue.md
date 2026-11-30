@@ -1,6 +1,6 @@
 # 0030. People's Choice votes on a pinned issue, not a discussion
 
-- Status: Accepted
+- Status: Superseded by [ADR 0071](0071-remove-switched-off-features.md)
 - Date: 2026-11-25
 - Spec: [peoples-choice.md](../specs/peoples-choice.md)
 
