@@ -9,7 +9,7 @@ easy to skip.
 - It opens as the page loads on a first visit to the map itself (`#/`, or no
   hash at all), over the map.
 - It never opens on its own for a shared or deep link (`#/booth/<login>`,
-  `#/attraction/<id>`, `#/?booth=…`, `#/level/…`, `#/factory`, `#/advent`,
+  `#/attraction/<id>`, `#/?booth=…`, `#/level/…`, `#/factory`,
   `#/season/…`, `#/keep-posted`): those visitors came for something specific.
 - Once closed, it stays closed on that browser: the page keeps
   `north-pole-intro-seen` in `localStorage`, read and written inside

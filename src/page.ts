@@ -1,11 +1,10 @@
 /**
  * What the page has on screen, and the panels over its map: the square the
- * player is inside, the factory's numbers or the advent calendar. One shared
+ * player is inside or the factory's numbers. One shared
  * state, so the router (src/router.ts) and the pages it opens
  * (src/map-page.ts, src/level-page.ts) agree on what's showing, and a panel
  * closes the same way whoever opened it.
  */
-import { openAdventHud } from './advent';
 import type { BoothsPanel } from './booths-hud';
 import { the } from './dom';
 import { openFactoryHud } from './factory';
@@ -30,7 +29,7 @@ export interface Page {
   map: MapControls | undefined;
   /** The Booths panel on the map now. */
   panel: BoothsPanel | undefined;
-  /** The HUD of the square the player is inside, or of the factory's numbers or the advent calendar. */
+  /** The HUD of the square the player is inside, or of the factory's numbers. */
   card: VisitHud | undefined;
   /** The world on screen: '' for the North Pole, or the login whose level it is. */
   shown: string | undefined;
@@ -44,7 +43,7 @@ export interface Page {
   nudge?: Nudge | undefined;
 }
 
-/** Leaves the square the player is inside, or the factory's numbers or the advent calendar. `address` says to take the address back off it, too. */
+/** Leaves the square the player is inside, or the factory's numbers. `address` says to take the address back off it, too. */
 export function closeCard(page: Page, address: boolean) {
   if (!page.card) return;
   page.card.close();
@@ -116,17 +115,6 @@ export function showFactory(page: Page, fromHistory: boolean) {
       attractionRegistry.all().map((square) => square.id),
     ),
     stats: readFactoryStats(SQUARE_HISTORY?.factory),
-    onClose: () => {
-      closeCard(page, true);
-    },
-  });
-}
-
-/** Shows the advent calendar over the map. */
-export function showAdvent(page: Page, fromHistory: boolean) {
-  page.cardFromHistory = openOver(page, fromHistory);
-  page.card = openAdventHud(the(page.app, '.map-frame', HTMLElement), {
-    now: new Date(),
     onClose: () => {
       closeCard(page, true);
     },

@@ -21,10 +21,8 @@ import { fillVisitHelp, offerLevelNext } from './visit-help';
 import { squareOwner } from './northpole/north-pole-levels';
 import { linksHome } from './northpole/north-pole-links';
 import { showLevelLinks } from './level-links';
-import { showYearAnswers } from './year-in-review-panel';
 import { focusBack } from './focus-back';
 import { fullScreenPill } from './visit-full-screen';
-import { showBoothLinks } from './visit-links';
 import { followAsks } from './visit-link-out';
 
 export interface VisitHudOptions {
@@ -79,7 +77,6 @@ export function openVisitHud(frame: HTMLElement, options: VisitHudOptions): Visi
   // Whose square it is: a booth's owner, a participant's level's, or nobody for the North Pole's own.
   const login = squareOwner(kind, square.id, level);
   const owner = login ? `@${login}` : '';
-  const links = showBoothLinks(card, kind, square.id, level);
   const map = $<HTMLAnchorElement>('.visit-map');
   map.href = level
     ? levelLink(level, square.id)
@@ -135,12 +132,9 @@ export function openVisitHud(frame: HTMLElement, options: VisitHudOptions): Visi
   const show = () => {
     $('.visit-title').textContent = square.name;
     $('.visit-description').textContent = square.description;
-    links.remix(square.name);
     share.refresh();
   };
   show();
-  // A Year in Review item's answers, under its question and the link to add yours.
-  showYearAnswers($('.visit-description'), square.id, level);
   // The North Pole's own levels link out, to the Academy or the podcast, right under what they are.
   showLevelLinks($('.visit-description'), linksHome(kind, square.id, level));
   // A North Pole place's game opens its links from inside too.

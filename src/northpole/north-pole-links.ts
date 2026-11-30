@@ -8,7 +8,7 @@
  */
 import { SETTINGS } from '../settings';
 import { ACADEMY_IDEAS } from './booth-ideas';
-import { BOOTH_REQUEST_URL, withUtm, YEAR_IN_REVIEW_URL } from './links';
+import { BOOTH_REQUEST_URL, withUtm } from './links';
 import { landmarkLevel } from './north-pole-levels';
 
 /** One link out: what its button says, and where it goes. */
@@ -43,16 +43,14 @@ export const NORTH_POLE_LINKS: Readonly<Record<string, readonly OutboundLink[]>>
     { label: 'Listen to the podcast', href: SETTINGS.tessl.podcast },
     { label: 'Watch on YouTube', href: SETTINGS.tessl.youtube },
   ],
-  // The Year in Review's form, where a visitor's answer starts (ADR 0047).
-  'the-year-in-review': [{ label: 'Add your answer', href: YEAR_IN_REVIEW_URL }],
   // AI DevCon's own room, which its billboard on the map opens (ADR 0058).
   'ai-devcon': [{ label: 'Get tickets', href: SETTINGS.aiDevcon.tickets }],
 };
 
 /**
  * A link out of a North Pole place, tagged with the place it sat in, so Tessl
- * can tell the carnival sent the visit. The Year in Review's form is this
- * repository's own, so it stays as it is.
+ * can tell the carnival sent the visit. The booth form is this repository's
+ * own, on GitHub, so it stays as it is.
  */
 const tagged = (href: string, place: string) =>
   new URL(href).hostname === 'github.com' ? href : withUtm(href, place);

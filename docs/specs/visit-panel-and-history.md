@@ -40,15 +40,6 @@ one ask ([ADR 0057](../adr/0057-a-visit-is-the-booth-not-a-room.md)). A level sh
   appear once it's on the live map.
 - Under the timeline, one quiet line lists the craft badges the square earned
   ("Code: Small files · Tested · …"), with how squares are checked.
-- **Remix this booth** waits behind the `remix` feature flag, and the Elf
-  Engineer's factory link behind `elfEngineer` ([ADR 0046](../adr/0046-launch-behind-feature-flags.md)): both are off on the
-  live site, so the panel hides them.
-- A booth shows **Remix this booth** and **Build your own**. Remix opens the
-  booth form pre-filled: title "My booth: a remix of @<login>'s booth" and
-  "Start from @<login>'s <name>, copied into my own booth and credited to
-  @<login>."
-- An Elf Engineer's booth links to their own factory. A booth with a People's
-  Choice comment links to it with "Vote for this booth".
 - **Share** stands on the panel's top row, an icon beside Full screen,
   so a long build story never hides it; a level's own panel has it there too, and it
   steps aside while the player is inside one of the level's squares. It opens
@@ -70,8 +61,7 @@ one ask ([ADR 0057](../adr/0057-a-visit-is-the-booth-not-a-room.md)). A level sh
   (`src/visit-sheet.ts`, `isPhoneUpright` and `wideBox` in
   `src/northpole/visit-stage.ts`; enforced by: src/visit-sheet.test.ts,
   src/northpole/visit-stage.test.ts, src/northpole/map-inside.test.ts).
-- Under the story, one quiet row: **Vote for this booth** and
-  **Remix this booth**, then one ask: "Want one too? Get a booth". Someone
+- Under the story, one ask: "Want one too? Get a booth". Someone
   who arrived by a shared link to a booth gets **Get the spot next door** in
   its place, until they leave or take it. The ask stays in a footer stuck to
   the panel's foot, however long the story above it. The booth's owner (picked with
@@ -79,7 +69,7 @@ one ask ([ADR 0057](../adr/0057-a-visit-is-the-booth-not-a-room.md)). A level sh
   (the level form) in its place instead, since a level unlocks once you have
   a booth ([ADR 0048](../adr/0048-a-level-unlocks-after-a-booth.md)).
 - Everything else folds under **More**: the message Share copies and **See it
-  on the map**, an Elf Engineer's own factory, the factory's numbers, running a
+  on the map**, the factory's numbers, running a
   factory on your own repo, the owner's links and keep me posted.
 - A preview build has no history baked in, so the deploy puts the live site's
   `square-history.json` beside each preview, and the panel reads it from its
@@ -95,8 +85,7 @@ one ask ([ADR 0057](../adr/0057-a-visit-is-the-booth-not-a-room.md)). A level sh
   form); one of the North Pole's own levels says only its maintainers change
   it.
 - A booth's help lists Ask for a change, Share it as yours (the line then
-  says "I built"), the Elf Engineer form, the advent calendar and the owner's
-  season card.
+  says "I built") and the owner's season card.
 - Leaving: Esc, the Leave button, the "Back to the map" button in the top
   left corner, or walking out through the doorway.
 - The banner's GitHub link goes to the repository.
@@ -105,8 +94,7 @@ one ask ([ADR 0057](../adr/0057-a-visit-is-the-booth-not-a-room.md)). A level sh
 
 - Security: history links are only `https:` links, else `#`, and the history
   names who asked without mentioning them (enforced by:
-  src/history.test.ts). Remix names are capped at 40 characters and
-  URL-encoded (enforced by: src/northpole/links.test.ts). Every name,
+  src/history.test.ts). Every name,
   description, title and login is set as text, never as HTML (not enforced
   yet).
 - History is read at build time from the public issues and pull requests and

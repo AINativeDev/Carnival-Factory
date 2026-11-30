@@ -28,6 +28,7 @@ export default {
     // The tests' own helpers: what they fake is the tests' business, not the site's.
     // Keep in step with mutatedFiles in scripts/mutation-score.ts.
     '!src/test-support/**',
+    '!scripts/test-support/**',
     '!src/northpole/sandbox-fakes.ts',
     '!scripts/merge-gate-world.ts',
   ],

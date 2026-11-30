@@ -26,8 +26,6 @@ export function routeEvent(route: Route): AnalyticsEvent {
       return { event: 'season_viewed', properties: { login: route.login } };
     case 'factory':
       return { event: 'factory_viewed', properties: {} };
-    case 'advent':
-      return { event: 'advent_viewed', properties: {} };
     case 'map':
       return { event: 'map_viewed', properties: route.focus ? { ...route.focus } : {} };
     case 'legacy':

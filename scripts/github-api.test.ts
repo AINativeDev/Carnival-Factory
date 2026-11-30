@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { exists, get, getAll, github, graphql, need, repoPath } from './github-api';
+import { get, getAll, github, graphql, need, repoPath } from './github-api';
 
 /** Every request the scripts made, and GitHub's answers to them, in order. */
 let asked: { url: string; init: RequestInit }[];
@@ -57,12 +57,6 @@ describe('reading the REST API', () => {
     answers.push(json({ number: 1 }), json({}, 404));
     expect(await need('repos/o/r/pulls/1')).toEqual({ number: 1 });
     await expect(need('repos/o/r/pulls/2')).rejects.toThrow('answered HTTP 404');
-  });
-
-  it('says whether an endpoint answers yes with 2xx or no with 404', async () => {
-    answers.push(new Response(null, { status: 204 }), json({}, 404));
-    expect(await exists('orgs/elves/public_members/ana')).toBe(true);
-    expect(await github.exists('orgs/elves/public_members/bob')).toBe(false);
   });
 
   it('reads every page of a list, a hundred at a time, and a missing list as empty', async () => {

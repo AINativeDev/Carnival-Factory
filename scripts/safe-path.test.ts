@@ -12,7 +12,7 @@ afterEach(() => {
 describe('a path a script was given', () => {
   it('resolves inside the repository, or a temporary folder', () => {
     expect(safePath('public/pending.json')).toBe(join(root, 'public/pending.json'));
-    expect(safePath(join(tmpdir(), 'advent.json'))).toBe(join(tmpdir(), 'advent.json'));
+    expect(safePath(join(tmpdir(), 'data.json'))).toBe(join(tmpdir(), 'data.json'));
     expect(safePath('.')).toBe(root);
   });
 

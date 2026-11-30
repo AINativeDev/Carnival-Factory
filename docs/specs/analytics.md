@@ -11,8 +11,7 @@ How the map counts its use, without tracking the people who use it
   send nothing.
 - When on, the map page sends PostHog one event per view as people move around
   it: `map_viewed` (with the focused square, for a shared map link),
-  `square_opened`, `level_opened`, `season_viewed`, `factory_viewed` and
-  `advent_viewed`.
+  `square_opened`, `level_opened`, `season_viewed` and `factory_viewed`.
 - It also sends `request_started` (with the issue form) when someone follows a
   link to one of the repository's forms, `share_copied` for the Share button in
   a square, and `repo_opened` for the GitHub link in the banner.

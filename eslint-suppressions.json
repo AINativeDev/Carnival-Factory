@@ -12,17 +12,6 @@
       "count": 1
     }
   },
-  "scripts/gift-shelf.test.ts": {
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unsafe-call": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-member-access": {
-      "count": 3
-    }
-  },
   "scripts/hooks/check-edited-file.ts": {
     "@typescript-eslint/no-unsafe-argument": {
       "count": 1
@@ -90,17 +79,6 @@
       "count": 1
     }
   },
-  "src/advent.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-type-parameters": {
-      "count": 1
-    }
-  },
   "src/factory.ts": {
     "@typescript-eslint/no-confusing-void-expression": {
       "count": 1
@@ -146,11 +124,6 @@
       "count": 1
     }
   },
-  "src/northpole/links.ts": {
-    "@typescript-eslint/no-misused-spread": {
-      "count": 1
-    }
-  },
   "src/northpole/owners.test.ts": {
     "@typescript-eslint/no-confusing-void-expression": {
       "count": 1
@@ -158,14 +131,6 @@
   },
   "src/northpole/owners.ts": {
     "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    }
-  },
-  "src/northpole/peoples-choice.ts": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
@@ -198,14 +163,6 @@
   "src/northpole/visit.test.ts": {
     "@typescript-eslint/no-non-null-assertion": {
       "count": 3
-    }
-  },
-  "src/peoples-choice-hud.ts": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-type-parameters": {
-      "count": 1
     }
   },
   "src/route.ts": {

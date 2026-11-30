@@ -1,6 +1,6 @@
 # 0047. Year in Review answers are moderated and baked in at build
 
-- Status: Accepted
+- Status: Superseded by [ADR 0071](0071-remove-switched-off-features.md)
 - Date: 2026-11-25
 - Spec: [year-in-review.md](../specs/year-in-review.md),
   [levels.md](../specs/levels.md), [attractions.md](../specs/attractions.md),

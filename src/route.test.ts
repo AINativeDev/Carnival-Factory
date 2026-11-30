@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { switchFlags } from './test-support/feature-flags';
 import { deepLink, levelLink, parseHash, seasonLink, squareLink } from './route';
 
 describe('parseHash', () => {
@@ -11,18 +10,6 @@ describe('parseHash', () => {
   it("reads the factory's numbers page", () => {
     expect(parseHash('#/factory')).toEqual({ view: 'factory' });
     expect(parseHash('#/factory/more')).toEqual({ view: 'map' });
-  });
-
-  it('reads the advent calendar as the map while its feature flag is off', () => {
-    expect(parseHash('#/advent')).toEqual({ view: 'map' });
-  });
-
-  describe('with the advent calendar switched on', () => {
-    switchFlags({ advent: true });
-    it('reads the advent calendar', () => {
-      expect(parseHash('#/advent')).toEqual({ view: 'advent' });
-      expect(parseHash('#/advent/3')).toEqual({ view: 'map' });
-    });
   });
 
   it("reads a square's own page", () => {
@@ -66,6 +53,20 @@ describe('parseHash', () => {
       view: 'map',
       focus: { kind: 'attraction', id: 'ferris-wheel' },
     });
+  });
+
+  it('opens the plain map for an address with anything before or after a page it knows', () => {
+    for (const hash of [
+      'x#/level/ana',
+      'x#/spot/ana',
+      '#/spot/ana/more',
+      'x#/booth/ana',
+      '#/booth/ana/more',
+      'x#/season/ana',
+      '#/season/ana/more',
+    ])
+      expect(parseHash(hash), hash).toEqual({ view: 'map' });
+    expect(parseHash('x#/?booth=ana')).toEqual({ view: 'map' });
   });
 
   it('ignores a malformed name and opens the plain map', () => {

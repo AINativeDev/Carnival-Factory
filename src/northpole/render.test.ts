@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { decorationsFor } from './advent';
-import { adventCrown, ADVENT_SIGN } from './advent-decorations';
 import { SHAPE_PLANS } from './stall-catalogue';
 import { PAVILION, stallLook, stallOutline, stallReach } from './stall-plan';
 import { STALL_SHAPES } from './square';
@@ -65,14 +63,5 @@ describe('stallReach', () => {
     }
     const classic = (['stall', 'tent', 'cabin', 'kiosk'] as const).map(stallReach);
     expect(stallReach('shed')).toBeLessThan(Math.min(...classic));
-  });
-});
-
-describe('adventCrown', () => {
-  it('adds nothing over the stall until the star, then the sign under it', () => {
-    expect(adventCrown(decorationsFor(0))).toBe(0);
-    expect(adventCrown(decorationsFor(11))).toBe(0);
-    expect(adventCrown(decorationsFor(12))).toBe(22);
-    expect(adventCrown(decorationsFor(24))).toBe(22 + ADVENT_SIGN.h + 6);
   });
 });

@@ -107,9 +107,9 @@ describe('checking where everything stands', () => {
     expect(validateLevel(level('someone', 9), 'someone', ids(9))).toContain(
       'it has over 8 squares',
     );
-    const own = validateLevel(level('the-year-in-review', 9), 'the-year-in-review', ids(9));
+    const own = validateLevel(level('the-factory', 9), 'the-factory', ids(9));
     expect(own.join()).not.toContain('squares');
-    expect(validateLevel(level('the-year-in-review', 17), 'the-year-in-review', ids(17))).toContain(
+    expect(validateLevel(level('the-factory', 17), 'the-factory', ids(17))).toContain(
       'it has over 16 squares',
     );
   });

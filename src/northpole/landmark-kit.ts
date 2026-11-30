@@ -4,8 +4,7 @@
  * `deep` back from it (0 to 1), whichever side the door is on. So each landmark
  * describes its shape once and stands right with its door to the left or to
  * the right. Also the small parts several landmarks share: the side face we
- * see beside the front, a gabled roof, a lit window, a wrapped present and a
- * pennant.
+ * see beside the front, a gabled roof, a lit window and a pennant.
  */
 import { glow, quad } from './brushes';
 import { faceOf, type Face } from './faces';
@@ -135,41 +134,6 @@ export function litWindow(
   ctx.globalAlpha = breath;
   ctx.fillRect(at.x - w / 2, at.y - h / 2, w, h);
   ctx.globalAlpha = 1;
-}
-
-/** A wrapped present `s` wide standing at `at`: its lit left side, its shaded right, its top and a ribbon. */
-export function present(
-  ctx: CanvasRenderingContext2D,
-  at: Tile,
-  s: number,
-  wrap: string,
-  ribbon: string,
-) {
-  const half = s / 2;
-  const tall = s * 0.8;
-  const left = { x: at.x - half, y: at.y - half / 2 };
-  const right = { x: at.x + half, y: at.y - half / 2 };
-  const back = { x: at.x, y: at.y - half };
-  const up = (p: Tile) => ({ x: p.x, y: p.y - tall });
-  fillShape(ctx, [left, at, up(at), up(left)], wrap);
-  fillShape(ctx, [at, right, up(right), up(at)], wrap);
-  ctx.fillStyle = colors.night;
-  ctx.globalAlpha = 0.25;
-  quad(ctx, [at, right, up(right), up(at)]);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  fillShape(ctx, [up(left), up(at), up(right), up(back)], wrap);
-  ctx.strokeStyle = ribbon;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo((left.x + at.x) / 2, (left.y + at.y) / 2);
-  ctx.lineTo((left.x + at.x) / 2, (left.y + at.y) / 2 - tall);
-  ctx.lineTo((back.x + right.x) / 2, (back.y + right.y) / 2 - tall);
-  ctx.moveTo((at.x + right.x) / 2, (at.y + right.y) / 2);
-  ctx.lineTo((at.x + right.x) / 2, (at.y + right.y) / 2 - tall);
-  ctx.lineTo((left.x + back.x) / 2, (left.y + back.y) / 2 - tall);
-  ctx.stroke();
-  ctx.lineWidth = 1;
 }
 
 /** A pennant on a pole from `foot`, `tall` high, waving slowly. */

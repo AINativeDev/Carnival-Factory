@@ -164,57 +164,6 @@
           }
         ]
       }
-    },
-    "welcome-year-in-review": {
-      "description": "Reads a Year in Review answer, accepts it when it fits, and closes it. Never builds anything.",
-      "tags": [
-        "community"
-      ],
-      "agent": "claude",
-      "model": "claude-sonnet-5-5",
-      "skill": "file:plugins/north-pole#welcome-year-in-review",
-      "concurrency": {
-        "keys": [
-          {
-            "key": "welcome-year-in-review:github-issue:{{ inputs.GITHUB_ISSUE_NUMBER }}",
-            "limit": 1
-          }
-        ]
-      }
-    },
-    "assess-badge-request": {
-      "description": "Checks an Elf Engineer badge claim against the badge's rules and answers it. Never adds the tessl label.",
-      "tags": [
-        "community"
-      ],
-      "agent": "claude",
-      "model": "claude-sonnet-5-5",
-      "skill": "file:plugins/north-pole#assess-badge-request",
-      "concurrency": {
-        "keys": [
-          {
-            "key": "assess-badge-request:github-issue:{{ inputs.GITHUB_ISSUE_NUMBER }}",
-            "limit": 1
-          }
-        ]
-      }
-    },
-    "assess-advent-challenge": {
-      "description": "Checks an advent calendar challenge someone says they've done, and records it when it holds. Never adds the tessl label.",
-      "tags": [
-        "community"
-      ],
-      "agent": "claude",
-      "model": "claude-sonnet-5-5",
-      "skill": "file:plugins/north-pole#assess-advent-challenge",
-      "concurrency": {
-        "keys": [
-          {
-            "key": "assess-advent-challenge:github-issue:{{ inputs.GITHUB_ISSUE_NUMBER }}",
-            "limit": 1
-          }
-        ]
-      }
     }
   },
   "triggers": {
@@ -865,66 +814,6 @@
       },
       "action": {
         "use": "welcome-feedback",
-        "inputs": {
-          "GITHUB_ISSUE_NUMBER": "{{ event.issue.number }}"
-        }
-      }
-    },
-    "welcome-year-in-review-opened": {
-      "description": "A person opens a Year in Review answer (labelled year-in-review): it's read and, if it fits, accepted.",
-      "on": [
-        "github:issues.opened"
-      ],
-      "when": {
-        "event.issue.labels.*.name": {
-          "any": {
-            "equals": "year-in-review"
-          }
-        },
-        "event.sender.type": "User"
-      },
-      "action": {
-        "use": "welcome-year-in-review",
-        "inputs": {
-          "GITHUB_ISSUE_NUMBER": "{{ event.issue.number }}"
-        }
-      }
-    },
-    "assess-badge-request-opened": {
-      "description": "A person opens an Elf Engineer badge claim (labelled badge-request): its assessment checks it.",
-      "on": [
-        "github:issues.opened"
-      ],
-      "when": {
-        "event.issue.labels.*.name": {
-          "any": {
-            "equals": "badge-request"
-          }
-        },
-        "event.sender.type": "User"
-      },
-      "action": {
-        "use": "assess-badge-request",
-        "inputs": {
-          "GITHUB_ISSUE_NUMBER": "{{ event.issue.number }}"
-        }
-      }
-    },
-    "assess-advent-challenge-opened": {
-      "description": "A person opens an advent challenge (labelled advent-done): its assessment checks it.",
-      "on": [
-        "github:issues.opened"
-      ],
-      "when": {
-        "event.issue.labels.*.name": {
-          "any": {
-            "equals": "advent-done"
-          }
-        },
-        "event.sender.type": "User"
-      },
-      "action": {
-        "use": "assess-advent-challenge",
         "inputs": {
           "GITHUB_ISSUE_NUMBER": "{{ event.issue.number }}"
         }

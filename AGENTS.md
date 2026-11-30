@@ -15,8 +15,8 @@ patch of the North Pole of their own, reached by sleigh (see **Levels**).
 
 Both draw through the same contract, a `NorthPoleSquare`.
 
-Everything people make for the map lives in `carnival/`: booths, attractions,
-levels and the advent challenges. Everything else is the code that runs it.
+Everything people make for the map lives in `carnival/`: booths, attractions
+and levels. Everything else is the code that runs it.
 
 ## Stack
 
@@ -137,17 +137,16 @@ src/
                             #/attraction/<id> the map with the player inside that
                             square, #/?booth=<login> or #/?attraction=<id> the map
                             showing that square, #/level/<login> a participant's level,
-                            #/factory the factory's numbers, and #/advent the advent
-                            calendar
-  page.ts                   what's on screen, and the panels over the map: a square's,
-                            the factory's numbers, the advent calendar
+                            and #/factory the factory's numbers
+  page.ts                   what's on screen, and the panels over the map: a square's
+                            and the factory's numbers
   map-page.ts               the North Pole's map page and its HUD (map-page-markup.ts
                             its markup, map-notes.ts its notes for a missing square)
   level-page.ts             a participant's level page
   route.ts                  reading the hash (plain functions)
   feature-flags.ts          the build's feature flags, and isOn to read one
   feature-flag-names.ts     the feature flags' names and reading FEATURE_FLAGS
-                            (plain functions, shared with vite.config.ts and smoke/)
+                            (plain functions, shared with smoke/)
   edition.ts                the site's name and this edition's, in one place
   settings.ts               the settings everything shares: the site's name, the repository,
                             UTM tags, and Tessl's, AI DevCon's and GitHub's addresses
@@ -166,8 +165,6 @@ src/
   history.ts                the credits and the "How was this built?" panel: who made
                             each square and improved it, its requests and pull
                             requests, bundled from square-history.json at build time
-  advent.ts                 the advent calendar page, #/advent: its doors by date
-                            (plain functions), over the map like the factory's numbers
   intro.ts                  the first-visit intro on #/: when it opens, opening and closing
                             it, and "What is this?" in the banner to open it again
   intro-dialog.ts           the intro's dialog: Skip, its title, the beats and the two ways on
@@ -178,9 +175,6 @@ src/
   factory.ts                the factory's numbers page, #/factory, over the map like a
                             visit's panel
   factory-figures.ts        its counts and figures (plain functions)
-  peoples-choice-hud.ts     the People's Choice list below the map: the top three, the
-                            Home factory's leader and every entry's votes
-  year-in-review-panel.ts   a Year in Review item's answers on its panel, as text
   style.css
   northpole/                the map itself, and the parts every square imports
     square.ts               the NorthPoleSquare shape, the registries and the kill switch
@@ -234,27 +228,12 @@ src/
     pointer.ts              where the pointer is inside a square, through its
                             stall's front or its drawing inside (plain functions)
     theme.ts                colours, fonts and sizes
-    advent.ts               the advent calendar: its challenges, its doors by date,
-                            each owner's accepted challenges, baked in at build time,
-                            and which decorations they hang on the booth (plain functions)
-    badges.ts               the Elf Engineer badge: its holders, baked in at build
-                            time, its images and its README snippet (plain functions)
     disabled.json           the maintainers' kill switch: closed booths and attractions
-    peoples-choice.ts       People's Choice: the closing date, cleaning the baked standings,
-                            places and trophies (plain functions)
-    peoples-choice-standings.ts the standings the build baked into the page
-    year-in-review.ts       the Year in Review's questions, and cleaning its baked
-                            answers (plain functions)
-    year-in-review-answers.ts the answers the build baked into the page
-    landmark-gallery.ts     the Year in Review's gallery on the map
-    gallery-*.ts            the gallery room's art, signs, statues, people and party
     links.ts                links to the repository's issue forms
 docs/
   glossary.md               the words: booth, spot and free spot, being built, and more
   style.md                  the diorama style every square follows by default
   booth-ideas.md            ideas and tips for a booth request
-  elf-engineer.md           the Elf Engineer badge, and how to get it
-  advent.md                 the advent calendar of factory challenges
   specs/                    what each part of the system does today, one file per feature
   adr/                      the decisions behind it, and why (architecture decision records)
 carnival/                   everything on the map that people make, kept apart from
@@ -273,14 +252,9 @@ carnival/                   everything on the map that people make, kept apart f
       level.ts
       squares/<id>/square.ts
       README.md
-  challenges/
-    advent.json             the advent calendar's 24 challenges, one a day
-plugins/north-pole/         the factory's own skills: assessing booth and badge
-                            requests and advent challenges, welcoming feedback
-                            and ideas, and the house-rules
+plugins/north-pole/         the factory's own skills: assessing booth requests,
+                            welcoming feedback and ideas, and the house-rules
                             review lens
-plugins/north-pole-gifts/   the gift shelf: small factory loops anyone can install
-                            on their own repository, shown at the Gift shop
 scripts/
   flashing.ts               the smoke test's flashing check (plain functions)
   ownership.ts              the booth ownership rule (plain functions)
@@ -305,21 +279,6 @@ scripts/
   avatars.ts                the build-time avatars' rules (plain functions)
   download-avatars.ts       downloads every booth owner's avatar into public/avatars/
                             before the deploy's build (previews show the elf fallback)
-  advent.ts                 the advent challenges' rules: the form, the check, the
-                            record of an acceptance and the counts (plain functions)
-  check-advent.ts           checks one Advent challenge issue, for its assessment skill
-  write-advent.ts           reads the accepted advent challenges from the GitHub API
-                            and writes their counts before the deploy's build
-  elf-engineer.ts           the Elf Engineer badge's rules: the form, the check,
-                            the tiers and the holders (plain functions)
-  peoples-choice.ts         the People's Choice standings from its ballot issue's comments:
-                            one vote per account, not the owner's (plain functions)
-  write-peoples-choice.ts   adds a comment for each new entry, reads the votes and writes
-                            the standings before the deploy's build (previews have none)
-  year-in-review.ts         the Year in Review's accepted answers from its issues, cleaned
-                            (plain functions)
-  write-year-in-review.ts   reads the accepted answers from the GitHub API and writes them
-                            before the deploy's build (previews have none)
 ```
 
 ## Working on an issue
@@ -351,24 +310,6 @@ booth if `carnival/booths/<author>/` doesn't exist yet, and change it if it does
 builds it (it adds `tessl`), asks a question (`needs-info`) or declines it
 (`declined`). The latest request wins: accepting one closes the author's older
 open requests as superseded. Keep its rules in step with this file.
-
-**A remix starts from someone else's booth.** A square's page shows who made
-it and who improved it, and a booth's has **Remix this booth**, which opens
-the booth form pre-filled with "Start from @<login>'s <name>". It's a request
-for the author's own booth like any other, so the factory builds it in
-`carnival/booths/<author>/` and never touches `carnival/booths/<login>/`:
-
-- Copy the files of `carnival/booths/<login>/` as they are on the base into
-  `carnival/booths/<author>/`, replacing any booth the author already had there,
-  except `spot.json`: that holds `<login>`'s spot, never the author's. Keep
-  the author's own `spot.json` if they have one, and for a new booth write
-  one only as **Construction sites** says.
-- Set `id` to `<author>`, and change whatever else the request asks for.
-- Say at the top of its `README.md` that it's a remix: "Remixed from
-  [@<login>'s <name>](../<login>/)", with `<login>` in lower case.
-
-A remix of a booth that doesn't exist, or that is switched off in
-`src/northpole/disabled.json`, is a question for the author.
 
 **Booth changes can merge on their own.** `.github/workflows/auto-merge-booths.yml`
 runs the gate in `scripts/booth-gate.ts`. It merges a factory pull request for
@@ -533,26 +474,20 @@ in the third shows "Closed for repairs" on its platform, and none of its
 squares run. Only maintainers change it.
 
 **Feature flags** hide unfinished parts of the site while keeping their code
-([ADR 0046](docs/adr/0046-launch-behind-feature-flags.md)). There are seven,
-all off on the live site: `peoplesChoice` (the People's Choice list below the
-map, a booth's ballot link and the stalls' trophies,
-[ADR 0056](docs/adr/0056-peoples-choice-behind-a-flag.md)), `levels` (participants' levels: the sleigh
+([ADR 0046](docs/adr/0046-launch-behind-feature-flags.md)). There is one,
+`levels`, off on the live site: participants' levels, that is the sleigh
 station's platforms, "get a level of your own" and the **Your level** form;
-while it's off the Factory, the Academy and the Studio open their own sites,
-[ADR 0055](docs/adr/0055-levels-and-year-in-review-behind-flags.md)),
-`yearInReview` (the Year in Review attraction and its form), `remix` (**Remix this booth**), `elfEngineer` (the
-Elf Engineer badge's pins, links and `badges/index.html`), `giftShop` (the
-Gift Shop attraction) and `advent` (`#/advent`, its links, the decorations on
-stalls and the season card's count). To switch one on, set the build's
-`FEATURE_FLAGS`, a comma-separated list such as `FEATURE_FLAGS=remix,advent`,
-in the deploy's build step (or before `npm run build`, `npm run dev` or
-`npm run smoke` locally); for `elfEngineer` or `advent`, also move its form
-from `.github/issue-templates-later/` back to `.github/ISSUE_TEMPLATE/`. The
-page reads a flag with `isOn` from `src/feature-flags.ts`, gating a feature
-where it enters the page, never deep in its logic. The unit tests build with
-every flag off and switch one on with `switchFlags` from
-`src/test-support/feature-flags.ts`, so every gate is tested both ways, and a
-smoke check for a hidden feature reads `FLAGS` from
+while it's off the Factory, the Academy and the Studio open their own sites
+([ADR 0055](docs/adr/0055-levels-and-year-in-review-behind-flags.md)). The
+other flags went with the features they held back
+([ADR 0071](docs/adr/0071-remove-switched-off-features.md)). To switch it on,
+set the build's `FEATURE_FLAGS`, a comma-separated list such as
+`FEATURE_FLAGS=levels`, in the deploy's build step (or before `npm run build`,
+`npm run dev` or `npm run smoke` locally). The page reads a flag with `isOn`
+from `src/feature-flags.ts`, gating a feature where it enters the page, never
+deep in its logic. The unit tests build with every flag off and switch one on
+with `switchFlags` from `src/test-support/feature-flags.ts`, so every gate is
+tested both ways, and a smoke check for a hidden feature reads `FLAGS` from
 `smoke/support/feature-flags.ts` and skips while it's off. A booth or level
 request never changes a flag.
 

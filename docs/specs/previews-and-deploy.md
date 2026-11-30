@@ -11,7 +11,7 @@ the page never calls GitHub.
   screenshots. Pull requests from forks get no preview.
 - **Deploy to GitHub Pages** runs on a push to main, a successful Preview
   build, a pull request closed unmerged or `needs-human` going on or off one,
-  an issue event on a `booth-request` or `advent-done` issue, and by hand. It
+  an issue event on a `booth-request` issue, and by hand. It
   skips with a note when Pages is off.
 - Its steps, from main's own code: read every square's history and the
   factory's numbers, afresh only on a push or a publish by hand or by the gate
@@ -20,14 +20,12 @@ the page never calls GitHub.
   reading them all is the costliest call on the API budget the workflows share
   ([ADR 0054](../adr/0054-history-only-after-a-merge.md); enforced by:
   scripts/deploy-history.test.ts); list the booths being built (`pending.json`); download
-  the booth owners' avatars; list the Elf Engineer badge holders; count the
-  season; count the accepted advent challenges; count the People's Choice
-  votes; read the Year in Review's accepted answers; build main into the root;
+  the booth owners' avatars; count the season; build main into the root;
   reconcile the previews; push `gh-pages`;
   deploy; comment on each pull request whose preview was placed.
 - Each data step that fails or times out (2 minutes) warns and publishes
-  without that data: no timelines, no sites, the elf fallback, no pins, an
-  empty season, no decorations, no standings, no Year in Review answers.
+  without that data: no timelines, no sites, the elf fallback, an empty
+  season.
 - Built files are kept for a week after they were last part of a build, so a
   cached page still finds its files.
 - An open pull request's preview is the successful Preview build of its head
@@ -37,8 +35,8 @@ the page never calls GitHub.
   screenshot, and each changed square with its screenshot.
 - Share links from a preview point at the live site's share page.
 - The build writes `version.json`, `pending.json` (`[]` without data),
-  `share/<kind>-<id>.html` for every booth and attraction, `share/factory.html`
-  and `badges/index.html`.
+  `share/<kind>-<id>.html` for every booth and attraction and
+  `share/factory.html`.
 
 ## Rules
 
@@ -51,8 +49,7 @@ the page never calls GitHub.
   each workflow's `persist-credentials: false`; no check guards new
   workflows, not enforced yet).
 - The page and its squares make no request to another origin: avatars are
-  bundled, and history, badge holders, advent counts, the season and People's
-  Choice are baked in. The page fetches only its own `version.json` and
+  bundled, and history and the season are baked in. The page fetches only its own `version.json` and
   `pending.json` (enforced by: the request check in smoke/support/carnival.ts and
   smoke/levels.spec.ts, the CSP in square.html for squares).
 - Share pages have no scripts: a meta refresh into the square, with a plain
@@ -73,9 +70,7 @@ the page never calls GitHub.
 
 `.github/workflows/pages.yml`, `.github/workflows/preview-build.yml`,
 `vite.config.ts`, `scripts/write-square-history.ts`, `scripts/write-pending.ts`,
-`scripts/download-avatars.ts`, `scripts/badge-holders.ts`,
-`scripts/season-data.ts`, `scripts/write-advent.ts`,
-`scripts/write-peoples-choice.ts`, `scripts/write-year-in-review.ts`,
+`scripts/download-avatars.ts`, `scripts/season-data.ts`,
 `scripts/share-pages.ts`, `src/updates.ts`.
 
 ## Tested by

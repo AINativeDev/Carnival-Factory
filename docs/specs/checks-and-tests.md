@@ -74,7 +74,7 @@ What runs on every pull request, and what each check guarantees.
   8 ms locally) and stays quiet (no console errors, uncaught errors or
   requests to another origin). It also checks the sandbox keeps a square from
   the network, storage and the page, the map's own frame budget (25 ms on CI),
-  deep links, stall shapes, Share, the season card, badges, `#/factory`,
+  deep links, stall shapes, Share, the season card, `#/factory`,
   walking, visiting and leaving, construction sites, the Booths panel, fitting
   the window, the pointer, and history layout. Each part of the map has its
   own spec file, and what they share (the squares, the budgets, the request
@@ -89,12 +89,14 @@ What runs on every pull request, and what each check guarantees.
   squares: a minute, plus 20 seconds a stop.
 - `smoke/flashing.spec.ts` plays every booth and attraction inside it, as
   big as it shows there, and measures flashes.
-- Feature flags ([ADR 0046](../adr/0046-launch-behind-feature-flags.md)): the unit tests build with every flag off, as the live
-  site does, and `switchFlags` in `src/test-support/feature-flags.ts` switches
-  one on for a `describe`, so each gate is tested on and off. The smoke test
-  reads the same `FEATURE_FLAGS` setting as its build (`smoke/support/feature-flags.ts`):
-  it leaves out an attraction a flag holds back, skips a check for a hidden
-  feature, and `smoke/feature-flags.spec.ts` checks each hidden feature is gone.
+- Feature flags ([ADR 0046](../adr/0046-launch-behind-feature-flags.md)): one
+  is left, `levels` ([ADR 0071](../adr/0071-remove-switched-off-features.md)).
+  The unit tests build with it off, as the live site does, and `switchFlags`
+  in `src/test-support/feature-flags.ts` switches it on for a `describe`, so
+  each gate is tested on and off. The smoke test reads the same
+  `FEATURE_FLAGS` setting as its build (`smoke/support/feature-flags.ts`):
+  it skips a check for a hidden feature, and `smoke/feature-flags.spec.ts`
+  checks the hidden feature is gone.
 - Check scope: when every changed file is inside one booth's folder or one
   level's, CI's `check` job runs `scripts/square-check.ts` on that folder
   instead of `npm run check`: the house rules, format and Markdown on the
@@ -173,8 +175,9 @@ What runs on every pull request, and what each check guarantees.
   `carnival/` count in the combined browser and unit coverage instead
   ([ADR 0044](../adr/0044-coverage-per-file.md)) (enforced by:
   scripts/diff-coverage.ts, the per-file thresholds in vitest.config.ts).
-- The docs name only files that exist, and the ADR index lists every record
-  (enforced by: scripts/docs-paths.test.ts). Whether the prose is still true,
+- The docs name only files that exist, except a superseded ADR, which keeps
+  naming what it decided about after a later change removed it, and the ADR
+  index lists every record (enforced by: scripts/docs-paths.test.ts). Whether the prose is still true,
   names say why, and changes are tested first and end to end (enforced by:
   the review-craft lens; not on carnival pull requests).
 

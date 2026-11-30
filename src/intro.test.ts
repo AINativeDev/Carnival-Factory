@@ -64,7 +64,6 @@ describe('when the intro shows', () => {
       '#/level/ana',
       '#/level/ana/hut',
       '#/factory',
-      '#/advent',
       '#/season/ana',
       '#/keep-posted',
       '#/spot/ana',

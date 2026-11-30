@@ -1,7 +1,7 @@
 /**
  * The North Pole's own map page: the walkable map with every booth and
  * attraction, the sleigh station's platforms for participants' levels, the HUD over it (the Booths
- * panel, Get a booth, the whole island) and People's Choice below it. The
+ * panel, Get a booth, the whole island). The
  * router (src/router.ts) opens it; src/level-page.ts opens a level's instead.
  */
 import { isOn } from './feature-flags';
@@ -12,7 +12,6 @@ import { startNudge } from './nudge';
 import { NORTH_POLE_MAP, renderGuide, whenNamed } from './map-page-markup';
 import { closeCard, type Page } from './page';
 import { followPending, knownPending, loadSites, saveSites } from './pending';
-import { renderChoice } from './peoples-choice-hud';
 import { attractionRegistry } from './northpole/attractions';
 import { boothRegistry } from './northpole/booths';
 import { isPhone } from './northpole/camera';
@@ -20,7 +19,6 @@ import { LEVEL_THEMES } from './northpole/level';
 import { levels } from './northpole/levels';
 import { isNorthPoleLevel } from './northpole/north-pole-levels';
 import { startMap, type MapControls, type SquareKind, type StationEntry } from './northpole/map';
-import { shownChoice } from './northpole/peoples-choice-standings';
 import { sitesToRemember } from './northpole/spots';
 import { theme } from './northpole/theme';
 import { levelLink, squareLink } from './route';
@@ -85,7 +83,6 @@ export function renderMap(page: Page, focus?: { kind: SquareKind; id: string }) 
   page.shown = '';
   app.innerHTML = NORTH_POLE_MAP;
 
-  renderChoice(the(app, '.choice', HTMLDetailsElement), shownChoice());
   renderGuide(app, the(app, '.attractions', HTMLElement), attractionRegistry.all(), {
     href: 'attraction',
     by: () => '',

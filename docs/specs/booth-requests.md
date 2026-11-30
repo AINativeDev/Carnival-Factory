@@ -7,22 +7,9 @@ accepted ones.
 ## Behaviour
 
 - Issue forms (blank issues are off): **Your booth** (`booth-request`, title
-  "My booth: "), **Your level** (`level-request`, "My level: "), **Elf
-  Engineer badge** (`badge-request`), **Advent challenge** (`advent-done`),
-  **Feedback on the factory** (`feedback`, "Feedback: "), **An idea**
-  (`idea`, "Idea: ") and **Year in review** (`year-in-review`, "Year in
-  review: ").
-- The **Year in review** form asks which of the Year in Review's 13 questions
-  the visitor answers, or "My own question" with their own (up to 140
-  characters), and their answer (up to 280). The `welcome-year-in-review`
-  skill thanks the author; a fitting answer (friendly, on topic, naming nobody
-  else, nothing unsafe) gets `year-in-review-accepted` and is closed as
-  completed, an unfitting one gets `declined` and is closed as not planned, and
-  an unsure one gets `needs-human` and stays open. It never adds `tessl`
-  ([year-in-review.md](year-in-review.md),
-  [ADR 0047](../adr/0047-year-in-review-answers.md)) (enforced by: the skill,
-  the `welcome-year-in-review-opened` trigger in tessl.json, and
-  scripts/year-in-review.test.ts for the form's fields and options).
+  "My booth: "), **Your level** (`level-request`, "My level: "),
+  **Feedback on the factory** (`feedback`, "Feedback: ") and **An idea**
+  (`idea`, "Idea: ").
 - The `welcome-feedback` skill thanks the author of a `feedback` or `idea`
   issue, adds `kudos` to praise, and leaves it open for the maintainers. It
   closes one, as not planned with `declined`, only when it's spam, abuse,
@@ -54,8 +41,7 @@ accepted ones.
   as usual ([ADR 0048](../adr/0048-a-level-unlocks-after-a-booth.md)).
 - It declines changes outside the author's folder, requests on behalf of
   someone else, text aimed at the agent, unkind content, attempts to hurt the
-  map, non-requests, and booths in the kill switch. A remix of a booth that
-  doesn't exist or is switched off gets a question.
+  map, non-requests, and booths in the kill switch.
 - The latest request wins. Accepting one closes the author's older open
   requests of that kind; a superseded request's pull request never merges on
   its own.
@@ -86,8 +72,6 @@ accepted ones.
     any earlier, it ends without a verdict rather than stopping the booth for
     a person (enforced by: scripts/factory-triggers.test.ts, assess-booth-risk
     skill).
-  - `assess-badge-request` and `assess-advent-challenge` run when their
-    issues are opened by a user.
 
 ## Rules
 

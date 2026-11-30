@@ -4,7 +4,6 @@ import type { Locator } from '@playwright/test';
 import { expect, test } from './coverage';
 import { CLAIM_URL } from '../src/northpole/links';
 import { frameOf, present, watch } from './support/carnival';
-import { FLAGS } from './support/feature-flags';
 
 /**
  * Going inside a square and coming back out: E at the stall, a shared link
@@ -13,13 +12,13 @@ import { FLAGS } from './support/feature-flags';
  * visitor takes away from it, which smoke/sharing.spec.ts holds.
  */
 
-/** The visit's panel for jedi4ever's booth: whose it is, its story and its remix link. */
 /** The booth's own name, from its code, so the test follows the booth when its owner renames it. */
 const JEDI4EVER_NAME =
   /\bname: ['"](.+?)['"],/.exec(
     readFileSync(join(import.meta.dirname, '../carnival/booths/jedi4ever/booth.ts'), 'utf8'),
   )?.[1] ?? 'unnamed';
 
+/** The visit's panel for jedi4ever's booth: whose it is and its story. */
 async function expectJedi4everPanel(card: Locator) {
   await expect(card).toBeVisible();
   await expect(card.getByRole('heading', { level: 2 })).toBeFocused();
@@ -29,12 +28,6 @@ async function expectJedi4everPanel(card: Locator) {
     'href',
     'https://github.com/jedi4ever',
   );
-  // Remix this booth waits for its feature flag; smoke/feature-flags.spec.ts checks it's gone.
-  if (FLAGS.remix)
-    await expect(card.getByRole('link', { name: 'Remix this booth' })).toHaveAttribute(
-      'href',
-      /template=01-your-booth\.yml&title=.+&what=Start%20from%20%40jedi4ever's%20/,
-    );
   await expect(card.getByRole('link', { name: 'Get a booth', exact: true })).toBeHidden(); // a shared link: the spot next door instead
   await expect(card).toContainText('Esc to leave');
 }

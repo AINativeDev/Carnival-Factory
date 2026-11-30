@@ -38,11 +38,13 @@ describe('the weekly mutation run', () => {
       '**/*.test.ts',
       '**/*.d.ts',
       'src/test-support/**',
+      'scripts/test-support/**',
       'src/northpole/sandbox-fakes.ts',
       'scripts/merge-gate-world.ts',
     ]);
     const helpers = [
       'src/test-support/x.ts',
+      'scripts/test-support/fake-github.ts',
       'src/northpole/sandbox-fakes.ts',
       'scripts/merge-gate-world.ts',
     ];

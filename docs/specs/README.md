@@ -4,8 +4,7 @@ These specs record what Carnival Factory – Christmas edition does today: its b
 rules and the invariants a change must keep. They are for maintainers and
 agents checking a change, not a guide for participants. For those, see
 [How your request is built](../how-it-works.md), [booth ideas](../booth-ideas.md),
-[level ideas](../level-ideas.md), [the diorama style](../style.md),
-[the advent calendar](../advent.md) and [the Elf Engineer badge](../elf-engineer.md).
+[level ideas](../level-ideas.md) and [the diorama style](../style.md).
 
 A spec describes current behaviour. When a change alters behaviour, update its
 spec in the same pull request. If the code and a spec disagree, one of them is
@@ -24,7 +23,7 @@ the [glossary](../glossary.md).
 
 - [Map and world](map-and-world.md): the isometric world, spots, walking, the camera and the routes.
 - [Squares and the sandbox](squares-and-sandbox.md): the `NorthPoleSquare` contract, the sandboxed frame and worker, the size budget and the kill switch.
-- [Booths](booths.md): a participant's folder, ownership and remixes.
+- [Booths](booths.md): a participant's folder and ownership.
 - [Booth craft](booth-craft.md): the conventions every square is checked against, and its badges.
 - [Attractions](attractions.md): the North Pole's own squares.
 - [Levels](levels.md): a participant's own world, as plain data, reached by sleigh.
@@ -37,10 +36,7 @@ the [glossary](../glossary.md).
 - [Top bar menu](top-bar-menu.md): the places in the top bar, and the phone's Menu.
 - [First-visit intro](intro.md): what the North Pole is and how a booth gets built, shown once on `#/`.
 - [Analytics](analytics.md): cookieless PostHog events from the map page, off until configured.
-- [Advent calendar](advent-calendar.md): the doors, the challenge issues and booth decorations.
-- [People's Choice](peoples-choice.md): votes, standings and trophies.
-- [The Year in Review](year-in-review.md): the gallery room of questions, and visitors' moderated answers baked in at build.
-- [Elf Engineer badge and season card](elf-engineer-and-season-card.md): the badge and `#/season/<login>`.
+- [Season card](season-card.md): `#/season/<login>`.
 - [Mobile](mobile.md): phone framing, drag and pinch, taps, the phone layout and the iPhone smoke test.
 - [Previews and deploy](previews-and-deploy.md): the Pages workflow, previews and build-time data.
 - [Checks and tests](checks-and-tests.md): `npm run check`, the smoke test and the house rules.

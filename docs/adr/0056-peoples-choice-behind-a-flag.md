@@ -1,6 +1,6 @@
 # 0056. People's Choice waits behind a feature flag
 
-- Status: Accepted
+- Status: Superseded by [ADR 0071](0071-remove-switched-off-features.md)
 - Date: 2026-11-26
 - Spec: [peoples-choice.md](../specs/peoples-choice.md), [ADR 0046](0046-launch-behind-feature-flags.md)
 
