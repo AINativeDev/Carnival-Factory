@@ -3,6 +3,7 @@
  * rectangle. The reels are looping animations from `time`, standing in for the
  * podcast, since a booth can play neither video nor sound.
  */
+import type { SquarePointer } from '../../../src/northpole/square';
 import { signFont, theme } from '../../../src/northpole/theme';
 import { drawHost, drawMicrophone, HOSTS } from './hosts';
 import { flicker, type Reel, waveLevel } from './reels';
@@ -11,6 +12,19 @@ const { colors } = theme;
 
 /** The screen's rectangle in the square's 0 to 100 units. */
 export const SCREEN = { x: 24, y: 17, w: 52, h: 30 };
+
+/**
+ * The taps this frame that land on the screen, so only a tap on the screen
+ * swaps the reel: the pointer comes in `size` units, the screen in 0 to 100.
+ */
+export function tapsOnScreen(pointer: SquarePointer | undefined, size: number): number {
+  if (!pointer) return 0;
+  const x = (pointer.x * 100) / size;
+  const y = (pointer.y * 100) / size;
+  const inside =
+    x >= SCREEN.x && x <= SCREEN.x + SCREEN.w && y >= SCREEN.y && y <= SCREEN.y + SCREEN.h;
+  return inside ? pointer.presses : 0;
+}
 
 /** Fills the screen with a dusky backdrop in the colours of the reel's mood. */
 function backdropOf(ctx: CanvasRenderingContext2D, from: string, to: string) {

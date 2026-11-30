@@ -14,5 +14,6 @@ The stall on the map is a berry-roofed chalet with gold trim.
 
 - `booth.ts` puts the scene together and keeps the reel number.
 - `reels.ts` holds the reel logic (tested in `reels.test.ts`).
-- `screen.ts` and `hosts.ts` draw the reels and the hosts.
+- `screen.ts` and `hosts.ts` draw the reels and the hosts, and `screen.ts` counts
+  only the taps that land on the screen (tested in `screen.test.ts`).
 - `house.ts` draws the frame, marquee, curtains, beam and seats.

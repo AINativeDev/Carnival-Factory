@@ -3,7 +3,7 @@
  * drawn back, the marquee with its slowly chasing bulbs, the projector's beam
  * with drifting dust, and the rows of seats on the snow.
  */
-import { box, glow, shadow } from '../../../src/northpole/diorama';
+import { box, glow, iso, shadow } from '../../../src/northpole/diorama';
 import { signFont, theme } from '../../../src/northpole/theme';
 import { dustMote } from './reels';
 import { SCREEN } from './screen';
@@ -78,8 +78,11 @@ export function drawSeats(ctx: CanvasRenderingContext2D) {
   glow(ctx, 50, 62, 30, 0.35);
   for (const row of [0, 1]) {
     for (let n = 0; n < 4; n++) {
-      shadow(ctx, 50 - 10 + n * 6.5 + row * 3, 76 + row * 7, 5);
-      box(ctx, -12 + n * 7, -4 + row * 8, 5, 4, 4, colors.berry, colors.berry, colors.shadow);
+      const gx = -12 + n * 7;
+      const gy = -4 + row * 8;
+      const under = iso(gx + 2.5, gy + 2);
+      shadow(ctx, under.x, under.y, 7);
+      box(ctx, gx, gy, 5, 4, 4, colors.berry, colors.berry, colors.shadow);
     }
   }
 }
