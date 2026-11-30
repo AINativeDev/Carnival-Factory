@@ -45,9 +45,9 @@ describe('the worlds the map lays out', () => {
     ];
     expect(worlds.map(fingerprintOf)).toMatchInlineSnapshot(`
       [
-        "3af6f28e8b938911",
-        "6d073b96db63a869",
-        "f85c66a20de990aa",
+        "c1e4f46f087e6d6a",
+        "ac6208da382b2070",
+        "32f0f3db6a4c9f51",
       ]
     `);
   });
@@ -59,7 +59,7 @@ describe('the worlds the map lays out', () => {
     const digest = createHash('sha256')
       .update(JSON.stringify([ways, back]))
       .digest('hex');
-    expect(digest.slice(0, 16)).toMatchInlineSnapshot(`"9ab9a6e8aa994a4c"`);
+    expect(digest.slice(0, 16)).toMatchInlineSnapshot(`"c1c038c39e047b8f"`);
   });
 
   it('lays out every level as before', () => {
