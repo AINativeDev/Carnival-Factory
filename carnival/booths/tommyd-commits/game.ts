@@ -15,7 +15,7 @@ export const BAND = 0.12;
 /** How far one tap or arrow key turns the volume knob. */
 export const STEP = 0.1;
 /** Points for each second the audience hears it just right. */
-export const POINTS_PER_SECOND = 10;
+const POINTS_PER_SECOND = 10;
 /** The longest step one frame takes, in seconds: a longer gap pauses the round instead. */
 const MAX_STEP = 0.25;
 /** After the end, a tap starts a new round only once the credits have had this long, in ms. */
@@ -28,7 +28,7 @@ const MAX_BURSTS = 6;
 export type Feeling = 'quiet' | 'right' | 'loud';
 
 /** A tap's burst of popcorn: where it landed in the drawing's 0 to 100 units, and when. */
-export interface Tap {
+interface Tap {
   x: number;
   y: number;
   time: number;
