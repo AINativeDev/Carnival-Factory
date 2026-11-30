@@ -1,10 +1,11 @@
 {
   "name": "carnival-factory/north-pole",
   "version": "0.1.0",
-  "description": "Factory skills specific to the North Pole map: assess a participant's booth request before the factory builds it, judge a booth pull request's risk and taste before it can merge on its own, review booths and attractions against the house rules, review a square's craft, and welcome feedback and ideas.",
+  "description": "Factory skills specific to the North Pole map: assess a participant's booth request before the factory builds it, build a booth that wows in its first second, judge a booth pull request's risk and taste before it can merge on its own, review booths and attractions against the house rules, review a square's craft, and welcome feedback and ideas.",
   "private": true,
   "skills": [
     "skills/assess-booth-request",
+    "skills/build-a-booth",
     "skills/assess-booth-risk",
     "skills/review-house-rules",
     "skills/review-craft",

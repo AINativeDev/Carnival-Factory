@@ -117,3 +117,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0069](0069-follow-tessl-docs.md) | A daily run follows Tessl's docs and suggests what to adopt | Accepted |
 | [0070](0070-tessl-json-described-and-grouped.md) | Every loop in tessl.json is described and grouped | Accepted |
 | [0071](0071-remove-switched-off-features.md) | Remove the Elf Engineer badge, the advent calendar, Remix, the Gift Shop, the Year in Review and People's Choice | Accepted |
+| [0072](0072-booths-wow-in-the-first-second.md) | Booths wow in their first second | Accepted |
