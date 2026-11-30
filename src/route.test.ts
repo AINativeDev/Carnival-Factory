@@ -55,6 +55,20 @@ describe('parseHash', () => {
     });
   });
 
+  it('opens the plain map for an address with anything before or after a page it knows', () => {
+    for (const hash of [
+      'x#/level/ana',
+      'x#/spot/ana',
+      '#/spot/ana/more',
+      'x#/booth/ana',
+      '#/booth/ana/more',
+      'x#/season/ana',
+      '#/season/ana/more',
+    ])
+      expect(parseHash(hash), hash).toEqual({ view: 'map' });
+    expect(parseHash('x#/?booth=ana')).toEqual({ view: 'map' });
+  });
+
   it('ignores a malformed name and opens the plain map', () => {
     for (const hash of [
       '#/?booth=',

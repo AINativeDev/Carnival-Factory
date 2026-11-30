@@ -67,6 +67,7 @@ export function mutatedFiles(names: readonly string[]): string[] {
       !name.endsWith('.test.ts') &&
       !name.endsWith('.d.ts') &&
       !name.startsWith('src/test-support/') &&
+      !name.startsWith('scripts/test-support/') &&
       name !== 'src/northpole/sandbox-fakes.ts' &&
       name !== 'scripts/merge-gate-world.ts',
   );
