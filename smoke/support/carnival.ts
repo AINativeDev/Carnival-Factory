@@ -11,6 +11,7 @@ import type { Page } from '../coverage';
 import { isNorthPoleLevel } from '../../src/northpole/north-pole-levels';
 import { FLAGS } from './feature-flags';
 import { buildWorld, type PinnedSpots, type WorldExtras } from '../../src/northpole/world-build';
+import { readSpotFile, type SpotFile } from '../../src/northpole/spots';
 
 const root = join(import.meta.dirname, '..', '..');
 /** Where every spec saves its screenshots, for the pull request's preview comment. */
@@ -63,9 +64,18 @@ const levelLogins = !FLAGS.levels
       .filter((name) => !isNorthPoleLevel(name))
       .sort();
 
+// Each booth's own spot.json, as the page reads it (booths.ts): without them a
+// test would think a new booth's spot was still free.
+const files: Record<string, SpotFile> = {};
+for (const login of booths) {
+  const path = join(root, 'carnival', 'booths', login, 'spot.json');
+  const spot = existsSync(path) ? readSpotFile(JSON.parse(readFileSync(path, 'utf8'))) : undefined;
+  if (spot) files[login] = spot;
+}
+
 /** The world the map builds, so a test can find a spot where the page draws it. */
 export function carnivalWorld(pending: WorldExtras['pending'] = []) {
-  return buildWorld(attractions, booths, pinned, { levels: levelLogins, pending });
+  return buildWorld(attractions, booths, pinned, { files, levels: levelLogins, pending });
 }
 
 /** A square's frame: booths and attractions may share an id, so match both. */

@@ -66,9 +66,11 @@ test('an accepted booth request shows a booth being built, its stage and a link,
   expect(site.number).toBe(first.number);
   const { x, y, zoom } = await cameraOf(canvas);
   const box = await boxOf(canvas);
+  // Aim high on the site, at its crane: a booth on the spot in front of it can
+  // reach up over its lower half.
   const centre = middle(site);
   const at = worldToScreen(
-    { x: centre.x, y: centre.y - 50 },
+    { x: centre.x, y: centre.y - 100 },
     box.width,
     box.height,
     { x, y },
