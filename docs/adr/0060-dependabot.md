@@ -1,6 +1,6 @@
 # 0060. Dependabot keeps the packages up to date
 
-- Status: Accepted
+- Status: Accepted. Its weekly schedule is Superseded by [0075](0075-dependabot-daily.md)
 - Date: 2026-11-26
 - Spec: [booths.md](../specs/booths.md)
 
