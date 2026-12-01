@@ -28,15 +28,16 @@ const kinds = triggers
 
 /**
  * Every label a workflow's `gh issue` or `gh pr` create or edit adds, one by
- * one, so `--label kind,tessl` counts and a kind such as `tessl-docs`, or a
- * read-only `gh issue list --label tessl`, does not.
+ * one, so `--label kind,tessl` counts, a quoted list keeps the spaces in its
+ * labels' names, and a kind such as `tessl-docs`, or a read-only
+ * `gh issue list --label tessl`, does not.
  */
 function labelsAdded(text: string) {
   const commands = text.match(/gh (?:issue|pr) (?:create|edit)\b(?:\\\n|[^\n])*/g) ?? [];
   return commands.flatMap((command) =>
-    [...command.matchAll(/(?<=\s)(?:--(?:add-)?label|-l)[ =]['"]?([^\s'"]+)/g)].flatMap(
-      ([, labels = '']) => labels.split(','),
-    ),
+    [...command.matchAll(/(?<=\s)(?:--(?:add-)?label|-l)[ =](?:'([^']*)'|"([^"]*)"|([^\s'"]+))/g)]
+      // Only one of the quoted or bare groups matched; join drops the others.
+      .flatMap(([, ...value]) => value.join('').split(',')),
   );
 }
 
@@ -51,6 +52,17 @@ describe('the labels a workflow adds', () => {
       'other',
     ]);
     expect(labelsAdded('gh pr create --label tessl')).toEqual(['tessl']);
+  });
+
+  it('keeps the spaces inside a quoted label list', () => {
+    expect(labelsAdded("gh issue create --label 'needs review,tessl'")).toEqual([
+      'needs review',
+      'tessl',
+    ]);
+    expect(labelsAdded('gh issue edit 1 --add-label="good first issue" -l tessl')).toEqual([
+      'good first issue',
+      'tessl',
+    ]);
   });
 
   it('is a kind label alone, and nothing for queries or removals', () => {
