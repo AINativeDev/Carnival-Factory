@@ -44,6 +44,16 @@ describe('brokenBody', () => {
     expect(body).toContain(`**The run:** ${RUN}`);
   });
 
+  it('lists every failed step of a job, in order', () => {
+    const body = brokenBody(RUN, [
+      job('check', 'failure', [
+        ['Check', 'failure'],
+        ['Coverage of changed lines', 'failure'],
+      ]),
+    ]);
+    expect(body).toContain('- `check`: `Check`, `Coverage of changed lines`\n');
+  });
+
   it('names a job that failed without a failed step, such as one cancelled for its time', () => {
     const body = brokenBody(RUN, [job('smoke', 'timed_out', [['Run npm run smoke', 'cancelled']])]);
     expect(body).toContain('- `smoke` (timed_out)\n');
