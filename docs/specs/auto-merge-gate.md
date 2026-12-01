@@ -64,7 +64,13 @@ scripts/auto-merge-booths-needs-human.test.ts):
    scripts/merge-gate-facts.ts, scripts/merge-gate-round.test.ts).
 6. **Code review approves** (soft): the latest `tessl-reviewer[bot]` review
    with a result, on the head commit, says `approved=true` (enforced by:
-   Tessl Code Review, .tessl-code-review.yml).
+   Tessl Code Review, .tessl-code-review.yml). The step relies on the
+   repository's Code Review settings in the Tessl web app: the trigger policy
+   **After every update**, so a fix the shepherd pushes is reviewed again
+   (under **When opened or requested** a new head is never reviewed and the
+   gate waits forever). A **Required label**, if one is set, must be `tessl`,
+   which every factory pull request carries. Pushes close together get one
+   review, of the latest head.
 7. **Risk and taste check** (hard): the verdict comment by `tessl-app[bot]`
    for this exact sha says `low-risk` (enforced by: assess-booth-risk skill,
    tessl.json).
