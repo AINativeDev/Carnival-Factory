@@ -20,6 +20,14 @@ lines, so don't report those; report what needs judgement.
 - Something a visitor, participant or maintainer sees or does on the page has
   an end-to-end Playwright test in `smoke/` (ADR 0026): on a phone width too
   when it behaves differently there.
+- A canvas drawing is pinned with `drawingOf` and `fingerprint` (ADR 0042),
+  and a square reaches the page only as a bitmap, so a browser can't tell
+  what it depicts. For a drawing, ask for the pin and for smoke to open and
+  draw it, never for a Playwright assertion that the picture shows a given
+  thing. Still ask for what the browser can measure of the drawn pixels, such
+  as the flashing check every square gets (ADR 0026), and for a Playwright
+  assertion of what the DOM or the browser exposes: navigation, panels, menus,
+  focus, layout, links, and input reaching its target.
 - A bug fix has a test that reproduces the bug.
 
 ## Names and comments say why (Minor, Major when misleading)

@@ -116,6 +116,13 @@ code says spot too, so the page and the code use one word
   [ADR 0031](docs/adr/0031-changed-branches-too.md)). Before splitting or
   refactoring a drawing, pin it first with `drawingOf` and `fingerprint` from
   `src/test-support/recording-canvas.ts`, so the split is proven to draw the same.
+- **Narrow mutation exclusions.** Mark a change no test can catch with
+  `// Stryker disable next-line <mutator>: <why>` only when it is equivalent
+  ([ADR 0061](docs/adr/0061-mutation-testing.md)). The directive turns off
+  every change that mutator makes on the next line, each comparison or array
+  on it and both halves of a `ConditionalExpression`, so its reason must hold
+  for all of them. Otherwise move the equivalent part to its own line, or add
+  a test.
 - **End to end.** What people see or do on the page has a Playwright test in
   `smoke/`, at phone width when it differs there
   ([ADR 0026](docs/adr/0026-end-to-end-tests.md)).
@@ -374,7 +381,11 @@ small game with a goal when the idea leaves room
    `'space'` ([ADR 0064](docs/adr/0064-keys-inside-a-square.md)); ignoring it
    is fine too. What a booth remembers of the pointer, such as when a snowball was
    thrown or a score, is the one state it keeps between calls: keep it small,
-   and still move from `time`. A square may also have an `ask()`, which the
+   and still move from `time`. A late frame can cover many events at once,
+   so a game first brings what changes with time up to date, judging each
+   event (a landing, an expiry, a round's end) at its own time, and only then
+   lets that frame's `presses` act: `land` in
+   `carnival/attractions/snowball-toss/landing.ts` is the pattern. A square may also have an `ask()`, which the
    map calls after each frame: it returns `{ open: n }` on the frame a tap
    hits a button that should open the square's `n`th link out
    (`src/northpole/square-ask.ts`). Only the North Pole's own places have
