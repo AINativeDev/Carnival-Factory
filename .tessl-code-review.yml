@@ -3,7 +3,7 @@
 # the built-in standard profile ran on 24 Nov 2026). A booth is one small
 # folder, so it gets correctness, security and the house-rules lens only: the
 # other general lenses skip carnival/booths/**, which keeps booth reviews quick. The
-# house-rules lens is for booths and attractions only. Only maintainers can
+# house-rules lens is for booths, attractions and levels. Only maintainers can
 # change this file and the lens: the Booth ownership check keeps everyone else
 # inside their own booth.
 schemaVersion: 1
@@ -33,6 +33,7 @@ lenses:
     globs:
       - carnival/booths/**
       - carnival/attractions/**
+      - carnival/levels/**
   - ref: ./plugins/north-pole/skills/review-craft/SKILL.md
     globs:
       - '**'
