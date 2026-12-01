@@ -12,6 +12,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { safePath } from './safe-path.ts';
 
 /** GitHub Actions' own bot, by numeric id: the sender the implement triggers accept (ADR 0003). */
 export const ACTIONS_BOT = 41898282;
@@ -131,7 +132,7 @@ if (process.argv[1]?.endsWith('ticket-handoff.ts')) {
       .split('\n')
       .filter(Boolean)
       .map((line) => JSON.parse(line) as T);
-  const body = readFileSync(bodyFile, 'utf8');
+  const body = readFileSync(safePath(bodyFile), 'utf8');
   // The oldest open one, so every run settles on the same issue.
   const open = gh(
     'issue',
