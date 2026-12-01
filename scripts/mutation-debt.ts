@@ -91,7 +91,7 @@ export function debtIssue(
   return [
     `The weekly mutation run found ${String(count)} file${count === 1 ? '' : 's'} whose tests miss too many small changes to the code. Each needs ${String(BAR)}% of its changes caught, or the debt it's frozen at in \`${BASELINE_FILE}\`.`,
     '',
-    'Add tests that fail when these changes are made. Never lower the bar or raise a debt in the baseline, and mark a change as one no test can catch only when that is true, with the reason beside it (`// Stryker disable next-line <mutator>: <why>`).',
+    'Add tests that fail when these changes are made. Never lower the bar or raise a debt in the baseline, and mark a change as one no test can catch only when that is true, with the reason beside it (`// Stryker disable next-line <mutator>: <why>`). That line turns off every change the mutator makes on the line below it (each comparison or array on it, both halves of a `ConditionalExpression`), so the reason must hold for all of them; otherwise move the part no test can catch to its own line, or add a test.',
     '',
     ...sections.flat(),
     `The full reports, file by file: ${run}`,

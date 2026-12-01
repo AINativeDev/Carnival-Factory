@@ -85,7 +85,7 @@ describe('the mutation debt issue', () => {
       [
         "The weekly mutation run found 1 file whose tests miss too many small changes to the code. Each needs 90% of its changes caught, or the debt it's frozen at in `lint/mutation-baseline.json`.",
         '',
-        'Add tests that fail when these changes are made. Never lower the bar or raise a debt in the baseline, and mark a change as one no test can catch only when that is true, with the reason beside it (`// Stryker disable next-line <mutator>: <why>`).',
+        'Add tests that fail when these changes are made. Never lower the bar or raise a debt in the baseline, and mark a change as one no test can catch only when that is true, with the reason beside it (`// Stryker disable next-line <mutator>: <why>`). That line turns off every change the mutator makes on the line below it (each comparison or array on it, both halves of a `ConditionalExpression`), so the reason must hold for all of them; otherwise move the part no test can catch to its own line, or add a test.',
         '',
         '### `src/a.ts`',
         '',
