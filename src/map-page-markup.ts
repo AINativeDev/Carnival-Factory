@@ -26,6 +26,7 @@ export const NORTH_POLE_MAP = `
         <div class="hud-actions">
           <button class="hud hud-claim" type="button">Get a booth</button>
           <button class="hud hud-overview" type="button">Show the whole island</button>
+          <button class="hud hud-sound" type="button" aria-pressed="false">Sound: off</button>
         </div>
       </div>
       <div class="visually-hidden">

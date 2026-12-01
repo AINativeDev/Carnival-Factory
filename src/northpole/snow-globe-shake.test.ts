@@ -19,9 +19,9 @@ const most = (from: number, to: number, close: boolean) => {
 
 describe("the snow globe's shake", () => {
   it('comes every 9 seconds, and every 3 with someone close', () => {
-    expect(shakeAt(0, false)).toEqual({ age: 0, every: 9_000 });
-    expect(shakeAt(9_400, false)).toEqual({ age: 400, every: 9_000 });
-    expect(shakeAt(3_400, true)).toEqual({ age: 400, every: 3_000 });
+    expect(shakeAt(0, false)).toEqual({ age: 0, every: 9_000, clicked: false });
+    expect(shakeAt(9_400, false)).toEqual({ age: 400, every: 9_000, clicked: false });
+    expect(shakeAt(3_400, true)).toEqual({ age: 400, every: 3_000, clicked: false });
     expect(shakeAt(3_400, false).age).toBe(3_400);
   });
 

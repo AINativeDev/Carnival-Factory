@@ -1,7 +1,7 @@
 /**
  * An attraction that asks for the tower landmark (`stall.landmark: 'tower'`,
  * with its `letters`) stands as a tall brick tower over a hall: its letters
- * down the front in gold, lit windows up its sides, a snow globe in the middle
+ * down the front in green neon (tower-letters.ts), lit windows up its sides, a snow globe in the middle
  * of its roof with the Tessl mark inside (snow-globe.ts), and smoke from a
  * chimney on the hall's roof beside it.
  * It rises above every other attraction, the way The Factory's TESSL tower
@@ -12,41 +12,39 @@
  */
 import { block, bulb, corners, glow, middle, shadow, twinkle } from './brushes';
 import { band, faceOf, onFace, paintOnFace, type Face, type PaintSquare } from './faces';
+import { burstAge, stillGlobe, type GlobePlay } from './globe-play';
 import { inset } from './landmark-parts';
 import { faceSign } from './name-board';
 import { SIGN_STYLES } from './sign-styles';
-import { drawSnowGlobe, GLOBE_HEIGHT } from './snow-globe';
+import { drawSnowGlobe, GLOBE, GLOBE_MIDDLE } from './snow-globe';
 import { PAVILION, standing } from './stall-plan';
 import type { NorthPoleSquare } from './square';
-import { canvasFont, theme } from './theme';
+import { theme } from './theme';
+import { neonLetters } from './tower-letters';
 import type { Box, Spot, Tile } from './world';
 
 const { colors } = theme;
 
-/** How tall each part is, in world pixels: the hall at its foot and the tower over it. */
-export const TOWER = { hall: 120, tower: 190 };
+/**
+ * How tall each part is, in world pixels: the hall at its foot and the tower
+ * over it. The tower stands 165 high so the call to action over it clears the
+ * snow globe; any lower and its letters crowd each other.
+ */
+export const TOWER = { hall: 120, tower: 165 };
 
-/** The tower's letters down its front, one golden letter above another, each with a warm glow. */
-function letters(
-  ctx: CanvasRenderingContext2D,
-  word: string,
-  face: Face,
-  from: number,
-  to: number,
-) {
-  const shown = Array.from(word);
-  const step = (to - from) / shown.length;
-  ctx.font = canvasFont('title', 'bold');
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  shown.forEach((letter, n) => {
-    const at = onFace(face, 0.5, to - step * (n + 0.5), 0.02);
-    glow(ctx, at.x, at.y, 22, 0.9);
-    ctx.fillStyle = colors.cocoa;
-    ctx.fillText(letter, at.x + 1.5, at.y + 1.5);
-    ctx.fillStyle = colors.gold;
-    ctx.fillText(letter, at.x, at.y);
-  });
+/** How far above the tower's roof a click still opens The Factory, clear over the globe. */
+const STANDS = 112;
+
+/** Where the tower's roof is, in world pixels: the middle of its top. */
+function roofOf(spot: Spot) {
+  const peak = middle(inset(spot, 0.55));
+  return { x: peak.x, y: peak.y - (PAVILION.stage + TOWER.hall + TOWER.tower) };
+}
+
+/** Where the snow globe on a tower's roof is, in world pixels, and how far round it a click is on it. */
+export function globeOn(spot: Spot) {
+  const roof = roofOf(spot);
+  return { x: roof.x, y: roof.y + GLOBE_MIDDLE, r: GLOBE.radius + 4 };
 }
 
 /** A window lit warm from inside, flickering a little. */
@@ -124,7 +122,7 @@ function chimney(
 /**
  * Draws the tower on its spot and returns where a click opens it. `close`
  * says someone is at it, the pointer over it or the player at its door, which
- * shakes its snow globe harder.
+ * shakes its snow globe harder, and `play` how a visitor has clicked the globe.
  */
 export function drawTower(
   ctx: CanvasRenderingContext2D,
@@ -134,6 +132,7 @@ export function drawTower(
   time: number,
   word: string,
   close = false,
+  play: GlobePlay = stillGlobe(),
 ): Box {
   const { x, y } = middle(spot);
   shadow(ctx, x, y + 8, 90);
@@ -172,7 +171,7 @@ export function drawTower(
       : { a: c.left, b: c.bottom, out: face.out };
   windows(ctx, face, rise, rise + TOWER.tower, time, [0.18, 0.82]);
   windows(ctx, side, rise, rise + TOWER.tower, time, [0.3, 0.7]);
-  letters(ctx, word, face, rise + 12, rise + TOWER.tower - 8);
+  neonLetters(ctx, word, face, rise + 12, rise + TOWER.tower - 8, time, burstAge(play, time));
   const far = side.b === c.right ? 'right' : 'left';
   chimney(ctx, corners(hall)[far], c[far], rise, time);
   // Lights round the top, then the snow globe in the middle of the roof over it all.
@@ -181,7 +180,7 @@ export function drawTower(
     const at = onFace(face, k / 6, top - 3);
     bulb(ctx, at.x, at.y, colors.lantern, twinkle(time, at.x + at.y));
   }
-  const peak = middle(tower);
-  drawSnowGlobe(ctx, peak.x, peak.y - top, time, close);
-  return standing(spot, top + GLOBE_HEIGHT + 12);
+  const roof = roofOf(spot);
+  drawSnowGlobe(ctx, roof.x, roof.y, time, close, play);
+  return standing(spot, top + STANDS);
 }

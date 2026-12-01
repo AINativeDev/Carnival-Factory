@@ -16,6 +16,7 @@ import { makeZoomButtons } from './map-zoom-buttons';
 import { landedBooths } from './spots';
 import { startRide } from './ride';
 import { boardAt, makeRideButton } from './ride-map';
+import { stillGlobe } from './globe-play';
 
 /** A new running map for these options: the world laid out, the player placed, nothing drawn yet. */
 export function openRun(
@@ -94,6 +95,7 @@ export function openRun(
     held: new Map(),
     keys: [],
     pointer: trackPointer(canvas),
+    globe: stillGlobe(),
     ride,
     rideButton: ride && makeRideButton(frame),
     layers: { sky: layer(1, 1), mountains: layer(1, 1), ground: layer(1, 1), front: layer(1, 1) },

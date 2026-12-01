@@ -10,6 +10,7 @@ import type { MapRun } from './map-state';
 import { inviteFor, inviteOpacity } from './owners';
 import { middle } from './brushes';
 import { cornerLinks, promptSpot } from './prompt-spot';
+import { globeBoxes } from './map-globe';
 import type { Spot, Tile } from './world';
 
 /** What the call to action says for a spot. Its words follow the square's name, which arrives once its frame has opened. */
@@ -70,7 +71,9 @@ function placePrompt(m: MapRun, spot: Spot, time: number, zoom: number, centre: 
   const top = target.box.y - 40;
   const anchor = worldToScreen({ x: middle(spot).x, y: top }, width, height, centre, zoom);
   const size = { w: prompt.offsetWidth, h: prompt.offsetHeight };
-  const { x, y } = promptSpot(anchor, size, { width, height }, cornerLinks(frame));
+  // It keeps clear of the corner links and of The Factory's snow globe, which a click plays with.
+  const clear = [...cornerLinks(frame), ...globeBoxes(m, width, height, centre, zoom)];
+  const { x, y } = promptSpot(anchor, size, { width, height }, clear);
   prompt.style.translate = `${Math.round(x)}px ${Math.round(y)}px`;
   prompt.style.opacity = `${inviteOpacity(time - m.invitedAt)}`;
 }

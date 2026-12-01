@@ -39,6 +39,8 @@ export interface MapOptions {
    * coaster instead of walking it (ADR 0041).
    */
   level?: { id: string; name: string; world: World; tint: string; ride?: boolean };
+  /** The sounds the snow globe makes, if the page has a sound switch (globe-sound.ts): silent until it's on. */
+  sound?: { click(wound: number): void; burst(): void };
   /** Takes the sleigh from a platform: to the level of `login`, or, without one, back to the North Pole. */
   onTravel?(login: string | undefined): void;
 }

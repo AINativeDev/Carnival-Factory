@@ -89,7 +89,7 @@ function drawStand(
   if (spot.kind === 'site') return drawSite(ctx, spot, siteLabel(m, spot), motion, spot === m.near);
   if (spot.kind === 'platform' || spot.kind === 'exit')
     return drawPlatform(ctx, spot, platformLabel(m, spot), motion, spot === m.near);
-  return drawSpot(ctx, spot, squareOf(m, spot), paint, motion, bounce, owner);
+  return drawSpot(ctx, spot, squareOf(m, spot), paint, motion, bounce, owner, m.globe);
 }
 
 /** A booth's "Being updated" sign, and the sparkles of a booth that replaced its construction site. */

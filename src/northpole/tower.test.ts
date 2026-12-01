@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { drawingOf, fingerprint } from '../test-support/recording-canvas';
-import { drawSnowGlobe, GLOBE_HEIGHT } from './snow-globe';
-import { drawTower, TOWER } from './tower';
+import { clickGlobe, stillGlobe, type GlobePlay } from './globe-play';
+import { NEON } from './tower-letters';
+import { drawSnowGlobe, GLOBE, GLOBE_HEIGHT, GLOBE_MIDDLE } from './snow-globe';
+import { drawTower, globeOn, TOWER } from './tower';
 import { middle } from './brushes';
 import { inset } from './landmark-parts';
 import { drawSpot } from './render';
-import { PAVILION } from './stall-plan';
+import { PAVILION, standing } from './stall-plan';
 import type { NorthPoleSquare } from './square';
 import type { Spot } from './world';
 
@@ -100,8 +102,8 @@ describe('a tower', () => {
       const calls = tower(time);
       return fingerprint(calls.slice(0, calls.length - globe(time).length));
     };
-    expect(building(0)).toMatchInlineSnapshot(`"6a2501025e929b1a (716 calls)"`);
-    expect(building(5_000)).toMatchInlineSnapshot(`"0b7d26675f966759 (716 calls)"`);
+    expect(building(0)).toMatchInlineSnapshot(`"ee2020b656f9c03a (631 calls)"`);
+    expect(building(5_000)).toMatchInlineSnapshot(`"9bcf9fcbf526b067 (631 calls)"`);
   });
 
   it('stands its snow globe in the middle of the roof, last, over everything else', () => {
@@ -151,5 +153,44 @@ describe('a tower', () => {
       box = drawTower(ctx, spot, square('the-factory'), () => undefined, 0, 'TESSL');
     });
     expect(box.h).toBeGreaterThan(top + GLOBE_HEIGHT);
+  });
+
+  it('stands 165 high, its globe where a click on it finds it', () => {
+    expect(TOWER.tower).toBe(165);
+    expect(globeOn(spot)).toEqual({
+      x: roof.x,
+      y: roof.y - top + GLOBE_MIDDLE,
+      r: GLOBE.radius + 4,
+    });
+    let box = {};
+    drawingOf((ctx) => {
+      box = drawTower(ctx, spot, square('the-factory'), () => undefined, 0, 'TESSL');
+    });
+    expect(box).toEqual(standing(spot, top + 112));
+  });
+
+  it('plays its globe and runs a chase down its neon sign as the globe bursts', () => {
+    const play = [0, 1, 2, 3, 4].reduce<GlobePlay>(
+      (was, time) => clickGlobe(was, time).play,
+      stillGlobe(),
+    );
+    const burst = drawingOf((ctx) => {
+      drawTower(
+        ctx,
+        spot,
+        square('the-factory'),
+        () => undefined,
+        4 + NEON.chase,
+        'TESSL',
+        false,
+        play,
+      );
+    });
+    expect(burst).toContainEqual(['=shadowBlur', 32]);
+    const ends = drawingOf((ctx) => {
+      drawSnowGlobe(ctx, roof.x, roof.y - top, 4 + NEON.chase, false, play);
+    });
+    expect(burst.slice(-ends.length)).toEqual(ends);
+    expect(tower(4 + NEON.chase)).not.toContainEqual(['=shadowBlur', 32]);
   });
 });

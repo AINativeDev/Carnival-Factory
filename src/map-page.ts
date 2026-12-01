@@ -22,6 +22,7 @@ import { startMap, type MapControls, type SquareKind, type StationEntry } from '
 import { sitesToRemember } from './northpole/spots';
 import { theme } from './northpole/theme';
 import { levelLink, squareLink } from './route';
+import { wireSoundSwitch } from './sound-switch';
 
 /** The square the Booths panel features at its top. Once #33 lands, it's the day's featured square. */
 const FEATURED: { kind: SquareKind; id: string } = { kind: 'attraction', id: 'ferris-wheel' };
@@ -118,6 +119,7 @@ export function renderMap(page: Page, focus?: { kind: SquareKind; id: string }) 
       wereSites: loadSites(),
       levels: station(),
       onTravel: travel,
+      sound: wireSoundSwitch(the(app, '.hud-sound', HTMLButtonElement)),
     },
   );
   const stopPending = followBuilding(started);

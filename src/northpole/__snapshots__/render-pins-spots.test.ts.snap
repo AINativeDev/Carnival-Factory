@@ -26,7 +26,7 @@ exports[`the spots, pinned before the renderer split > draws attractions, towers
   "pavilion 2": "a23f36ae7713c9ec (816 calls)",
   "pavilion 3": "7f30ff0e4ef840f9 (816 calls)",
   "pavilion front": "421aed663938f82c (816 calls)",
-  "tower": "ce4693ac29df03e5 (2116 calls)",
+  "tower": "2f5efe7e21d8406a (1946 calls)",
 }
 `;
 

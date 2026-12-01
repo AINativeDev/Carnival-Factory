@@ -9,6 +9,7 @@ import { worldToScreen } from './camera-view';
 import { fadeAt, FADE } from './interior';
 import { darken, drawBackdrop, drawFront, drawGround, drawWeather } from './map-backdrop';
 import { easeWalking, follow } from './map-camera';
+import { showGlobe } from './map-globe';
 import { squareOf } from './map-labels';
 import { showPrompt } from './map-prompt';
 import { drawInside } from './map-room';
@@ -78,6 +79,7 @@ function drawFrame(m: MapRun, time: number) {
   darken(ctx, dark, width, height);
   showTag(m, zoom, camera);
   showPrompt(m, time, zoom, camera);
+  showGlobe(m, time);
   // How long the map took to draw this frame, for the smoke test's budget.
   timeFrame(m, started);
   nextFrame(m);

@@ -8,6 +8,7 @@
 import { drawBillboard } from './billboard';
 import { middle } from './brushes';
 import { drawDisplay } from './display';
+import type { GlobePlay } from './globe-play';
 import { drawArch, drawBanner, drawBunting } from './entrance';
 import { drawCabin, drawStable } from './houses';
 import { drawTent, drawWheel } from './midway';
@@ -66,6 +67,7 @@ export function drawThing(ctx: CanvasRenderingContext2D, thing: Thing, time: num
  * Draws a spot and whatever stands on it. Returns where a click opens it.
  * `near` says the player stands at it, which makes an open spot's sign bounce,
  * or, for an attraction, the pointer is over it too, which a landmark may answer.
+ * `play` is how a visitor has clicked The Factory's snow globe.
  */
 export function drawSpot(
   ctx: CanvasRenderingContext2D,
@@ -75,12 +77,13 @@ export function drawSpot(
   time: number,
   near = false,
   owner?: Owner,
+  play?: GlobePlay,
 ): Box {
   if (spot.kind === 'open' || !square) return drawOpenSpot(ctx, spot, time, near);
   const attraction = spot.kind === 'attraction';
   // An attraction stands as the landmark it asked for: only attractions keep one (frame-protocol.ts, stallFor).
   const landmark = attraction ? square.stall?.landmark : undefined;
-  if (landmark) return LANDMARK_DRAWERS[landmark](ctx, spot, square, paint, time, near);
+  if (landmark) return LANDMARK_DRAWERS[landmark](ctx, spot, square, paint, time, near, play);
   if (attraction && square.stall?.display) return drawDisplay(ctx, spot, square, paint);
   // An attraction with no stall is a pavilion. A level's square stands on an
   // attraction's spot too, but it's a stall like a booth's, signed by nobody.

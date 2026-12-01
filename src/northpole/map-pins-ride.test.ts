@@ -39,7 +39,7 @@ describe('riding a level', () => {
       key('keydown', 'ArrowRight');
       for (let t = 3400; t < 6000; t += 150) frame(t);
     });
-    expect(pin).toMatchInlineSnapshot(`"2c2abd6129e76750 (178060 calls)"`);
+    expect(pin).toMatchInlineSnapshot(`"80a0aff45eaba4cb (178060 calls)"`);
   });
 
   it('keeps still for reduced motion, jumping from station to station', () => {
@@ -53,6 +53,6 @@ describe('riding a level', () => {
       },
       { width: 390, height: 700, coarse: true, reduced: true },
     );
-    expect(pin).toMatchInlineSnapshot(`"99d2b72649b55e34 (12534 calls)"`);
+    expect(pin).toMatchInlineSnapshot(`"1f1f1ba9d702d56e (12534 calls)"`);
   });
 });

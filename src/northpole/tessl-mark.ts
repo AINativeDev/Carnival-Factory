@@ -4,7 +4,8 @@
  * gaps between them read as grooves, then the mark filled three times, each
  * clipped to one face of the cube, the three meeting at the mark's middle.
  */
-import { MARK_PATH, MARK_SIZE } from './tessl-mark-path';
+import { MARK_PATH, MARK_SIZE, type MarkStep } from './tessl-mark-path';
+import { MARK_PIECES, pieceShift } from './tessl-mark-pieces';
 import { theme } from './theme';
 import type { Tile } from './world';
 
@@ -52,10 +53,10 @@ function polygon(ctx: CanvasRenderingContext2D, points: Tile[], inset = 0) {
   ctx.closePath();
 }
 
-/** Traces the mark's own path, piece by piece. */
-export function traceMark(ctx: CanvasRenderingContext2D) {
+/** Traces the mark's own path, piece by piece, or one piece's `steps`. */
+export function traceMark(ctx: CanvasRenderingContext2D, steps: MarkStep[] = MARK_PATH) {
   ctx.beginPath();
-  for (const step of MARK_PATH) {
+  for (const step of steps) {
     if (step[0] === 'moveTo') ctx.moveTo(step[1], step[2]);
     else if (step[0] === 'lineTo') ctx.lineTo(step[1], step[2]);
     else if (step[0] === 'bezierCurveTo')
@@ -64,8 +65,38 @@ export function traceMark(ctx: CanvasRenderingContext2D) {
   }
 }
 
-/** Draws the mark `width` wide with its middle at (`x`, `y`). */
-export function drawTesslMark(ctx: CanvasRenderingContext2D, x: number, y: number, width: number) {
+/** How loose the pieces are: how far `apart` the burst has thrown them, how `wound` up the globe is, and the time they rattle by. */
+export interface Loose {
+  apart: number;
+  wound: number;
+  time: number;
+}
+
+/** Fills `steps` three times, each clipped to one face of the cube and lit in its green. */
+function litFaces(ctx: CanvasRenderingContext2D, steps: MarkStep[]) {
+  for (const face of MARK_FACES) {
+    ctx.save();
+    polygon(ctx, face.corners);
+    ctx.clip();
+    ctx.fillStyle = face.color;
+    traceMark(ctx, steps);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+/**
+ * Draws the mark `width` wide with its middle at (`x`, `y`). Loose, each
+ * piece is drawn on its own where the play has moved it, and the grooves
+ * fade as the pieces fly apart; at rest, it is the whole logo, exactly.
+ */
+export function drawTesslMark(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  loose: Loose = { apart: 0, wound: 0, time: 0 },
+) {
   const scale = width / w;
   ctx.save();
   ctx.translate(x, y);
@@ -73,16 +104,22 @@ export function drawTesslMark(ctx: CanvasRenderingContext2D, x: number, y: numbe
   ctx.translate(-MARK_MIDDLE.x, -MARK_MIDDLE.y);
   // The grooves, held a little inside the mark's rounded corners so no sharp corner shows past them.
   ctx.fillStyle = colors.tesslDeep;
+  // As the pieces fly apart, the grooves between them fade.
+  const fading = loose.apart > 0;
+  if (fading) ctx.globalAlpha = 1 - loose.apart;
   polygon(ctx, Object.values(HEXAGON), 0.04);
   ctx.fill();
-  for (const face of MARK_FACES) {
-    ctx.save();
-    polygon(ctx, face.corners);
-    ctx.clip();
-    ctx.fillStyle = face.color;
-    traceMark(ctx);
-    ctx.fill();
-    ctx.restore();
-  }
+  if (fading) ctx.globalAlpha = 1;
+  if (loose.apart === 0 && loose.wound === 0) litFaces(ctx, MARK_PATH);
+  else
+    MARK_PIECES.forEach((piece, n) => {
+      const shift = pieceShift(piece, n, loose.apart, loose.wound, loose.time);
+      ctx.save();
+      ctx.translate(piece.mid.x + shift.x, piece.mid.y + shift.y);
+      ctx.rotate(shift.turn);
+      ctx.translate(-piece.mid.x, -piece.mid.y);
+      litFaces(ctx, piece.steps);
+      ctx.restore();
+    });
   ctx.restore();
 }

@@ -28,15 +28,41 @@ the ferris wheel. Nobody owns them, and only maintainers change them.
     candy-cane prizes and a lamp under the hood;
   - The Academy: `schoolhouse`, with a bell tower and lit windows;
   - The Recording Studio: `studio`, with a glowing ON AIR sign, a dish and an antenna;
-  - The Factory: `tower`, a tall brick tower with its `letters`, TESSL, down
-    the front in gold, lit windows and smoke from a chimney on the hall's
-    roof (`src/northpole/tower.ts`), and in the middle of its roof a snow
-    globe: tessl.io's own mark standing still on a snowdrift under glass, lit
-    as a cube in Tessl green, on a wooden base with a gold band
+  - The Factory: `tower`, a brick tower 165 px tall over its hall with its
+    `letters`, TESSL, down the front as a green neon sign: each letter a
+    Tessl-green tube on a dark backing with a wide glow, a tight one and a
+    pale core, flickering softly, the fourth buzzing dim now and then
+    (`src/northpole/tower-letters.ts`); lit windows and smoke from a chimney
+    on the hall's roof (`src/northpole/tower.ts`); and in the middle of its
+    roof a snow globe: tessl.io's own mark standing still on a snowdrift under
+    glass, lit as a cube in Tessl green, on a wooden base with a gold band
     (`src/northpole/snow-globe.ts`, `src/northpole/tessl-mark.ts`). Every 9
     seconds the globe tips on its base and its snow is tossed up and drifts
     down; with the pointer over The Factory or the player at its door it shakes
     harder, every 3 seconds (`src/northpole/snow-globe-shake.ts`).
+
+    The globe is a toy of its own on the map (`src/northpole/map-globe.ts`).
+    A click or tap on it plays with it and never goes inside; anywhere else on
+    the tower, or E or Enter, still opens The Factory, and over the globe
+    The Factory's hover tag stays hidden. Clicks count as a run while each
+    comes within 2 seconds of the one before (`src/northpole/globe-play.ts`):
+    each rocks it harder (0.2 radians plus 0.06 for each click so far), swirls
+    its snow faster, loosens and rattles the mark's six pieces
+    (`src/northpole/tessl-mark-pieces.ts`) and grows an `aurora` glow inside
+    the glass, whose rim turns green once it's wound. When the clicks stop,
+    the tension holds 1.4 seconds and dies away over 0.6. The fifth click
+    bursts it, over 2.6 seconds: a white flash and its hardest rock (0.42), the
+    pieces flying apart and spinning, then snapping exactly back into the logo
+    with a ring of green sparkles, a puff of snow out of the top that falls
+    over the roof (`src/northpole/snow-globe-burst.ts`), and a bright chase
+    down the neon sign from T to L. The map keeps only the run's click times
+    and the burst's; the canvas's `data-globe` says `still`, `wound-<clicks>`
+    or `burst`. The call to action keeps clear of the globe, so a click on it
+    always reaches it. With sound switched on, each click clinks and rattles
+    and the burst whooshes and chimes (see map-and-world.md;
+    [ADR 0073](../adr/0073-sound-off-by-default.md); enforced by:
+    src/northpole/globe-play.test.ts, src/northpole/map-globe.test.ts,
+    smoke/snow-globe.spec.ts).
 
   Every landmark still shows the attraction's own drawing, framed in gold
   under its name board, because the map opens a square's frame only when it
