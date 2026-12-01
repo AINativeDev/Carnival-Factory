@@ -79,14 +79,22 @@ export async function runMergeGate(
       ok = false;
     }
   }
-  const published = await publishIfBehind(github, round);
-  // CI never runs on main after the gate's own merge, so it asks for it; a
-  // failure here mustn't stop the map publishing, but it fails the round.
-  try {
+  // Publishing the map and checking main are each tried, whatever the other
+  // does: a failure in either is logged and fails the round.
+  const published = await attempt('publishing the map', () => publishIfBehind(github, round));
+  const checked = await attempt('checking main', async () => {
     await checkMainIfBehind(github, round);
+    return true;
+  });
+  return ok && published && checked;
+}
+
+/** Runs one of the round's last steps, logging a failure as `what` and giving false. */
+async function attempt(what: string, step: () => Promise<boolean>): Promise<boolean> {
+  try {
+    return await step();
   } catch (error) {
-    console.error(`checking main: ${String(error)}`);
+    console.error(`${what}: ${String(error)}`);
     return false;
   }
-  return ok && published;
 }

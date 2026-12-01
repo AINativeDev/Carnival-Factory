@@ -27,13 +27,11 @@ describe('a booth pull request that passes every step', () => {
       },
       { method: 'PATCH', path: 'issues/5', body: { state: 'closed', state_reason: 'completed' } },
       { method: 'POST', path: 'actions/workflows/pages.yml/dispatches', body: { ref: 'main' } },
-      { method: 'POST', path: 'actions/workflows/ci.yml/dispatches', body: { ref: 'main' } },
     ]);
     expect(run.logs).toEqual([
       `#7 (booth holly, ${SHA.slice(0, 7)}): merge`,
       '#7: merged',
       'published the map',
-      'asked CI to check main',
     ]);
     expect(run.exitCode).toBeUndefined();
   });

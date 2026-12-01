@@ -11,6 +11,8 @@ export const REPOSITORY = 'elves/carnival';
 export const API = 'https://api.github.test';
 /** The pull request's head commit, which every check below ran on. */
 export const SHA = 'a'.repeat(40);
+/** The commit main points at, which CI has checked unless a test says otherwise. */
+export const MAIN_HEAD = 'c'.repeat(40);
 /** When the gate runs. */
 export const NOW = new Date('2026-12-01T12:00:00Z');
 export const FOLDER = 'carnival/booths/holly/';
@@ -104,8 +106,9 @@ export function mergeableBooth(): Routes {
       workflow_runs: [{ created_at: minutesAgo(30) }],
     },
     'GET actions/workflows/pages.yml/runs?status=in_progress': { workflow_runs: [] },
-    'GET actions/workflows/ci.yml/runs?branch=main': {
-      workflow_runs: [{ created_at: minutesAgo(30) }],
+    'GET git/ref/heads/main': { object: { sha: MAIN_HEAD } },
+    [`GET actions/workflows/ci.yml/runs?head_sha=${MAIN_HEAD}`]: {
+      workflow_runs: [{ event: 'push', status: 'completed', conclusion: 'success' }],
     },
   };
 }
