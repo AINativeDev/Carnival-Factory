@@ -94,7 +94,7 @@ describe('workflows that file work for the factory', () => {
     const calls = workflows.flatMap(({ text }) =>
       [...text.matchAll(/node scripts\/ticket-handoff\.ts[^\n]*/g)].map(([call]) => call),
     );
-    expect(calls).toHaveLength(3);
+    expect(calls).toHaveLength(4);
     for (const call of calls) {
       expect(call).toMatch(
         /^node scripts\/ticket-handoff\.ts [\w-]+ '[^']+' < "\$RUNNER_TEMP\/\w+\.md"$/,
@@ -103,7 +103,7 @@ describe('workflows that file work for the factory', () => {
   });
 
   it('hand over every kind the implement triggers start on through the handoff script', () => {
-    expect(kinds).toEqual(['mutation-debt', 'override-cleanup', 'tessl-docs']);
+    expect(kinds).toEqual(['mutation-debt', 'override-cleanup', 'tessl-docs', 'main-broken']);
     for (const kind of kinds) {
       const filed = workflows.some(({ text }) =>
         text.includes(`node scripts/ticket-handoff.ts ${kind ?? ''} `),

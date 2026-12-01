@@ -57,7 +57,18 @@ What runs on every pull request, and what each check guarantees.
   the open one; the implement loop proposes what to adopt and records what it
   saw ([ADR 0069](../adr/0069-follow-tessl-docs.md); enforced by:
   scripts/tessl-docs.test.ts).
-- The handoff: those three workflows file and hand over their issue only
+- When CI fails on `main`, `.github/workflows/main-guard.yml` files one "Main
+  is broken: CI fails on main" issue, labelled `main-broken`, then `tessl`, or
+  updates the open one; the implement loop finds the cause and fixes it with
+  the test that would have caught it, and never rewrites a participant's
+  booth. When CI passes on `main` again, it closes the issue. It acts only on
+  a run of the commit `main` points at now, and never on a pull request's run,
+  even from a fork's branch called `main`. The body names only our own
+  workflow's failed jobs and steps and links the run, so no text a participant
+  wrote reaches the factory, and the same steps failing again is the same work
+  ([ADR 0076](../adr/0076-main-broken-ticket.md); enforced by:
+  scripts/main-broken.test.ts, scripts/ticket-workflows.test.ts).
+- The handoff: those four workflows file and hand over their issue only
   through `node scripts/ticket-handoff.ts <kind> <title> < body.md`, the body
   on standard input and never a path, and
   none adds `tessl` itself. It keeps one open issue per kind label, created
