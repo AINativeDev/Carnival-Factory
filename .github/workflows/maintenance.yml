@@ -40,14 +40,8 @@ jobs:
             echo "Every override is still needed."
             exit 0
           fi
-          open=$(gh issue list --label override-cleanup --state open --json number --jq '.[0].number // empty')
-          if [ -n "$open" ]; then
-            gh issue edit "$open" --body-file "$RUNNER_TEMP/cleanup.md"
-            exit 0
-          fi
           gh label create override-cleanup --color 0E8A16 \
             --description 'Overrides the tools no longer need, found by the weekly maintenance run' 2>/dev/null || true
-          url=$(gh issue create --title 'Overrides that can go' --body-file "$RUNNER_TEMP/cleanup.md")
-          # override-cleanup first, so the tessl label finds it there and starts the fix.
-          gh issue edit "$url" --add-label override-cleanup
-          gh issue edit "$url" --add-label tessl
+          # One open issue, handed to the implement loop however an earlier run
+          # stopped (docs/adr/0073-ticket-handoff.md).
+          node scripts/ticket-handoff.ts override-cleanup 'Overrides that can go' "$RUNNER_TEMP/cleanup.md"

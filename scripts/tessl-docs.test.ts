@@ -173,11 +173,8 @@ describe('the daily Tessl docs run', () => {
 
   it('runs daily, and files one ticket with the title the script gives it, updated rather than repeated', () => {
     expect(workflow).toContain("cron: '0 5 * * *'");
-    expect(workflow).toContain(`--title '${DOCS_TITLE}'`);
-    expect(workflow).toContain('gh issue list --label tessl-docs --state open');
-    expect(workflow).toContain('--add-label tessl\n');
-    expect(workflow.indexOf('--add-label tessl-docs')).toBeLessThan(
-      workflow.indexOf('--add-label tessl\n'),
+    expect(workflow).toContain(
+      `node scripts/ticket-handoff.ts tessl-docs '${DOCS_TITLE}' "$RUNNER_TEMP/docs.md"`,
     );
   });
 

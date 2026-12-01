@@ -34,8 +34,8 @@ What runs on every pull request, and what each check guarantees.
   each given to Stryker as `MUTATE_PART`, so the config's exclusions (the
   tests' own helpers) hold in every part, and with GitHub's own variables unset
   so the mutant runs never overflow the job summary. When a part fails on
-  `main`, the run files one "Mutation debt" issue, labelled `mutation-debt` and
-  `tessl`, listing each file under its bar and the changes its tests miss, or
+  `main`, the run files one "Mutation debt" issue, labelled `mutation-debt`,
+  then `tessl` (see the handoff below), listing each file under its bar and the changes its tests miss, or
   updates the one already open; the implement loop builds the fix
   ([ADR 0066](../adr/0066-mutation-debt-ticket.md)). `npm run mutation` runs it
   locally (enforced by: scripts/mutation-score.test.ts,
@@ -46,17 +46,30 @@ What runs on every pull request, and what each check guarantees.
   ([ADR 0067](../adr/0067-overrides-for-dev-tool-advisories.md)). Every Monday
   `.github/workflows/maintenance.yml` checks whether each is still needed, and
   when every package pulling one in accepts a fixed version on its own, files
-  one "Overrides that can go" issue, labelled `override-cleanup` and `tessl`, or
-  updates the open one; the implement loop removes them
+  one "Overrides that can go" issue, labelled `override-cleanup`, then `tessl`,
+  or updates the open one; the implement loop removes them
   ([ADR 0068](../adr/0068-override-cleanup.md); enforced by:
   scripts/override-check.test.ts).
 - Every day `.github/workflows/tessl-docs.yml` reads Tessl's two changelog
   feeds and the reference pages this factory is built on, against
   `docs/tessl-docs/seen.json`. When something is new it files one "Tessl docs
-  changed: what to adopt" issue, labelled `tessl-docs` and `tessl`, or updates
+  changed: what to adopt" issue, labelled `tessl-docs`, then `tessl`, or updates
   the open one; the implement loop proposes what to adopt and records what it
   saw ([ADR 0069](../adr/0069-follow-tessl-docs.md); enforced by:
   scripts/tessl-docs.test.ts).
+- The handoff: those three workflows file and hand over their issue only
+  through `node scripts/ticket-handoff.ts <kind> <title> <body file>`, and
+  none adds `tessl` itself. It keeps one open issue per kind label, created
+  with that label so a run stopped halfway leaves one the next run finds, then
+  `tessl` in its own call. An open issue missing `tessl` gets it, unless a
+  person took it off; then only its body is updated. New work (a body that
+  differs other than in the Actions run it links) on an issue with `tessl` is
+  handed over again by taking the label off and adding it back, but not while
+  a run may still be working: from the latest handoff until the factory posts
+  more than "Tessl is working on this", for at most six hours. Then the issue
+  is left alone, so the next run hands the work over
+  ([ADR 0073](../adr/0073-ticket-handoff.md); enforced by:
+  scripts/ticket-handoff.test.ts, scripts/ticket-workflows.test.ts).
 - Claude Code hooks (`.claude/settings.json`) check each file an agent edits,
   and run types, Knip and the tests before it finishes. When the installed packages
   don't match `package-lock.json`, the Stop hook says only that, and asks for

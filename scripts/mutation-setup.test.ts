@@ -65,11 +65,9 @@ describe('the ticket a failing weekly run files', () => {
   it('is filed only from main, once a part fails, with the title the script gives it', () => {
     expect(debtJob).toContain("if: failure() && github.ref == 'refs/heads/main'");
     expect(debtJob).toContain('needs: mutation');
-    expect(debtJob).toContain(`--title '${DEBT_TITLE}'`);
-    // A later run updates the open issue rather than filing another.
-    expect(debtJob).toContain('gh issue list --label mutation-debt --state open');
-    expect(debtJob.indexOf('--add-label mutation-debt')).toBeLessThan(
-      debtJob.indexOf('--add-label tessl'),
+    // The handoff updates the open issue rather than filing another (ADR 0073).
+    expect(debtJob).toContain(
+      `node scripts/ticket-handoff.ts mutation-debt '${DEBT_TITLE}' "$RUNNER_TEMP/debt.md"`,
     );
   });
 

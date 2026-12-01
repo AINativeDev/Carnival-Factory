@@ -1,0 +1,59 @@
+# 0073. Ticket-filing workflows hand work over through one script that survives retries
+
+- Status: Accepted
+- Date: 2026-12-01
+- Spec: [checks-and-tests.md](../specs/checks-and-tests.md)
+- Supersedes the handoff in [ADR 0066](0066-mutation-debt-ticket.md),
+  [ADR 0068](0068-override-cleanup.md) and [ADR 0069](0069-follow-tessl-docs.md)
+
+## Context
+
+`mutation.yml`, `maintenance.yml` and `tessl-docs.yml` each file one issue for
+the implement loop, which starts only when GitHub Actions' own bot adds `tessl`
+with the kind label already on the issue. Each did it as three calls: create
+the issue, add the kind label, add `tessl`. A run that stopped between them
+left a problem no later run fixed: with no kind label, the next run filed a
+second issue; with the kind label but no `tessl`, every later run only edited
+the body, and the factory never started. And once the factory had finished,
+a body updated with new work changed nothing, since only a new `labeled`
+event starts the loop. Code Review flagged it on #313, #315, #317 and #318.
+
+## Decision
+
+- All three call `node scripts/ticket-handoff.ts <kind> <title> <body file>`,
+  and no workflow adds `tessl` itself (`scripts/ticket-workflows.test.ts`).
+- A new issue is created with its kind label in the same call, so a run that
+  stops right after leaves an issue the next run finds. `tessl` is added in
+  its own call after that, so its `labeled` event always finds the kind label
+  there. This doesn't depend on how GitHub orders the events of an issue
+  created with both labels at once.
+- An open issue without `tessl` gets it, unless a person took the label off:
+  then the run only updates the body and leaves the issue with them. A label
+  this job took off itself, by GitHub Actions' numeric id, is put back.
+- New work on an issue that has `tessl` is handed over again by taking the
+  label off and adding it back, a fresh `labeled` event. A label removed by a
+  bot doesn't cancel the factory's runs (`follow-ticket-changes-issue-unlabelled`
+  answers only people).
+- Never a second fix at once: while a run may be working, the script leaves
+  the issue as it is, so the next scheduled run still sees new work. A run
+  counts as working for six hours after the latest handoff, unless the factory
+  has posted anything since but its "Tessl is working on this" comment. The
+  cap is there because a run that only updates a pull request it already
+  linked posts nothing.
+- New work is a body that differs other than in the Actions run it links: the
+  mutation debt names its run, and the same debt found again isn't new work.
+
+## Alternatives turned down
+
+- Creating the issue with `--label <kind> --label tessl` in one call: one call
+  fewer to fail, but it relies on GitHub sending `tessl`'s `labeled` event with
+  the kind label already in its payload, which nothing here can check.
+- Relying on the implement action's concurrency limit to stop a second fix:
+  what Tessl does with a run over the limit isn't documented, and a dropped
+  run would lose the new work.
+
+## Consequences
+
+A run that stops at any step is repaired by the next one, and new work reaches
+the factory within a day or a week of a run finishing. A run that hangs past
+six hours with nothing posted can have a second one start beside it.

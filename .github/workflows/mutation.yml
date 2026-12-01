@@ -106,15 +106,8 @@ jobs:
             echo "Every file is at its bar: the run failed for another reason, so no issue."
             exit 0
           fi
-          open=$(gh issue list --label mutation-debt --state open --json number --jq '.[0].number // empty')
-          if [ -n "$open" ]; then
-            gh issue edit "$open" --body-file "$RUNNER_TEMP/debt.md"
-            exit 0
-          fi
           gh label create mutation-debt --color D93F0B \
             --description 'Tests that miss changes, found by the weekly mutation run' 2>/dev/null || true
-          url=$(gh issue create --title 'Mutation debt: tests that miss changes' \
-            --body-file "$RUNNER_TEMP/debt.md")
-          # mutation-debt first, so the tessl label finds it there and starts the fix.
-          gh issue edit "$url" --add-label mutation-debt
-          gh issue edit "$url" --add-label tessl
+          # One open issue, handed to the implement loop however an earlier run
+          # stopped (docs/adr/0073-ticket-handoff.md).
+          node scripts/ticket-handoff.ts mutation-debt 'Mutation debt: tests that miss changes' "$RUNNER_TEMP/debt.md"
