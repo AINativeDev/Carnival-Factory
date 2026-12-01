@@ -48,8 +48,24 @@ square stands on a numbered spot, and the page's hash decides what is shown.
   stall of its own ([ADR 0058](../adr/0058-tessl-places-open-as-booths.md),
   `src/northpole/off-map.ts`). The pointer turns to a hand over it
   (`src/northpole/billboard.ts`).
+- The Factory's snow globe is a click target of its own, checked before the
+  billboard and the spots: a click or tap on it shakes it rather than going
+  inside, and the tower round it still opens The Factory (attractions.md).
 - "Get a booth" walks the player to the nearest free spot. "Show the whole
   island" toggles the overview.
+- Sound, the site's first, is off until the visitor switches it on with
+  "Sound: off" under "Show the whole island" on the North Pole's map
+  (`aria-pressed` says which). The choice is kept in the browser's storage,
+  so it is off on a first visit. Only the snow globe makes any: a glassy
+  clink near 2.1 kHz and a rattle of snow for each click, higher and louder
+  as it winds up, and for the burst a whoosh from 6 kHz down to 400 Hz, then
+  sleigh bells (E6, G6, B6, E7) as its pieces lock; its idle shake is
+  silent. They are synthesised in the page with the Web Audio API, with no
+  files and nothing fetched, and the audio starts only on the switch's click
+  or a click on the globe ([ADR 0073](../adr/0073-sound-off-by-default.md);
+  `src/sound-switch.ts`, `src/northpole/globe-sound.ts`; enforced by:
+  src/sound-switch.test.ts, src/northpole/globe-sound.test.ts,
+  smoke/snow-globe.spec.ts).
 - One nudge to build your own: coming out of a square on the North Pole, a
   minute or more after the page opened and after 20 seconds inside or a third
   square visited, a quiet line over the map's foot says "Liked that one?

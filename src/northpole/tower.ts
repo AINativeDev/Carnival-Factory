@@ -1,7 +1,9 @@
 /**
  * An attraction that asks for the tower landmark (`stall.landmark: 'tower'`,
  * with its `letters`) stands as a tall brick tower over a hall: its letters
- * down the front in gold, lit windows up its sides, a gold cog turning on top and smoke from its chimney.
+ * down the front in green neon (tower-letters.ts), lit windows up its sides, a snow globe in the middle
+ * of its roof with the Tessl mark inside (snow-globe.ts), and smoke from a
+ * chimney on the hall's roof beside it.
  * It rises above every other attraction, the way The Factory's TESSL tower
  * marks the way into the level that shows how the North Pole gets built. Its
  * square's drawing still hangs at its foot, as every attraction's does, so the
@@ -10,63 +12,39 @@
  */
 import { block, bulb, corners, glow, middle, shadow, twinkle } from './brushes';
 import { band, faceOf, onFace, paintOnFace, type Face, type PaintSquare } from './faces';
+import { burstAge, stillGlobe, type GlobePlay } from './globe-play';
 import { inset } from './landmark-parts';
 import { faceSign } from './name-board';
 import { SIGN_STYLES } from './sign-styles';
+import { drawSnowGlobe, GLOBE, GLOBE_MIDDLE } from './snow-globe';
 import { PAVILION, standing } from './stall-plan';
 import type { NorthPoleSquare } from './square';
-import { canvasFont, theme } from './theme';
-import type { Box, Spot } from './world';
+import { theme } from './theme';
+import { neonLetters } from './tower-letters';
+import type { Box, Spot, Tile } from './world';
 
 const { colors } = theme;
 
-/** How tall each part is, in world pixels: the hall at its foot, the tower over it and the cog on top. */
-export const TOWER = { hall: 120, tower: 190, cog: 22 };
+/**
+ * How tall each part is, in world pixels: the hall at its foot and the tower
+ * over it. The tower stands 165 high so the call to action over it clears the
+ * snow globe; any lower and its letters crowd each other.
+ */
+export const TOWER = { hall: 120, tower: 165 };
 
-/** How far the cog on top has turned at `time`, in radians: one slow turn every 12 seconds. */
-export const cogTurn = (time: number) => ((time / 12_000) % 1) * Math.PI * 2;
+/** How far above the tower's roof a click still opens The Factory, clear over the globe. */
+const STANDS = 112;
 
-/** The cog on top: a gold wheel with eight teeth, turning. */
-function cog(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, time: number) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(cogTurn(time));
-  ctx.fillStyle = colors.gold;
-  for (let n = 0; n < 8; n++) {
-    ctx.rotate(Math.PI / 4);
-    ctx.fillRect(-r * 0.18, -r * 1.25, r * 0.36, r * 0.5);
-  }
-  ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = colors.cocoa;
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 0.35, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+/** Where the tower's roof is, in world pixels: the middle of its top. */
+function roofOf(spot: Spot) {
+  const peak = middle(inset(spot, 0.55));
+  return { x: peak.x, y: peak.y - (PAVILION.stage + TOWER.hall + TOWER.tower) };
 }
 
-/** The tower's letters down its front, one golden letter above another, each with a warm glow. */
-function letters(
-  ctx: CanvasRenderingContext2D,
-  word: string,
-  face: Face,
-  from: number,
-  to: number,
-) {
-  const shown = Array.from(word);
-  const step = (to - from) / shown.length;
-  ctx.font = canvasFont('title', 'bold');
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  shown.forEach((letter, n) => {
-    const at = onFace(face, 0.5, to - step * (n + 0.5), 0.02);
-    glow(ctx, at.x, at.y, 22, 0.9);
-    ctx.fillStyle = colors.cocoa;
-    ctx.fillText(letter, at.x + 1.5, at.y + 1.5);
-    ctx.fillStyle = colors.gold;
-    ctx.fillText(letter, at.x, at.y);
-  });
+/** Where the snow globe on a tower's roof is, in world pixels, and how far round it a click is on it. */
+export function globeOn(spot: Spot) {
+  const roof = roofOf(spot);
+  return { x: roof.x, y: roof.y + GLOBE_MIDDLE, r: GLOBE.radius + 4 };
 }
 
 /** A window lit warm from inside, flickering a little. */
@@ -87,14 +65,20 @@ function litWindow(
   ctx.globalAlpha = 1;
 }
 
-/** Smoke rising from the chimney: five puffs in turn, growing and fading. */
-function chimneySmoke(ctx: CanvasRenderingContext2D, x: number, y: number, time: number) {
+/** Smoke rising from the chimney: five puffs in turn, growing and fading, drifting `away` (1 right, -1 left). */
+function chimneySmoke(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  time: number,
+  away: number,
+) {
   ctx.fillStyle = colors.snowShade;
   for (let n = 0; n < 5; n++) {
     const age = (time / 1600 + n / 5) % 1;
     ctx.globalAlpha = 0.5 * (1 - age);
     ctx.beginPath();
-    ctx.arc(x + age * 14, y - age * 50, 4 + age * 8, 0, Math.PI * 2);
+    ctx.arc(x + away * age * 14, y - age * 50, 4 + age * 8, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
@@ -116,7 +100,30 @@ function windows(
     }
 }
 
-/** Draws the tower on its spot and returns where a click opens it. */
+/**
+ * The chimney on the hall's roof, out at the corner beside the tower's side
+ * face, so it stays clear of the tower and its letters and its smoke drifts away from them.
+ */
+function chimney(
+  ctx: CanvasRenderingContext2D,
+  hall: Tile,
+  tower: Tile,
+  lift: number,
+  time: number,
+) {
+  const x = hall.x + (tower.x - hall.x) * 0.45;
+  const y = hall.y + (tower.y - hall.y) * 0.45 - lift;
+  const away = Math.sign(hall.x - tower.x);
+  ctx.fillStyle = colors.cocoa;
+  ctx.fillRect(x - 4.5, y - 24, 9, 24);
+  chimneySmoke(ctx, x, y - 26, time, away);
+}
+
+/**
+ * Draws the tower on its spot and returns where a click opens it. `close`
+ * says someone is at it, the pointer over it or the player at its door, which
+ * shakes its snow globe harder, and `play` how a visitor has clicked the globe.
+ */
 export function drawTower(
   ctx: CanvasRenderingContext2D,
   spot: Spot,
@@ -124,6 +131,8 @@ export function drawTower(
   paint: PaintSquare,
   time: number,
   word: string,
+  close = false,
+  play: GlobePlay = stillGlobe(),
 ): Box {
   const { x, y } = middle(spot);
   shadow(ctx, x, y + 8, 90);
@@ -162,17 +171,16 @@ export function drawTower(
       : { a: c.left, b: c.bottom, out: face.out };
   windows(ctx, face, rise, rise + TOWER.tower, time, [0.18, 0.82]);
   windows(ctx, side, rise, rise + TOWER.tower, time, [0.3, 0.7]);
-  letters(ctx, word, face, rise + 12, rise + TOWER.tower - 8);
-  // Lights round the top, the chimney's smoke and the turning cog.
+  neonLetters(ctx, word, face, rise + 12, rise + TOWER.tower - 8, time, burstAge(play, time));
+  const far = side.b === c.right ? 'right' : 'left';
+  chimney(ctx, corners(hall)[far], c[far], rise, time);
+  // Lights round the top, then the snow globe in the middle of the roof over it all.
   const top = rise + TOWER.tower;
   for (let k = 0; k <= 6; k++) {
     const at = onFace(face, k / 6, top - 3);
     bulb(ctx, at.x, at.y, colors.lantern, twinkle(time, at.x + at.y));
   }
-  const peak = middle(tower);
-  ctx.fillStyle = colors.cocoa;
-  ctx.fillRect(peak.x + 14, peak.y - top - 26, 9, 26);
-  chimneySmoke(ctx, peak.x + 18, peak.y - top - 28, time);
-  cog(ctx, peak.x - 4, peak.y - top - TOWER.cog, TOWER.cog * 0.7, time);
-  return standing(spot, top + TOWER.cog * 2 + 20);
+  const roof = roofOf(spot);
+  drawSnowGlobe(ctx, roof.x, roof.y, time, close, play);
+  return standing(spot, top + STANDS);
 }

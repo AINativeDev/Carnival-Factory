@@ -51,7 +51,7 @@ describe('walking a level', () => {
       point(map, 'pointerleave', screenAt(map, { x: -3, y: -3 }));
       frame(3700);
     });
-    expect(pin).toMatchInlineSnapshot(`"bc12a427fb885168 (61471 calls)"`);
+    expect(pin).toMatchInlineSnapshot(`"da819f60b4093ffa (61471 calls)"`);
   });
 
   it('clicks the ground to walk, and a square to open it', () => {
@@ -67,7 +67,7 @@ describe('walking a level', () => {
       map.prompt.click();
       frame(2200);
     });
-    expect(pin).toMatchInlineSnapshot(`"9c7e9e1fb23eafa6 (70236 calls)"`);
+    expect(pin).toMatchInlineSnapshot(`"55daddf3f2b180b2 (70236 calls)"`);
   });
 
   it('walks to a square on a trail, then goes inside and out', () => {
@@ -85,7 +85,7 @@ describe('walking a level', () => {
       map.controls.leave();
       for (let t = 6000; t < 7000; t += 200) frame(t);
     });
-    expect(pin).toMatchInlineSnapshot(`"d0eb21015b920e26 (111574 calls)"`);
+    expect(pin).toMatchInlineSnapshot(`"d9525d41431b4ede (111574 calls)"`);
   });
 
   it('keeps still for reduced motion, on a phone with a touch screen', () => {
@@ -101,7 +101,7 @@ describe('walking a level', () => {
       },
       { width: 390, height: 700, coarse: true, reduced: true },
     );
-    expect(pin).toMatchInlineSnapshot(`"5ebad18510c7f861 (9779 calls)"`);
+    expect(pin).toMatchInlineSnapshot(`"5369747cf26a2ce7 (9779 calls)"`);
   });
 
   it('drags and pinches the camera with fingers on a phone', () => {
@@ -131,6 +131,6 @@ describe('walking a level', () => {
       },
       { width: 390, height: 700, coarse: true },
     );
-    expect(pin).toMatchInlineSnapshot(`"ee431f3a174600da (25703 calls)"`);
+    expect(pin).toMatchInlineSnapshot(`"5bc441c833fdbcfe (25703 calls)"`);
   });
 });

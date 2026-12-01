@@ -58,10 +58,40 @@ function hide(m: MapRun) {
   m.tag.element.classList.remove('shown');
 }
 
+/**
+ * Over The Factory's snow globe the tag says "Shake me", just above the
+ * glass, since a click there plays with the globe rather than going inside.
+ */
+function shakeMe(
+  m: MapRun,
+  globe: { x: number; y: number; r: number },
+  zoom: number,
+  centre: Tile,
+) {
+  const { parts, element } = m.tag;
+  m.tagged = undefined;
+  parts.name.textContent = 'Shake me';
+  parts.owner.textContent = '';
+  parts.line.textContent = '';
+  parts.hint.textContent = '';
+  element.dataset.spot = 'globe';
+  element.classList.add('shown');
+  const width = m.frame.clientWidth;
+  const height = m.frame.clientHeight;
+  const anchor = worldToScreen({ x: globe.x, y: globe.y - globe.r }, width, height, centre, zoom);
+  const size = { w: element.offsetWidth, h: element.offsetHeight };
+  const at = placeTag(anchor, size, { x: 0, y: 0, w: 0, h: 0 }, { w: width, h: height });
+  element.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px)`;
+}
+
 /** Shows the tag over the spot under the mouse, or the one the player stands at. */
 export function showTag(m: MapRun, zoom: number, centre: Tile) {
   const { frame } = m;
   const tag = m.tag.element;
+  if (m.overGlobe && !m.visiting) {
+    shakeMe(m, m.overGlobe, zoom, centre);
+    return;
+  }
   const spot = m.visiting ? undefined : (m.hovered ?? m.near);
   // The call to action already names the square it invites into.
   if (spot && spot === inviteFor(m.selected, m.near) && !m.hovered) {

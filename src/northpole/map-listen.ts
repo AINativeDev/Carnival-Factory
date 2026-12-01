@@ -59,5 +59,7 @@ export function listen(m: MapRun) {
 
 /** The mouse leaving the map stops hovering; a finger lifted off it leaves its tag showing. */
 function onPointerLeave(m: MapRun, event: PointerEvent) {
-  if (event.pointerType !== 'touch') m.hovered = undefined;
+  if (event.pointerType === 'touch') return;
+  m.hovered = undefined;
+  m.overGlobe = undefined;
 }

@@ -56,7 +56,7 @@ describe('the North Pole', () => {
         for (let t = 6000; t < 9000; t += 200) frame(t);
       },
     );
-    expect(pin).toMatchInlineSnapshot(`"f45daf8e66d6944e (615505 calls)"`);
+    expect(pin).toMatchInlineSnapshot(`"d921a9b27424d2b0 (615505 calls)"`);
   });
 
   it('builds construction sites, and updates a booth being changed', () => {
@@ -89,7 +89,7 @@ describe('the North Pole', () => {
         frame(700);
       },
     );
-    expect(pin).toMatchInlineSnapshot(`"59d37a9ab9f439f3 (235670 calls)"`);
+    expect(pin).toMatchInlineSnapshot(`"5c612df9140918f7 (235670 calls)"`);
   });
 
   it('takes the sleigh from the station, but not to a level closed for repairs', () => {
@@ -104,7 +104,7 @@ describe('the North Pole', () => {
       frame(1500);
       expect(spots.length).toBeGreaterThan(0);
     });
-    expect(pin).toMatchInlineSnapshot(`"005509aed2f1ca05 (237727 calls)"`);
+    expect(pin).toMatchInlineSnapshot(`"ea16a2d8c215546d (237727 calls)"`);
   });
 
   it('draws avatars once they have loaded', () => {
@@ -116,6 +116,6 @@ describe('the North Pole', () => {
       frame(200);
       frame(900);
     });
-    expect(pin).toMatchInlineSnapshot(`"86baee1d36691c80 (88515 calls)"`);
+    expect(pin).toMatchInlineSnapshot(`"ba1675a8bbd1bda2 (88515 calls)"`);
   });
 });

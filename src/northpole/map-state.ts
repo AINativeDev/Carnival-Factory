@@ -7,6 +7,7 @@
  * file of its own (docs/adr/0019-small-files.md).
  */
 import type { islandCorners } from './camera';
+import type { GlobePlay } from './globe-play';
 import type { PointerTracker } from './map-pointer';
 import type { SquareKey } from './square-keys';
 import type { MapTag } from './map-tag';
@@ -102,6 +103,10 @@ interface MapState {
   held: Map<string, [number, number]>;
   /** The keys heard for the square the player is inside, since its last frame (square-keys.ts). */
   keys: SquareKey[];
+  /** How the visitor has clicked The Factory's snow globe: the clicks in a run and the latest burst. */
+  globe: GlobePlay;
+  /** The snow globe under the mouse, which shows its own "Shake me" tag. */
+  overGlobe: { x: number; y: number; r: number } | undefined;
   /** In a ride level, where the coaster's car is, with the player in it (ADR 0041). */
   ride: Ride | undefined;
   /** The frame asked for next, and how long frames took, for the smoke test's budget. */

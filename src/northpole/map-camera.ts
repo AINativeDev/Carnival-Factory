@@ -7,6 +7,7 @@
  */
 import { fitZoom, frameCentre, framing, isPhone, type Framing } from './camera';
 import { MAX_PINCH_ZOOM } from './camera-view';
+import { globeFraming } from './map-globe';
 import type { MapRun } from './map-state';
 import { showZoomLimits } from './map-zoom-buttons';
 import { toScreen, type Box, type Tile } from './world';
@@ -39,7 +40,8 @@ export function aimedZoom(m: MapRun, framed: Framing, width: number, height: num
 const centreFor = (m: MapRun, wanted: Framing, at: number) =>
   frameCentre(m.bounds, m.frame.clientWidth, m.frame.clientHeight, at, {
     x: wanted.target.x,
-    y: wanted.target.y - LOOK_UP,
+    // At The Factory it looks a little higher, so its snow globe shows under the call to action.
+    y: Math.min(wanted.target.y - LOOK_UP, globeFraming(m, at, m.frame.clientHeight)),
   });
 
 /** The camera comes in a little while the player walks, and eases back out once they stop. */

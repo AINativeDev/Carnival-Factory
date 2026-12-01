@@ -976,6 +976,15 @@ kbd {
   outline: 2px solid var(--color-gold);
 }
 
+/* The sound switch (ADR 0073): off by default, quieter than the actions above it. */
+.hud-actions .hud-sound {
+  font-size: 12px;
+}
+
+.hud-sound[aria-pressed='true'] {
+  outline: 2px solid var(--color-tessl);
+}
+
 /*
  * The zoom buttons: beside "Show the whole island" on the North Pole, above
  * "Get a booth" on a phone, and in the bottom-right corner on a level, which

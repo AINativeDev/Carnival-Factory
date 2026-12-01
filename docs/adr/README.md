@@ -118,3 +118,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0070](0070-tessl-json-described-and-grouped.md) | Every loop in tessl.json is described and grouped | Accepted |
 | [0071](0071-remove-switched-off-features.md) | Remove the Elf Engineer badge, the advent calendar, Remix, the Gift Shop, the Year in Review and People's Choice | Accepted |
 | [0072](0072-booths-wow-in-the-first-second.md) | Booths wow in their first second | Accepted |
+| [0073](0073-sound-off-by-default.md) | The site's first sound: off by default, made in the browser | Accepted |

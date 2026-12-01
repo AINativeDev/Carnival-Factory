@@ -7,6 +7,7 @@
 import { BILLBOARD, onBillboard } from './billboard';
 import { middle } from './brushes';
 import { screenToWorld } from './camera-view';
+import { globeUnder, shakeGlobe } from './map-globe';
 import { spotUnder } from './map-labels';
 import { enter, open, select } from './map-open';
 import type { MapRun } from './map-state';
@@ -98,6 +99,11 @@ export function onClick(m: MapRun, event: MouseEvent) {
   if (!m.pointer.tapped(at)) return;
   if (m.visiting) return;
   const point = pointAt(m, event);
+  if (globeUnder(m, point)) {
+    // The Factory's snow globe is a toy of its own: a click shakes it, and anywhere else on the tower goes inside.
+    shakeGlobe(m);
+    return;
+  }
   if (billboardUnder(m, point)) {
     // The billboard is AI DevCon's way in: its room has the tickets (ADR 0058).
     m.options.onOpen('attraction', BILLBOARD.room);
