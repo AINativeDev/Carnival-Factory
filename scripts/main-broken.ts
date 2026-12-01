@@ -8,9 +8,13 @@
  * own workflow's job and step names and the run's link, never a commit
  * message, a pull request's title or a log line a participant could shape.
  *
- *   RUN_ID=… RUN_URL=… node scripts/main-broken.ts > issue.md
+ *   node scripts/main-broken.ts decide >> "$GITHUB_ENV"
+ *   node scripts/main-broken.ts body > issue.md
  *
- * asks GitHub, through gh, for the run's jobs.
+ * `decide` reads, through gh, the CI runs of the commit main points at now and
+ * says what to do (`GUARD_STEP`, with the deciding run's id and link); `body`
+ * writes the ticket for that run. Neither needs the packages installed, so a
+ * main whose packages can't install still gets its ticket.
  */
 import { execFileSync } from 'node:child_process';
 import { codeSpan } from './mutation-debt.ts';
@@ -60,18 +64,60 @@ export function brokenBody(runUrl: string, jobs: readonly Job[]): string {
   ].join('\n');
 }
 
+/** One CI run of main's commit, as GitHub lists it, with its latest attempt's result. */
+export interface CiRun {
+  id: number;
+  event: string;
+  status: string;
+  conclusion: string | null;
+  html_url: string;
+  created_at: string;
+}
+
+/**
+ * What the guard does about main, from the CI runs of the commit it points at
+ * now, read afresh each time rather than from the event that woke it: a run
+ * that finished late, or an older result of the same commit, can't undo a
+ * newer one. Only a push's or a dispatch's run is a full check of main; while
+ * one is still going it waits; otherwise the newest one that finished decides.
+ */
+export function guardStep(runs: readonly CiRun[]): {
+  step: 'file' | 'close' | 'nothing';
+  run?: CiRun;
+} {
+  const full = runs.filter((run) => run.event === 'push' || run.event === 'workflow_dispatch');
+  if (full.some((run) => run.status !== 'completed')) return { step: 'nothing' };
+  const run = [...full].sort((a, b) => b.created_at.localeCompare(a.created_at)).at(0);
+  if (run?.conclusion === 'failure') return { step: 'file', run };
+  if (run?.conclusion === 'success') return { step: 'close', run };
+  return { step: 'nothing' };
+}
+
 /* v8 ignore start -- the command line: GitHub, through gh */
 if (process.argv[1]?.endsWith('main-broken.ts')) {
-  const { RUN_ID, RUN_URL } = process.env;
-  if (!RUN_ID || !/^\d+$/.test(RUN_ID) || !RUN_URL)
-    throw new Error('RUN_ID (a number) and RUN_URL must be set');
-  const jobs = JSON.parse(
-    execFileSync(
-      'gh',
-      ['api', `repos/{owner}/{repo}/actions/runs/${RUN_ID}/jobs`, '--jq', '.jobs'],
-      { encoding: 'utf8' },
-    ),
-  ) as Job[];
-  process.stdout.write(brokenBody(RUN_URL, jobs));
+  const gh = (...args: string[]) => execFileSync('gh', args, { encoding: 'utf8' });
+  if (process.argv[2] === 'decide') {
+    const head = gh('api', 'repos/{owner}/{repo}/git/ref/heads/main', '--jq', '.object.sha').trim();
+    const runs = JSON.parse(
+      gh(
+        'api',
+        `repos/{owner}/{repo}/actions/workflows/ci.yml/runs?head_sha=${head}&per_page=30`,
+        '--jq',
+        '.workflow_runs',
+      ),
+    ) as CiRun[];
+    const { step, run } = guardStep(runs);
+    process.stdout.write(
+      `GUARD_STEP=${step}\nGUARD_RUN_ID=${String(run?.id ?? '')}\nGUARD_RUN_URL=${run?.html_url ?? ''}\n`,
+    );
+  } else {
+    const { GUARD_RUN_ID, GUARD_RUN_URL } = process.env;
+    if (!GUARD_RUN_ID || !/^\d+$/.test(GUARD_RUN_ID) || !GUARD_RUN_URL)
+      throw new Error('GUARD_RUN_ID (a number) and GUARD_RUN_URL must be set');
+    const jobs = JSON.parse(
+      gh('api', `repos/{owner}/{repo}/actions/runs/${GUARD_RUN_ID}/jobs`, '--jq', '.jobs'),
+    ) as Job[];
+    process.stdout.write(brokenBody(GUARD_RUN_URL, jobs));
+  }
 }
 /* v8 ignore stop */

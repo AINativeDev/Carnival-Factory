@@ -57,15 +57,26 @@ What runs on every pull request, and what each check guarantees.
   the open one; the implement loop proposes what to adopt and records what it
   saw ([ADR 0069](../adr/0069-follow-tessl-docs.md); enforced by:
   scripts/tessl-docs.test.ts).
+- CI on `main` (every push, and the run the merge gate dispatches) runs the
+  full browser tests too, with combined coverage, in its `smoke-main` job: a
+  booth-only pull request plays just its booth, so a booth that merged on its
+  own could otherwise break them unseen (enforced by: .github/workflows/ci.yml).
 - When CI fails on `main`, `.github/workflows/main-guard.yml` files one "Main
   is broken: CI fails on main" issue, labelled `main-broken`, then `tessl`, or
   updates the open one; the implement loop finds the cause and fixes it with
   the test that would have caught it, and never rewrites a participant's
-  booth. When CI passes on `main` again, it closes the issue. It acts only on
-  a run of the commit `main` points at now, and never on a pull request's run,
-  even from a fork's branch called `main`. The body names only our own
-  workflow's failed jobs and steps and links the run, so no text a participant
-  wrote reaches the factory, and the same steps failing again is the same work
+  booth. When CI passes on `main` again, it closes the issue. It decides from
+  the CI runs of the commit `main` points at now, read afresh each time rather
+  than from the run that woke it: only a push's or a dispatch's run counts,
+  never a pull request's, even from a fork's branch called `main`; while one is
+  still going it waits; otherwise the newest finished one decides, so a late or
+  older result can't undo a newer one. It runs after each CI run on `main` and
+  every two hours, so work held back while the factory was still busy is
+  handed over without waiting for a push, and it needs only Node, not the
+  packages, so a `main` whose packages can't install still gets its ticket.
+  The body names only our own workflow's failed jobs and steps and links the
+  run, so no text a participant wrote reaches the factory, and the same steps
+  failing again is the same work
   ([ADR 0076](../adr/0076-main-broken-ticket.md); enforced by:
   scripts/main-broken.test.ts, scripts/ticket-workflows.test.ts).
 - The handoff: those four workflows file and hand over their issue only

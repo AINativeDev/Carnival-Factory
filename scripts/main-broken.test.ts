@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BROKEN_TITLE, brokenBody, type Job } from './main-broken.ts';
+import { BROKEN_TITLE, brokenBody, guardStep, type CiRun, type Job } from './main-broken.ts';
 import { sameWork } from './ticket-handoff.ts';
 
 const RUN = 'https://github.com/AINativeDev/Carnival-Factory/actions/runs/101';
@@ -95,5 +95,58 @@ describe('brokenBody', () => {
 
   it('keeps one title, so a later run finds the same issue', () => {
     expect(BROKEN_TITLE).toBe('Main is broken: CI fails on main');
+  });
+});
+
+describe('guardStep', () => {
+  const ci = (
+    id: number,
+    event: string,
+    conclusion: string | null,
+    status = 'completed',
+  ): CiRun => ({
+    id,
+    event,
+    status,
+    conclusion,
+    html_url: RUN.replace('101', String(id)),
+    created_at: `2026-12-01T10:${String(id).padStart(2, '0')}:00Z`,
+  });
+
+  it('files when the newest full run of main’s commit failed', () => {
+    expect(guardStep([ci(1, 'push', 'success'), ci(2, 'workflow_dispatch', 'failure')])).toEqual({
+      step: 'file',
+      run: ci(2, 'workflow_dispatch', 'failure'),
+    });
+  });
+
+  it('closes when the newest full run passed, even if an older one of the same commit failed', () => {
+    expect(guardStep([ci(2, 'workflow_dispatch', 'success'), ci(1, 'push', 'failure')]).step).toBe(
+      'close',
+    );
+  });
+
+  it('follows a rerun: GitHub gives each run with its latest attempt', () => {
+    expect(guardStep([ci(1, 'push', 'success')]).step).toBe('close');
+  });
+
+  it('waits while a full run of the commit is still going', () => {
+    expect(
+      guardStep([ci(1, 'push', 'failure'), ci(2, 'workflow_dispatch', null, 'in_progress')]),
+    ).toEqual({
+      step: 'nothing',
+    });
+  });
+
+  it('never reads a pull request’s run, even from a fork’s branch called main', () => {
+    expect(guardStep([ci(1, 'push', 'success'), ci(2, 'pull_request', 'failure')]).step).toBe(
+      'close',
+    );
+    expect(guardStep([ci(2, 'pull_request', 'failure')]).step).toBe('nothing');
+  });
+
+  it('does nothing for a run that was cancelled or never ran, or when there is none', () => {
+    expect(guardStep([ci(1, 'push', 'cancelled')]).step).toBe('nothing');
+    expect(guardStep([]).step).toBe('nothing');
   });
 });

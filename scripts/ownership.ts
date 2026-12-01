@@ -7,6 +7,7 @@
  * `check-booth-ownership.ts` fetches the pull request and calls them.
  */
 import { isNorthPoleLevel } from '../src/northpole/north-pole-levels.ts';
+import { ACTIONS_BOT } from './ticket-edits.ts';
 
 /**
  * The people who may change any file, and who merge every pull request. They
@@ -148,4 +149,17 @@ export function approvedByMaintainer(events: readonly IssueEvent[]): boolean {
   const added = events.filter((e) => e.event === 'labeled' && e.label?.name === 'tessl');
   const last = added.at(-1);
   return !!last?.actor && isMaintainer(last.actor);
+}
+
+/**
+ * Whether one of this repository's own workflows filed the issue and handed it
+ * to the factory: GitHub Actions' bot wrote it and, last, added `tessl`, both
+ * by numeric id. Only this repository's workflows act as that bot here, since
+ * a fork's run gets a read-only token, so such a ticket (the main guard's, the
+ * mutation debt's) may change anything, like a maintainer's (ADR 0076).
+ */
+export function filedByOurWorkflow(issueAuthor: Author, events: readonly IssueEvent[]): boolean {
+  if (!issueAuthor.isBot || issueAuthor.id !== ACTIONS_BOT) return false;
+  const added = events.filter((e) => e.event === 'labeled' && e.label?.name === 'tessl');
+  return added.at(-1)?.actor?.id === ACTIONS_BOT;
 }
