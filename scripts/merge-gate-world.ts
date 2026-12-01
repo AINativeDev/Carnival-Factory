@@ -104,6 +104,9 @@ export function mergeableBooth(): Routes {
       workflow_runs: [{ created_at: minutesAgo(30) }],
     },
     'GET actions/workflows/pages.yml/runs?status=in_progress': { workflow_runs: [] },
+    'GET actions/workflows/ci.yml/runs?branch=main': {
+      workflow_runs: [{ created_at: minutesAgo(30) }],
+    },
   };
 }
 

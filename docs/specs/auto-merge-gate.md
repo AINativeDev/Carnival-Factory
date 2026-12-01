@@ -98,6 +98,14 @@ waiting time between them ([ADR 0052](../adr/0052-no-hourly-limit.md)).
   request: the round gates and publishes for the others, then exits non-zero
   so the failure shows (enforced by: scripts/merge-gate-round.ts,
   scripts/merge-gate-publish.ts, scripts/merge-gate-round.test.ts).
+- After a round that merged a booth, or when a booth was auto-merged after
+  CI last started on `main`, the gate dispatches CI on `main`. Its own merge
+  starts no push run, and a booth-only pull request checks only its folder, so
+  without this a booth that breaks `main` for everyone else goes unseen until
+  an unrelated pull request fails. It reads GitHub rather than remembering, so
+  a failed dispatch is tried again next round; a failure fails the round but
+  never stops the map publishing (enforced by: scripts/merge-gate-check-main.ts,
+  scripts/merge-gate-check-main.test.ts, .github/workflows/ci.yml).
 - Level requests never merge on their own: the gate only takes
   `booth-request` issues (enforced by: scripts/merge-gate-requests.ts,
   scripts/auto-merge-booths-pulls.test.ts).
@@ -111,7 +119,8 @@ runner the workflow starts: it reads its settings and runs one round,
 (`scripts/merge-gate-facts.ts`, `scripts/merge-gate-booth-files.ts`,
 `scripts/merge-gate-requests.ts`), decides (`evaluateGate`, and
 `scripts/merge-gate-decision.ts` for its own `needs-human`), and acts
-(`scripts/merge-gate-actions.ts`, `scripts/merge-gate-publish.ts`). Also
+(`scripts/merge-gate-actions.ts`, `scripts/merge-gate-publish.ts`,
+`scripts/merge-gate-check-main.ts`). Also
 `scripts/square-code.ts`, which runs the code check's rule families in
 `scripts/square-code/`: `banned-names.ts` and `reach.ts` (banned globals,
 properties, strings and computed keys), `names.ts` (names that are not
