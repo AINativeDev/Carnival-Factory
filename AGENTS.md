@@ -332,7 +332,7 @@ explains the whole loop to participants.
 
 **Workflows that file work for the factory.** A workflow that files an issue
 for the implement loop hands it over only through `node scripts/ticket-handoff.ts
-<kind> <title> <body file>`, never with its own `gh issue create` and
+<kind> <title> < body.md`, never with its own `gh issue create` and
 `--add-label tessl`. A run can stop at any step, so the handoff must still
 work on the next one: one open issue per kind label, created with that label,
 `tessl` added after it in its own call, put back if this job's bot took it

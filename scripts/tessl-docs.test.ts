@@ -174,7 +174,7 @@ describe('the daily Tessl docs run', () => {
   it('runs daily, and files one ticket with the title the script gives it, updated rather than repeated', () => {
     expect(workflow).toContain("cron: '0 5 * * *'");
     expect(workflow).toContain(
-      `node scripts/ticket-handoff.ts tessl-docs '${DOCS_TITLE}' "$RUNNER_TEMP/docs.md"`,
+      `node scripts/ticket-handoff.ts tessl-docs '${DOCS_TITLE}' < "$RUNNER_TEMP/docs.md"`,
     );
   });
 

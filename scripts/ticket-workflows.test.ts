@@ -90,6 +90,18 @@ describe('workflows that file work for the factory', () => {
     }
   });
 
+  it('pass the body on standard input, never as a path the script would open', () => {
+    const calls = workflows.flatMap(({ text }) =>
+      [...text.matchAll(/node scripts\/ticket-handoff\.ts[^\n]*/g)].map(([call]) => call),
+    );
+    expect(calls).toHaveLength(3);
+    for (const call of calls) {
+      expect(call).toMatch(
+        /^node scripts\/ticket-handoff\.ts [\w-]+ '[^']+' < "\$RUNNER_TEMP\/\w+\.md"$/,
+      );
+    }
+  });
+
   it('hand over every kind the implement triggers start on through the handoff script', () => {
     expect(kinds).toEqual(['mutation-debt', 'override-cleanup', 'tessl-docs']);
     for (const kind of kinds) {

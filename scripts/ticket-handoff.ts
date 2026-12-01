@@ -7,12 +7,12 @@
  * run must still hand the work over, never file a second issue, never take an
  * issue back from a person, and never start a second fix while one runs.
  *
- * Run as `node scripts/ticket-handoff.ts <kind label> <title> <body file>`,
- * with GH_TOKEN and GH_REPO set.
+ * Run as `node scripts/ticket-handoff.ts <kind label> <title> < body.md`, with
+ * GH_TOKEN and GH_REPO set. The body comes on standard input, never as a path,
+ * so the script opens no file a caller names.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { safePath } from './safe-path.ts';
 import { ACTIONS_BOT, edits, personActedSince } from './ticket-edits.ts';
 
 /** The label that hands an issue to the factory. */
@@ -91,6 +91,12 @@ export function runInProgress(ticket: Ticket, now: Date) {
   return !answered && now.getTime() - since < RUN_HOURS * 3_600_000;
 }
 
+/** The issue's body as the workflow piped it in: an empty one is a workflow that wrote nothing. */
+export function issueBody(input: string) {
+  if (!input.trim()) throw new Error('Usage: ticket-handoff.ts <kind> <title> < body.md');
+  return input;
+}
+
 /** What this run does with the open issue, or with none, given the work it found. */
 export function handoff(ticket: Ticket | undefined, body: string, now: Date): Handoff {
   if (!ticket) return 'file';
@@ -105,19 +111,18 @@ export function handoff(ticket: Ticket | undefined, body: string, now: Date): Ha
 
 /* v8 ignore start -- the command line: GitHub, through gh */
 if (process.argv[1]?.endsWith('ticket-handoff.ts')) {
-  const [kind, title, bodyFile] = process.argv.slice(2);
-  if (!kind || !title || !bodyFile)
-    throw new Error('Usage: ticket-handoff.ts <kind> <title> <body file>');
+  const [kind, title] = process.argv.slice(2);
+  if (!kind || !title) throw new Error('Usage: ticket-handoff.ts <kind> <title> < body.md');
+  const body = issueBody(readFileSync(0, 'utf8'));
   const gh = (...args: string[]) => execFileSync('gh', args, { encoding: 'utf8' }).trim();
+  // gh reads the body from its own standard input, the same text this run compared.
+  const withBody = (...args: string[]) =>
+    execFileSync('gh', [...args, '--body-file', '-'], { encoding: 'utf8', input: body }).trim();
   const lines = <T>(out: string) =>
     out
       .split('\n')
       .filter(Boolean)
       .map((line) => JSON.parse(line) as T);
-  // One resolved path for reading, comparing and uploading, so gh sends the file
-  // that was compared even when the script runs from a subfolder.
-  const bodyPath = safePath(bodyFile);
-  const body = readFileSync(bodyPath, 'utf8');
   // The oldest open one, so every run settles on the same issue.
   const open = gh(
     'issue',
@@ -162,14 +167,14 @@ if (process.argv[1]?.endsWith('ticket-handoff.ts')) {
   if (step === 'file') {
     // The kind label lands with the issue, so a run that stops here leaves one a
     // later run finds, and tessl is its own event, after the kind label is on.
-    const url = gh('issue', 'create', '--title', title, '--body-file', bodyPath, '--label', kind);
+    const url = withBody('issue', 'create', '--title', title, '--label', kind);
     gh('issue', 'edit', url, '--add-label', TESSL);
   } else if (found && ticket) {
     const issue = String(found.number);
     const call = {
-      remove: ['--remove-label', TESSL],
-      body: ['--body-file', bodyPath],
-      add: ['--add-label', TESSL],
+      remove: () => gh('issue', 'edit', issue, '--remove-label', TESSL),
+      body: () => withBody('issue', 'edit', issue),
+      add: () => gh('issue', 'edit', issue, '--add-label', TESSL),
     };
     // Read tessl's events again before each call: a person who took the label
     // off since the first read has the issue now (ADR 0074).
@@ -178,7 +183,7 @@ if (process.argv[1]?.endsWith('ticket-handoff.ts')) {
         console.log(`#${issue}: a person changed tessl since this run read it, so it stops`);
         break;
       }
-      gh('issue', 'edit', issue, ...call[edit]);
+      call[edit]();
     }
   }
 }

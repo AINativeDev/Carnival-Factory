@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ACTIONS_BOT } from './ticket-edits.ts';
-import { RUN_HOURS, handoff, runInProgress, sameWork, type Ticket } from './ticket-handoff.ts';
+import {
+  RUN_HOURS,
+  handoff,
+  issueBody,
+  runInProgress,
+  sameWork,
+  type Ticket,
+} from './ticket-handoff.ts';
 
 const now = new Date('2026-12-01T12:00:00Z');
 const hoursAgo = (hours: number) => new Date(now.getTime() - hours * 3_600_000).toISOString();
@@ -24,6 +31,17 @@ const ticket = (over: Partial<Ticket> = {}): Ticket => ({
   events: [handed(30)],
   comments: [working(29), factory('PR opened: https://example.test/pull/1', 28)],
   ...over,
+});
+
+describe('the body on standard input', () => {
+  it('is the text the workflow piped in, as it came', () => {
+    expect(issueBody('Debt\n')).toBe('Debt\n');
+  });
+
+  it('refuses an empty body, or one of only spaces', () => {
+    expect(() => issueBody('')).toThrow('Usage: ticket-handoff.ts <kind> <title> < body.md');
+    expect(() => issueBody(' \n')).toThrow('Usage');
+  });
 });
 
 describe('the same work', () => {

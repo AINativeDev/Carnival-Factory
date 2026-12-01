@@ -47,4 +47,4 @@ jobs:
             --description "What's new in Tessl's docs, found by the daily run" 2>/dev/null || true
           # One open issue, handed to the implement loop however an earlier run
           # stopped (docs/adr/0074-ticket-handoff.md).
-          node scripts/ticket-handoff.ts tessl-docs 'Tessl docs changed: what to adopt' "$RUNNER_TEMP/docs.md"
+          node scripts/ticket-handoff.ts tessl-docs 'Tessl docs changed: what to adopt' < "$RUNNER_TEMP/docs.md"

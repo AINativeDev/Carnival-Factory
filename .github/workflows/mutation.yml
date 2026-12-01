@@ -115,4 +115,4 @@ jobs:
             --description 'Tests that miss changes, found by the weekly mutation run' 2>/dev/null || true
           # One open issue, handed to the implement loop however an earlier run
           # stopped (docs/adr/0074-ticket-handoff.md).
-          node scripts/ticket-handoff.ts mutation-debt 'Mutation debt: tests that miss changes' "$RUNNER_TEMP/debt.md"
+          node scripts/ticket-handoff.ts mutation-debt 'Mutation debt: tests that miss changes' < "$RUNNER_TEMP/debt.md"

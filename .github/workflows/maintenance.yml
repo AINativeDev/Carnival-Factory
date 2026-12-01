@@ -49,4 +49,4 @@ jobs:
             --description 'Overrides the tools no longer need, found by the weekly maintenance run' 2>/dev/null || true
           # One open issue, handed to the implement loop however an earlier run
           # stopped (docs/adr/0074-ticket-handoff.md).
-          node scripts/ticket-handoff.ts override-cleanup 'Overrides that can go' "$RUNNER_TEMP/cleanup.md"
+          node scripts/ticket-handoff.ts override-cleanup 'Overrides that can go' < "$RUNNER_TEMP/cleanup.md"

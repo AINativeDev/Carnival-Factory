@@ -20,8 +20,11 @@ event starts the loop. Code Review flagged it on #313, #315, #317 and #318.
 
 ## Decision
 
-- All three call `node scripts/ticket-handoff.ts <kind> <title> <body file>`,
+- All three call `node scripts/ticket-handoff.ts <kind> <title> < body.md`,
   and no workflow adds `tessl` itself (`scripts/ticket-workflows.test.ts`).
+  The body comes on standard input, not as a file path, so the script opens
+  no path a caller gives it (Snyk Code flagged one as path traversal), and an
+  empty body is refused.
 - A new issue is created with its kind label in the same call, so a run that
   stops right after leaves an issue the next run finds. `tessl` is added in
   its own call after that, so its `labeled` event always finds the kind label

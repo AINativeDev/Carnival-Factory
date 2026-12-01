@@ -58,7 +58,8 @@ What runs on every pull request, and what each check guarantees.
   saw ([ADR 0069](../adr/0069-follow-tessl-docs.md); enforced by:
   scripts/tessl-docs.test.ts).
 - The handoff: those three workflows file and hand over their issue only
-  through `node scripts/ticket-handoff.ts <kind> <title> <body file>`, and
+  through `node scripts/ticket-handoff.ts <kind> <title> < body.md`, the body
+  on standard input and never a path, and
   none adds `tessl` itself. It keeps one open issue per kind label, created
   with that label so a run stopped halfway leaves one the next run finds, then
   `tessl` in its own call. An open issue missing `tessl` gets it, unless a

@@ -102,7 +102,7 @@ describe('the weekly maintenance run', () => {
   it('files one ticket with the title the script gives it, and updates it rather than repeating it', () => {
     expect(workflow).toContain("cron: '0 4 * * 1'");
     expect(workflow).toContain(
-      `node scripts/ticket-handoff.ts override-cleanup '${CLEANUP_TITLE}' "$RUNNER_TEMP/cleanup.md"`,
+      `node scripts/ticket-handoff.ts override-cleanup '${CLEANUP_TITLE}' < "$RUNNER_TEMP/cleanup.md"`,
     );
   });
 
