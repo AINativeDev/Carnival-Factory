@@ -26,10 +26,55 @@ const kinds = triggers
   .map((trigger) => JSON.stringify(trigger.when?.['event.issue.labels.*.name']))
   .map((kind) => /"equals":"([^"]+)"/.exec(kind)?.[1]);
 
+/**
+ * Every label a workflow's `gh issue` or `gh pr` create or edit adds, one by
+ * one, so `--label kind,tessl` counts and a kind such as `tessl-docs`, or a
+ * read-only `gh issue list --label tessl`, does not.
+ */
+function labelsAdded(text: string) {
+  const commands = text.match(/gh (?:issue|pr) (?:create|edit)\b(?:\\\n|[^\n])*/g) ?? [];
+  return commands.flatMap((command) =>
+    [...command.matchAll(/(?<=\s)(?:--(?:add-)?label|-l)[ =]['"]?([^\s'"]+)/g)].flatMap(
+      ([, labels = '']) => labels.split(','),
+    ),
+  );
+}
+
+describe('the labels a workflow adds', () => {
+  it('reads each label of a combined or repeated flag, across continued lines', () => {
+    expect(labelsAdded("gh issue create --title t --label 'mutation-debt,tessl'")).toEqual([
+      'mutation-debt',
+      'tessl',
+    ]);
+    expect(labelsAdded('gh issue edit "$url" \\\n  --add-label=tessl -l other')).toEqual([
+      'tessl',
+      'other',
+    ]);
+    expect(labelsAdded('gh pr create --label tessl')).toEqual(['tessl']);
+  });
+
+  it('is a kind label alone, and nothing for queries or removals', () => {
+    expect(labelsAdded('gh issue create --label tessl-docs')).toEqual(['tessl-docs']);
+    expect(labelsAdded('gh issue list --label tessl')).toEqual([]);
+    expect(labelsAdded('gh issue edit 1 --remove-label tessl')).toEqual([]);
+  });
+});
+
 describe('workflows that file work for the factory', () => {
   it('never add the tessl label themselves', () => {
     for (const { name, text } of workflows) {
-      expect(text, name).not.toMatch(/--(add-)?label[ =]['"]?tessl\b/);
+      expect(labelsAdded(text), name).not.toContain('tessl');
+    }
+  });
+
+  it('hand over one at a time per kind', () => {
+    for (const kind of kinds) {
+      const handing = workflows.filter(({ text }) =>
+        text.includes(`ticket-handoff.ts ${kind ?? ''} `),
+      );
+      for (const { name, text } of handing) {
+        expect(text, name).toContain(`group: ticket-handoff-${kind ?? ''}\n`);
+      }
     }
   });
 

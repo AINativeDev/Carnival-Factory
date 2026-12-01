@@ -64,10 +64,13 @@ What runs on every pull request, and what each check guarantees.
   `tessl` in its own call. An open issue missing `tessl` gets it, unless a
   person took it off; then only its body is updated. New work (a body that
   differs other than in the Actions run it links) on an issue with `tessl` is
-  handed over again by taking the label off and adding it back, but not while
-  a run may still be working: from the latest handoff until the factory posts
-  more than "Tessl is working on this", for at most six hours. Then the issue
-  is left alone, so the next run hands the work over
+  handed over again by taking the label off, writing the body, and adding the
+  label back, in that order, so a run stopped after the body still hands it
+  over next time. Not while a run may still be working: from the latest
+  handoff until the factory posts more than "Tessl is working on this", for at
+  most six hours. Then the issue is left alone, so the next run hands the work
+  over. Each workflow's handoff job has the concurrency group
+  `ticket-handoff-<kind>`, so two runs never relabel at once
   ([ADR 0073](../adr/0073-ticket-handoff.md); enforced by:
   scripts/ticket-handoff.test.ts, scripts/ticket-workflows.test.ts).
 - Claude Code hooks (`.claude/settings.json`) check each file an agent edits,

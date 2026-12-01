@@ -17,6 +17,11 @@ permissions:
 
 jobs:
   docs:
+    # One handoff at a time, so a manual run beside a scheduled one can't both
+    # relabel the issue for the same work (docs/adr/0073-ticket-handoff.md).
+    concurrency:
+      group: ticket-handoff-tessl-docs
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: read

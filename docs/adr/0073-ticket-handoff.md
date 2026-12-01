@@ -33,7 +33,13 @@ event starts the loop. Code Review flagged it on #313, #315, #317 and #318.
 - New work on an issue that has `tessl` is handed over again by taking the
   label off and adding it back, a fresh `labeled` event. A label removed by a
   bot doesn't cancel the factory's runs (`follow-ticket-changes-issue-unlabelled`
-  answers only people).
+  answers only people). The label comes off before the new body goes in: a run
+  that stopped after writing the body under the old label would leave work
+  every later run reads as already handed over.
+- One handoff at a time per kind: each workflow's handoff job is in the
+  concurrency group `ticket-handoff-<kind>`, so a manual run beside a scheduled
+  one reads the issue only after the other has relabelled it, and finds the
+  work already handed over.
 - Never a second fix at once: while a run may be working, the script leaves
   the issue as it is, so the next scheduled run still sees new work. A run
   counts as working for six hours after the latest handoff, unless the factory

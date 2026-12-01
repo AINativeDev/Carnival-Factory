@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ACTIONS_BOT,
   RUN_HOURS,
+  edits,
   handoff,
   runInProgress,
   sameWork,
@@ -150,5 +151,25 @@ describe('the handoff', () => {
     expect(handoff(ticket({ events: [handed(2)], comments: [working(1)] }), 'New work', now)).toBe(
       'wait',
     );
+  });
+});
+
+describe('the calls each step makes', () => {
+  it('takes tessl off before writing the new work, so a stop between them is handed over next run', () => {
+    expect(edits('hand-over-again', true)).toEqual(['remove', 'body', 'add']);
+  });
+
+  it('writes the body only when the work is new', () => {
+    expect(edits('hand-over', true)).toEqual(['body', 'add']);
+    expect(edits('hand-over', false)).toEqual(['add']);
+    expect(edits('hand-over-again', false)).toEqual(['remove', 'add']);
+    expect(edits('update', true)).toEqual(['body']);
+    expect(edits('update', false)).toEqual([]);
+  });
+
+  it('touches nothing while waiting, when there is nothing new, or before the issue exists', () => {
+    expect(edits('wait', true)).toEqual([]);
+    expect(edits('nothing', false)).toEqual([]);
+    expect(edits('file', true)).toEqual([]);
   });
 });

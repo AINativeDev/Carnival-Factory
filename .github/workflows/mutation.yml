@@ -73,6 +73,11 @@ jobs:
   # starts the implement loop on it (tessl.json, implement-mutation-debt); its
   # pull request never merges on its own.
   debt:
+    # One handoff at a time, so a manual run beside a scheduled one can't both
+    # relabel the issue for the same work (docs/adr/0073-ticket-handoff.md).
+    concurrency:
+      group: ticket-handoff-mutation-debt
+      cancel-in-progress: false
     needs: mutation
     if: failure() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

@@ -104,6 +104,22 @@ export function handoff(ticket: Ticket | undefined, body: string, now: Date): Ha
   return runInProgress(ticket, now) ? 'wait' : 'hand-over-again';
 }
 
+/** One call a step makes on an open issue: take `tessl` off, write the new body, or add `tessl`. */
+export type Edit = 'remove' | 'body' | 'add';
+
+/**
+ * The calls a step makes on an open issue, in order. Handing over again takes
+ * `tessl` off before the new body goes in: a run that stops after the body
+ * would otherwise leave the new work under the old label, which every later
+ * run reads as work already handed over.
+ */
+export function edits(step: Handoff, newWork: boolean): Edit[] {
+  const body: Edit[] = newWork ? ['body'] : [];
+  if (step === 'hand-over-again') return ['remove', ...body, 'add'];
+  if (step === 'hand-over') return [...body, 'add'];
+  return step === 'update' ? body : [];
+}
+
 /* v8 ignore start -- the command line: GitHub, through gh */
 if (process.argv[1]?.endsWith('ticket-handoff.ts')) {
   const [kind, title, bodyFile] = process.argv.slice(2);
@@ -160,11 +176,15 @@ if (process.argv[1]?.endsWith('ticket-handoff.ts')) {
     // later run finds, and tessl is its own event, after the kind label is on.
     const url = gh('issue', 'create', '--title', title, '--body-file', bodyFile, '--label', kind);
     gh('issue', 'edit', url, '--add-label', TESSL);
-  } else if (found && step !== 'wait' && step !== 'nothing') {
+  } else if (found) {
     const issue = String(found.number);
-    if (!sameWork(found.body, body)) gh('issue', 'edit', issue, '--body-file', bodyFile);
-    if (step === 'hand-over-again') gh('issue', 'edit', issue, '--remove-label', TESSL);
-    if (step !== 'update') gh('issue', 'edit', issue, '--add-label', TESSL);
+    const call = {
+      remove: ['--remove-label', TESSL],
+      body: ['--body-file', bodyFile],
+      add: ['--add-label', TESSL],
+    };
+    for (const edit of edits(step, !sameWork(found.body, body)))
+      gh('issue', 'edit', issue, ...call[edit]);
   }
 }
 /* v8 ignore stop */
