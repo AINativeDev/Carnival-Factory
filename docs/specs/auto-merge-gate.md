@@ -98,6 +98,19 @@ waiting time between them ([ADR 0052](../adr/0052-no-hourly-limit.md)).
   request: the round gates and publishes for the others, then exits non-zero
   so the failure shows (enforced by: scripts/merge-gate-round.ts,
   scripts/merge-gate-publish.ts, scripts/merge-gate-round.test.ts).
+- After every round, the gate asks CI to check `main` when no full CI run
+  has checked the commit `main` points at. Its own merge starts no push run,
+  and a booth-only pull request checks only its folder, so without this a
+  booth that breaks `main` for everyone else goes unseen until an unrelated
+  pull request fails. A push or dispatched run counts, finished, queued or
+  running, whatever it found; a pull request's run never does, even from a
+  fork's branch called `main`, and nor does one cancelled, skipped or failed
+  to start before it ran. It decides from GitHub each round, so a failed
+  dispatch is asked for again. Publishing the map and checking `main` are
+  each tried whatever the other does, and a failure in either fails the round
+  (enforced by:
+  scripts/merge-gate-check-main.ts, scripts/merge-gate-round.ts,
+  scripts/merge-gate-check-main.test.ts, .github/workflows/ci.yml).
 - Level requests never merge on their own: the gate only takes
   `booth-request` issues (enforced by: scripts/merge-gate-requests.ts,
   scripts/auto-merge-booths-pulls.test.ts).
@@ -111,7 +124,8 @@ runner the workflow starts: it reads its settings and runs one round,
 (`scripts/merge-gate-facts.ts`, `scripts/merge-gate-booth-files.ts`,
 `scripts/merge-gate-requests.ts`), decides (`evaluateGate`, and
 `scripts/merge-gate-decision.ts` for its own `needs-human`), and acts
-(`scripts/merge-gate-actions.ts`, `scripts/merge-gate-publish.ts`). Also
+(`scripts/merge-gate-actions.ts`, `scripts/merge-gate-publish.ts`,
+`scripts/merge-gate-check-main.ts`). Also
 `scripts/square-code.ts`, which runs the code check's rule families in
 `scripts/square-code/`: `banned-names.ts` and `reach.ts` (banned globals,
 properties, strings and computed keys), `names.ts` (names that are not

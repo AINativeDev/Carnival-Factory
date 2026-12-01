@@ -105,7 +105,7 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0057](0057-a-visit-is-the-booth-not-a-room.md) | A visit is the booth, not a room | Accepted |
 | [0058](0058-tessl-places-open-as-booths.md) | The Tessl places and AI DevCon open as booths | Accepted |
 | [0059](0059-one-settings-file.md) | One settings file | Accepted |
-| [0060](0060-dependabot.md) | Dependabot keeps the packages up to date | Accepted |
+| [0060](0060-dependabot.md) | Dependabot keeps the packages up to date | Accepted; weekly schedule Superseded by [0075](0075-dependabot-daily.md) |
 | [0061](0061-mutation-testing.md) | Mutation testing holds the tests to catching changes | Accepted |
 | [0062](0062-frame-budget-slack.md) | A little more slack for a square's frame on CI | Accepted |
 | [0063](0063-factory-and-academy-explain.md) | The Factory and the Academy explain, and send the visitor on | Accepted |
@@ -120,3 +120,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0072](0072-booths-wow-in-the-first-second.md) | Booths wow in their first second | Accepted |
 | [0073](0073-sound-off-by-default.md) | The site's first sound: off by default, made in the browser | Accepted |
 | [0074](0074-ticket-handoff.md) | Ticket-filing workflows hand work over through one script that survives retries | Accepted |
+| [0075](0075-dependabot-daily.md) | Dependabot looks every day | Accepted |
