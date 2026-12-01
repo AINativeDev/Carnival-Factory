@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawingOf } from '../test-support/recording-canvas';
+import { drawingOf, fingerprint } from '../test-support/recording-canvas';
 import { cogTurn, drawTower, TOWER } from './tower';
 import { drawSpot } from './render';
 import { PAVILION } from './stall-plan';
@@ -76,6 +76,19 @@ describe('a tower', () => {
       tower = drawSpot(ctx, spot, square('the-factory', 'TESSL'), () => undefined, 0);
     });
     expect(booth.h).toBeLessThan(tower.h);
+  });
+
+  it('keeps its building as it was: hall, tower, letters, windows, lights and chimney', () => {
+    // Pinned before the roof's cog gave way to the Tessl cube (issue #337): the
+    // building's calls, everything before the thing on its roof, must not change.
+    const building = (time: number) => {
+      const calls = drawingOf((ctx) => {
+        drawTower(ctx, spot, square('the-factory'), () => undefined, time, 'TESSL');
+      });
+      return fingerprint(calls.slice(0, calls.length - 28));
+    };
+    expect(building(0)).toBe('3877cf6eab3583f3 (716 calls)');
+    expect(building(5_000)).toBe('18f0a8c60212c739 (716 calls)');
   });
 
   it('turns its cog once every twelve seconds', () => {
