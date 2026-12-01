@@ -50,7 +50,7 @@ function ring(
 function hiss(a: Audio, at: number, length: number, volume: number, from: number, to: number) {
   const buffer = a.createBuffer(1, Math.round(a.sampleRate * length), a.sampleRate);
   const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  data.set(data.map(() => Math.random() * 2 - 1));
   const source = a.createBufferSource();
   source.buffer = buffer;
   const filter = a.createBiquadFilter();

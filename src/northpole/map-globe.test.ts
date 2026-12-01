@@ -13,11 +13,11 @@ import type { Spot } from './world';
 const factory: Spot = {
   kind: 'attraction',
   id: 'the-factory',
-  x: 4,
-  y: 4,
+  x: 6,
+  y: 2,
   w: 3,
   h: 3,
-  door: { x: 7, y: 5 },
+  door: { x: 9, y: 3 },
 } as Spot;
 const tower = {
   id: 'the-factory',
@@ -81,6 +81,13 @@ describe('the snow globe on the map', () => {
     const booth = running();
     booth.world.spots = [{ ...factory, kind: 'booth' }];
     expect(globeUnder(booth, globe)).toBe(false);
+    // An attraction whose square hasn't loaded has none either.
+    const missing = running();
+    missing.world.spots = [{ ...factory, id: 'not-here' }];
+    expect(globeUnder(missing, globe)).toBe(false);
+    // Off to the side of a globe that isn't at the world's middle, it's off the glass.
+    expect(globe.x).not.toBe(0);
+    expect(globeUnder(m, { x: -globe.x, y: globe.y })).toBe(false);
   });
 
   it('shakes when clicked, instead of going inside, and clinks if the sound is on', () => {
@@ -108,6 +115,28 @@ describe('the snow globe on the map', () => {
     expect(m.canvas.dataset.globe).toBe('burst');
     showGlobe(m, 1_500 + PLAY.burst);
     expect(m.canvas.dataset.globe).toBe('still');
+  });
+
+  it('bursts silently with no sound to play, and only writes its state when it changes', () => {
+    const m = running();
+    Reflect.deleteProperty(m.options, 'sound');
+    for (let n = 0; n < 5; n++) shakeGlobe(m);
+    expect(m.globe.burst).toBe(1_000);
+    let writes = 0;
+    const dataset = new Proxy<Record<string, string>>(
+      {},
+      {
+        set: (target, key: string, value: string) => {
+          writes++;
+          target[key] = value;
+          return true;
+        },
+      },
+    );
+    const quiet = { ...m, canvas: { dataset } } as unknown as MapRun;
+    showGlobe(quiet, 1_000);
+    showGlobe(quiet, 1_100);
+    expect(writes).toBe(1);
   });
 
   it('counts a click before the first frame from the start of time, with no sound to play', () => {
