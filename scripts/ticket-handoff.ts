@@ -132,7 +132,10 @@ if (process.argv[1]?.endsWith('ticket-handoff.ts')) {
       .split('\n')
       .filter(Boolean)
       .map((line) => JSON.parse(line) as T);
-  const body = readFileSync(safePath(bodyFile), 'utf8');
+  // One resolved path for reading, comparing and uploading, so gh sends the file
+  // that was compared even when the script runs from a subfolder.
+  const bodyPath = safePath(bodyFile);
+  const body = readFileSync(bodyPath, 'utf8');
   // The oldest open one, so every run settles on the same issue.
   const open = gh(
     'issue',
@@ -175,13 +178,13 @@ if (process.argv[1]?.endsWith('ticket-handoff.ts')) {
   if (step === 'file') {
     // The kind label lands with the issue, so a run that stops here leaves one a
     // later run finds, and tessl is its own event, after the kind label is on.
-    const url = gh('issue', 'create', '--title', title, '--body-file', bodyFile, '--label', kind);
+    const url = gh('issue', 'create', '--title', title, '--body-file', bodyPath, '--label', kind);
     gh('issue', 'edit', url, '--add-label', TESSL);
   } else if (found) {
     const issue = String(found.number);
     const call = {
       remove: ['--remove-label', TESSL],
-      body: ['--body-file', bodyFile],
+      body: ['--body-file', bodyPath],
       add: ['--add-label', TESSL],
     };
     for (const edit of edits(step, !sameWork(found.body, body)))
