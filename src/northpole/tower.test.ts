@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { drawingOf, fingerprint } from '../test-support/recording-canvas';
-import { drawTesslCube } from './tessl-cube';
+import { drawSnowGlobe, GLOBE_HEIGHT } from './snow-globe';
 import { drawTower, TOWER } from './tower';
 import { middle } from './brushes';
 import { inset } from './landmark-parts';
@@ -81,33 +81,75 @@ describe('a tower', () => {
     expect(booth.h).toBeLessThan(tower.h);
   });
 
-  // Where the tower's roof is, and so where its cube stands.
+  // Where the tower's roof is, and so where its snow globe stands: in its middle.
   const roof = middle(inset(spot, 0.55));
   const top = PAVILION.stage + TOWER.hall + TOWER.tower;
-  const cube = (time: number) =>
+  const globe = (time: number, close = false) =>
     drawingOf((ctx) => {
-      drawTesslCube(ctx, roof.x - 10, roof.y - top, time);
+      drawSnowGlobe(ctx, roof.x, roof.y - top, time, close);
     });
-  const tower = (time: number) =>
+  const tower = (time: number, close?: boolean) =>
     drawingOf((ctx) => {
-      drawTower(ctx, spot, square('the-factory'), () => undefined, time, 'TESSL');
+      drawTower(ctx, spot, square('the-factory'), () => undefined, time, 'TESSL', close);
     });
 
-  it('keeps its building as it was: hall, tower, letters, windows, lights and chimney', () => {
-    // Pinned before the roof's cog gave way to the Tessl cube (issue #337): the
-    // building's calls, everything before the thing on its roof, must not change.
+  it('keeps its building as pinned: hall, tower, letters, windows, lights and the chimney on the hall', () => {
+    // Pinned when the snow globe took the roof's middle and the chimney moved
+    // down onto the hall's roof (issue #337): everything before the globe.
     const building = (time: number) => {
       const calls = tower(time);
-      return fingerprint(calls.slice(0, calls.length - cube(time).length));
+      return fingerprint(calls.slice(0, calls.length - globe(time).length));
     };
-    expect(building(0)).toBe('3877cf6eab3583f3 (716 calls)');
-    expect(building(5_000)).toBe('18f0a8c60212c739 (716 calls)');
+    expect(building(0)).toMatchInlineSnapshot(`"6a2501025e929b1a (716 calls)"`);
+    expect(building(5_000)).toMatchInlineSnapshot(`"0b7d26675f966759 (716 calls)"`);
   });
 
-  it('turns the Tessl cube on its roof, last, over everything else', () => {
+  it('stands its snow globe in the middle of the roof, last, over everything else', () => {
     for (const time of [0, 4_000, 9_500]) {
-      const ends = cube(time);
+      const ends = globe(time);
       expect(tower(time).slice(-ends.length)).toEqual(ends);
     }
+    expect(globe(0)[1]).toEqual(['translate', roof.x, roof.y - top]);
+  });
+
+  it('shakes its snow globe harder with someone close', () => {
+    const ends = globe(500, true);
+    expect(tower(500, true).slice(-ends.length)).toEqual(ends);
+    expect(tower(500, true)).not.toEqual(tower(500));
+  });
+
+  it('puts the chimney on the hall, beside the tower and clear of it, its smoke drifting away', () => {
+    // The tower's corners are 28.8 px either side of its middle, the hall's 51.2.
+    const rise = PAVILION.stage + TOWER.hall;
+    for (const [door, x, away] of [
+      [{ x: 4, y: 3 }, -41.12, -1],
+      [{ x: 3, y: 4 }, 41.12, 1],
+    ] as const) {
+      const calls = drawingOf((ctx) => {
+        drawTower(ctx, { ...spot, door }, square('the-factory'), () => undefined, 0, 'TESSL');
+      });
+      const chimney = calls.find(([name, , , w]) => name === 'fillRect' && w === 9);
+      expect(chimney?.[1]).toBeCloseTo(x - 4.5, 5);
+      expect(chimney?.[2]).toBeCloseTo(roof.y - rise - 24, 5);
+      expect(chimney?.[4]).toBe(24);
+      // The first puff rises from its top, and each drifts further away from the tower.
+      const puffs = calls.filter(
+        ([name, at, , r]) => name === 'arc' && Math.abs(Number(at) - x) < 15 && Number(r) <= 12,
+      );
+      expect(puffs).toHaveLength(5);
+      const first = puffs[0] ?? [];
+      expect(first[2]).toBeCloseTo(roof.y - rise - 26, 5);
+      const drift = puffs.slice(0, 5).map(([, at]) => (Number(at) - x) * away);
+      expect(drift[0]).toBeCloseTo(0, 5);
+      for (const along of drift.slice(1)) expect(along).toBeGreaterThan(0);
+    }
+  });
+
+  it('opens from anywhere up to the top of its globe', () => {
+    let box = { y: 0, h: 0 };
+    drawingOf((ctx) => {
+      box = drawTower(ctx, spot, square('the-factory'), () => undefined, 0, 'TESSL');
+    });
+    expect(box.h).toBeGreaterThan(top + GLOBE_HEIGHT);
   });
 });

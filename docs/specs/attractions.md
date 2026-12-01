@@ -29,10 +29,14 @@ the ferris wheel. Nobody owns them, and only maintainers change them.
   - The Academy: `schoolhouse`, with a bell tower and lit windows;
   - The Recording Studio: `studio`, with a glowing ON AIR sign, a dish and an antenna;
   - The Factory: `tower`, a tall brick tower with its `letters`, TESSL, down
-    the front in gold, lit windows and chimney smoke (`src/northpole/tower.ts`),
-    and on its roof the Tessl mark as a cube in Tessl green, cut into a bar
-    and two squares on each face, glowing and turning once every 12 seconds
-    (`src/northpole/tessl-cube.ts`).
+    the front in gold, lit windows and smoke from a chimney on the hall's
+    roof (`src/northpole/tower.ts`), and in the middle of its roof a snow
+    globe: tessl.io's own mark standing still on a snowdrift under glass, lit
+    as a cube in Tessl green, on a wooden base with a gold band
+    (`src/northpole/snow-globe.ts`, `src/northpole/tessl-mark.ts`). Every 9
+    seconds the globe tips on its base and its snow is tossed up and drifts
+    down; with the pointer over The Factory or the player at its door it shakes
+    harder, every 3 seconds (`src/northpole/snow-globe-shake.ts`).
 
   Every landmark still shows the attraction's own drawing, framed in gold
   under its name board, because the map opens a square's frame only when it

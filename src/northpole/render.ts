@@ -64,7 +64,8 @@ export function drawThing(ctx: CanvasRenderingContext2D, thing: Thing, time: num
 
 /**
  * Draws a spot and whatever stands on it. Returns where a click opens it.
- * `near` says the player stands at it, which makes an open spot's sign bounce.
+ * `near` says the player stands at it, which makes an open spot's sign bounce,
+ * or, for an attraction, the pointer is over it too, which a landmark may answer.
  */
 export function drawSpot(
   ctx: CanvasRenderingContext2D,
@@ -79,7 +80,7 @@ export function drawSpot(
   const attraction = spot.kind === 'attraction';
   // An attraction stands as the landmark it asked for: only attractions keep one (frame-protocol.ts, stallFor).
   const landmark = attraction ? square.stall?.landmark : undefined;
-  if (landmark) return LANDMARK_DRAWERS[landmark](ctx, spot, square, paint, time);
+  if (landmark) return LANDMARK_DRAWERS[landmark](ctx, spot, square, paint, time, near);
   if (attraction && square.stall?.display) return drawDisplay(ctx, spot, square, paint);
   // An attraction with no stall is a pavilion. A level's square stands on an
   // attraction's spot too, but it's a stall like a booth's, signed by nobody.

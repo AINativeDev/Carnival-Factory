@@ -19,9 +19,9 @@ import { drawTower } from './tower';
 
 /** What draws each landmark, at its 3 by 3 spot's size. */
 export const LANDMARK_DRAWERS: Record<Landmark, LandmarkDrawer> = {
-  // The Factory's tower, its letters down its front.
-  tower: (ctx, spot, square, paint, time) =>
-    drawTower(ctx, spot, square, paint, time, square.stall?.letters ?? ''),
+  // The Factory's tower, its letters down its front and its snow globe shaken harder with someone near.
+  tower: (ctx, spot, square, paint, time, near) =>
+    drawTower(ctx, spot, square, paint, time, square.stall?.letters ?? '', near),
   'big-wheel': drawBigWheel,
   'merry-go-round': drawMerryGoRound,
   'big-top': drawBigTop,

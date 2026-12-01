@@ -16,13 +16,18 @@ import type { Box, Spot, Tile } from './world';
 
 const { colors } = theme;
 
-/** How a landmark's drawing is drawn: the same as the map's own `drawSpot`, returning where a click opens it. */
+/**
+ * How a landmark's drawing is drawn: the same as the map's own `drawSpot`,
+ * returning where a click opens it. `near` says someone is at it, the player
+ * or the pointer, for a landmark that answers them (The Factory's snow globe).
+ */
 export type LandmarkDrawer = (
   ctx: CanvasRenderingContext2D,
   spot: Spot,
   square: NorthPoleSquare,
   paint: PaintSquare,
   time: number,
+  near?: boolean,
 ) => Box;
 
 /** A box `by` tiles in from each side of `box`. */
