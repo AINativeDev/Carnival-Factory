@@ -35,7 +35,7 @@
     "@types/istanbul-lib-coverage": "^2.0.6",
     "@types/node": "^24.19.2",
     "@types/semver": "^7.8.0",
-    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "ast-v8-to-istanbul": "^1.0.8",
     "eslint": "^10.13.0",
     "globals": "^17.13.0",
