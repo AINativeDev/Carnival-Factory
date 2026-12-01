@@ -30,7 +30,7 @@ function failures(jobs: readonly Job[]): string[] {
   return jobs
     .filter((job) => job.conclusion !== 'success' && job.conclusion !== 'skipped')
     .map((job) => {
-      const failed = (job.steps ?? []).filter((step) => step.conclusion === 'failure');
+      const failed = job.steps?.filter((step) => step.conclusion === 'failure') ?? [];
       return failed.length
         ? `- ${codeSpan(job.name)}: ${failed.map((step) => codeSpan(step.name)).join(', ')}`
         : `- ${codeSpan(job.name)} (${job.conclusion ?? 'unfinished'})`;

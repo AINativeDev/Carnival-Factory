@@ -10,6 +10,26 @@ const job = (name: string, conclusion: string, steps: [string, string][] = []): 
 });
 
 describe('brokenBody', () => {
+  // The whole body is the factory's spec for the fix, so every line of it is pinned.
+  it('writes the whole ticket', () => {
+    expect(brokenBody(RUN, [job('check', 'failure', [['Check', 'failure']])])).toBe(
+      [
+        'CI fails on `main`. A booth that merged on its own checks only its folder, so it can break the full check for everyone else; or another change did.',
+        '',
+        '**Failing:**',
+        '- `check`: `Check`',
+        '',
+        `**The run:** ${RUN}`,
+        '',
+        '**What to do:**',
+        '- Reproduce it on `main` with the failing step (`npm run check`, or `npm run smoke` for the browser tests).',
+        '- Fix the cause in the smallest change, and add the test that would have caught it, so it stays fixed for every booth to come.',
+        "- If a participant's own booth is at fault, never rewrite it: say on this issue which booth and why, and stop, so a maintainer can close it with the kill switch or ask its owner.",
+        '',
+      ].join('\n'),
+    );
+  });
+
   it('names each failed job and its failed steps, and links the run', () => {
     const body = brokenBody(RUN, [
       job('check', 'failure', [
