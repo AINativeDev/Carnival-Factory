@@ -13,9 +13,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { safePath } from './safe-path.ts';
-
-/** GitHub Actions' own bot, by numeric id: the sender the implement triggers accept (ADR 0003). */
-export const ACTIONS_BOT = 41898282;
+import { ACTIONS_BOT, edits, personActedSince } from './ticket-edits.ts';
 
 /** The label that hands an issue to the factory. */
 const TESSL = 'tessl';
@@ -58,8 +56,8 @@ export interface Ticket {
 /**
  * What the run does. `file`: open the issue with its kind label, then add
  * `tessl`. `hand-over`: update the body and add `tessl`. `hand-over-again`:
- * update the body, then take `tessl` off and add it again, so the factory gets
- * the new work. `update`: only the body, since a person took it back. `wait`:
+ * take `tessl` off, update the body and add it again, so the factory gets the
+ * new work. `update`: only the body, since a person took it back. `wait`:
  * nothing, so the next run still sees new work and hands it over. `nothing`:
  * the factory already has this work.
  */
@@ -105,22 +103,6 @@ export function handoff(ticket: Ticket | undefined, body: string, now: Date): Ha
   return runInProgress(ticket, now) ? 'wait' : 'hand-over-again';
 }
 
-/** One call a step makes on an open issue: take `tessl` off, write the new body, or add `tessl`. */
-export type Edit = 'remove' | 'body' | 'add';
-
-/**
- * The calls a step makes on an open issue, in order. Handing over again takes
- * `tessl` off before the new body goes in: a run that stops after the body
- * would otherwise leave the new work under the old label, which every later
- * run reads as work already handed over.
- */
-export function edits(step: Handoff, newWork: boolean): Edit[] {
-  const body: Edit[] = newWork ? ['body'] : [];
-  if (step === 'hand-over-again') return ['remove', ...body, 'add'];
-  if (step === 'hand-over') return [...body, 'add'];
-  return step === 'update' ? body : [];
-}
-
 /* v8 ignore start -- the command line: GitHub, through gh */
 if (process.argv[1]?.endsWith('ticket-handoff.ts')) {
   const [kind, title, bodyFile] = process.argv.slice(2);
@@ -152,17 +134,19 @@ if (process.argv[1]?.endsWith('ticket-handoff.ts')) {
   const found = open
     ? (JSON.parse(open) as { number: number; body: string; labels: string[] })
     : undefined;
-  const ticket = found && {
-    ...found,
-    events: lines<LabelEvent>(
+  const tesslEvents = (issue: number) =>
+    lines<LabelEvent>(
       gh(
         'api',
         '--paginate',
-        `repos/{owner}/{repo}/issues/${found.number}/events`,
+        `repos/{owner}/{repo}/issues/${String(issue)}/events`,
         '--jq',
         '.[] | select(.label.name == "tessl") | {event, created_at, actor: {id: .actor.id}}',
       ),
-    ),
+    );
+  const ticket = found && {
+    ...found,
+    events: tesslEvents(found.number),
     comments: lines<IssueComment>(
       gh(
         'api',
@@ -180,15 +164,22 @@ if (process.argv[1]?.endsWith('ticket-handoff.ts')) {
     // later run finds, and tessl is its own event, after the kind label is on.
     const url = gh('issue', 'create', '--title', title, '--body-file', bodyPath, '--label', kind);
     gh('issue', 'edit', url, '--add-label', TESSL);
-  } else if (found) {
+  } else if (found && ticket) {
     const issue = String(found.number);
     const call = {
       remove: ['--remove-label', TESSL],
       body: ['--body-file', bodyPath],
       add: ['--add-label', TESSL],
     };
-    for (const edit of edits(step, !sameWork(found.body, body)))
+    // Read tessl's events again before each call: a person who took the label
+    // off since the first read has the issue now (ADR 0074).
+    for (const edit of edits(step, !sameWork(found.body, body))) {
+      if (personActedSince(ticket.events, tesslEvents(found.number))) {
+        console.log(`#${issue}: a person changed tessl since this run read it, so it stops`);
+        break;
+      }
       gh('issue', 'edit', issue, ...call[edit]);
+    }
   }
 }
 /* v8 ignore stop */

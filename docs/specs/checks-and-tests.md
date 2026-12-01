@@ -66,7 +66,9 @@ What runs on every pull request, and what each check guarantees.
   differs other than in the Actions run it links) on an issue with `tessl` is
   handed over again by taking the label off, writing the body, and adding the
   label back, in that order, so a run stopped after the body still hands it
-  over next time. Not while a run may still be working: from the latest
+  over next time. Before each of those calls it reads `tessl`'s events again,
+  and stops if anyone but GitHub Actions' bot changed the label since its
+  first read, so a person who takes it off mid-run keeps the issue. Not while a run may still be working: from the latest
   handoff until the factory posts more than "Tessl is working on this", for at
   most six hours. Then the issue is left alone, so the next run hands the work
   over. Each workflow's handoff job has the concurrency group

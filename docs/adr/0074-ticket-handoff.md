@@ -36,6 +36,10 @@ event starts the loop. Code Review flagged it on #313, #315, #317 and #318.
   answers only people). The label comes off before the new body goes in: a run
   that stopped after writing the body under the old label would leave work
   every later run reads as already handed over.
+- A person's removal wins even while a run is editing: the run reads the
+  label's events again before each call, and stops when anyone but GitHub
+  Actions' bot changed `tessl` since its first read, so it never adds the
+  label back over a person who just took it off.
 - One handoff at a time per kind: each workflow's handoff job is in the
   concurrency group `ticket-handoff-<kind>`, so a manual run beside a scheduled
   one reads the issue only after the other has relabelled it, and finds the
