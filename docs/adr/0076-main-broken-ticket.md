@@ -27,6 +27,8 @@ closes the issue.
   that finished late, or an older result of the same commit, can't undo a newer
   one. Only a push's or a dispatch's run counts, never a pull request's, even
   from a fork's branch called `main`, and it waits while one is still going.
+  A run cancelled, skipped or that never started decides nothing, so a newer
+  push that cancelled an older run can't hide that run's failure.
 - It runs after each CI run on `main` and every two hours, so work the
   handoff held back while the factory was busy isn't stranded until the next
   push.

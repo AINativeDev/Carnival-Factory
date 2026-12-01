@@ -69,8 +69,9 @@ What runs on every pull request, and what each check guarantees.
   the CI runs of the commit `main` points at now, read afresh each time rather
   than from the run that woke it: only a push's or a dispatch's run counts,
   never a pull request's, even from a fork's branch called `main`; while one is
-  still going it waits; otherwise the newest finished one decides, so a late or
-  older result can't undo a newer one. It runs after each CI run on `main` and
+  still going it waits; otherwise the newest one that passed or failed decides,
+  past any cancelled, skipped or never started since, so a late or older
+  result can't undo a newer one. It runs after each CI run on `main` and
   every two hours, so work held back while the factory was still busy is
   handed over without waiting for a push, and it needs only Node, not the
   packages, so a `main` whose packages can't install still gets its ticket.
@@ -78,7 +79,8 @@ What runs on every pull request, and what each check guarantees.
   run, so no text a participant wrote reaches the factory, and the same steps
   failing again is the same work
   ([ADR 0076](../adr/0076-main-broken-ticket.md); enforced by:
-  scripts/main-broken.test.ts, scripts/ticket-workflows.test.ts).
+  scripts/main-broken.test.ts, scripts/main-guard-workflow.test.ts,
+  scripts/ticket-workflows.test.ts).
 - The handoff: those four workflows file and hand over their issue only
   through `node scripts/ticket-handoff.ts <kind> <title> < body.md`, the body
   on standard input and never a path, and

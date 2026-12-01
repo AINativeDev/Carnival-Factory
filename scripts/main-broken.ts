@@ -79,7 +79,8 @@ export interface CiRun {
  * now, read afresh each time rather than from the event that woke it: a run
  * that finished late, or an older result of the same commit, can't undo a
  * newer one. Only a push's or a dispatch's run is a full check of main; while
- * one is still going it waits; otherwise the newest one that finished decides.
+ * one is still going it waits; otherwise the newest one that passed or failed
+ * decides, past any cancelled, skipped or never started since.
  */
 export function guardStep(runs: readonly CiRun[]): {
   step: 'file' | 'close' | 'nothing';
@@ -87,10 +88,13 @@ export function guardStep(runs: readonly CiRun[]): {
 } {
   const full = runs.filter((run) => run.event === 'push' || run.event === 'workflow_dispatch');
   if (full.some((run) => run.status !== 'completed')) return { step: 'nothing' };
-  const run = [...full].sort((a, b) => b.created_at.localeCompare(a.created_at)).at(0);
-  if (run?.conclusion === 'failure') return { step: 'file', run };
-  if (run?.conclusion === 'success') return { step: 'close', run };
-  return { step: 'nothing' };
+  // A run cancelled, skipped or that never started checked nothing, so the
+  // newest run that did decides, and running out of time is failing.
+  const failed = (run: CiRun) => run.conclusion === 'failure' || run.conclusion === 'timed_out';
+  const decided = full.filter((run) => failed(run) || run.conclusion === 'success');
+  const run = [...decided].sort((a, b) => b.created_at.localeCompare(a.created_at)).at(0);
+  if (!run) return { step: 'nothing' };
+  return { step: failed(run) ? 'file' : 'close', run };
 }
 
 /* v8 ignore start -- the command line: GitHub, through gh */

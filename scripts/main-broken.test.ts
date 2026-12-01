@@ -155,4 +155,19 @@ describe('guardStep', () => {
     expect(guardStep([ci(1, 'push', 'cancelled')]).step).toBe('nothing');
     expect(guardStep([]).step).toBe('nothing');
   });
+
+  it('reads past a newer run that never finished its check, to the newest that did', () => {
+    for (const ended of ['cancelled', 'skipped', 'startup_failure'])
+      expect(guardStep([ci(1, 'push', 'failure'), ci(2, 'workflow_dispatch', ended)])).toEqual({
+        step: 'file',
+        run: ci(1, 'push', 'failure'),
+      });
+    expect(
+      guardStep([ci(1, 'push', 'success'), ci(2, 'workflow_dispatch', 'cancelled')]).step,
+    ).toBe('close');
+  });
+
+  it('files for a run that ran out of time, as for one that failed', () => {
+    expect(guardStep([ci(1, 'push', 'timed_out')]).step).toBe('file');
+  });
 });
