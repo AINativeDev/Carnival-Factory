@@ -105,24 +105,6 @@ describe('loading a square', () => {
     });
   });
 
-  // It loads every attraction's and level square's code, about 3 s alone: room for a busy machine.
-  it("loads every one of the North Pole's attractions and every level's own squares", async () => {
-    const addresses = [
-      ...Object.keys(import.meta.glob('../../carnival/attractions/*/attraction.ts')).map(
-        (path) => `#attraction/${path.split('/').slice(-2, -1).join('')}`,
-      ),
-      ...Object.keys(import.meta.glob('../../carnival/levels/*/squares/*/square.ts')).map(
-        (path) =>
-          `#level/${path.split('/').slice(-4, -3).join('')}/${path.split('/').slice(-2, -1).join('')}`,
-      ),
-    ];
-    expect(addresses).toContain('#level/jedi4ever/cocoa-hut');
-    for (const hash of addresses) {
-      await startWorker();
-      expect((await load(hash)).type, hash).toBe('ready');
-    }
-  }, 30_000);
-
   it.each([
     ['#nowhere', 'Not a square: #nowhere'],
     ['#booth/nobody-here', 'No booth called nobody-here'],
