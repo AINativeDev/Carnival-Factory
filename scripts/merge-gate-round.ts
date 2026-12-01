@@ -10,6 +10,7 @@ import { closeRequest, holdForPerson, mergePull, upsertChecklist } from './merge
 import { holdsForPerson } from './merge-gate-decision.ts';
 import { FACTORY, gatherFacts } from './merge-gate-facts.ts';
 import { getAll, type GitHub, type Pull } from './merge-gate-github.ts';
+import { checkMainIfBehind } from './merge-gate-check-main.ts';
 import { publishIfBehind } from './merge-gate-publish.ts';
 import { boothRequest } from './merge-gate-requests.ts';
 
@@ -78,6 +79,22 @@ export async function runMergeGate(
       ok = false;
     }
   }
-  const published = await publishIfBehind(github, round);
-  return ok && published;
+  // Publishing the map and checking main are each tried, whatever the other
+  // does: a failure in either is logged and fails the round.
+  const published = await attempt('publishing the map', () => publishIfBehind(github, round));
+  const checked = await attempt('checking main', async () => {
+    await checkMainIfBehind(github, round);
+    return true;
+  });
+  return ok && published && checked;
+}
+
+/** Runs one of the round's last steps, logging a failure as `what` and giving false. */
+async function attempt(what: string, step: () => Promise<boolean>): Promise<boolean> {
+  try {
+    return await step();
+  } catch (error) {
+    console.error(`${what}: ${String(error)}`);
+    return false;
+  }
 }
