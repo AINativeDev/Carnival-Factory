@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { drawingOf } from '../test-support/recording-canvas';
 import { CUBE_HALF, cubeFaces, cubeTurn, drawTesslCube, project } from './tessl-cube';
+import { cornerRadius } from './tessl-cube-rounding';
 import { theme } from './theme';
+import type { Tile } from './world';
 
 const { colors } = theme;
 const near = (a: { x: number; y: number }, b: { x: number; y: number }) => {
@@ -77,5 +79,58 @@ describe('the Tessl cube', () => {
     for (const colour of [colors.tessl, colors.tesslSide, colors.tesslShade, colors.tesslDeep])
       expect(fills).toContain(colour);
     expect(calls.filter(([name]) => name === 'arcTo').length).toBeGreaterThan(20);
+  });
+
+  it('drops a side as it turns edge-on, so no face is drawn only a few pixels wide', () => {
+    const width = (face: { corners: { x: number }[] }) => {
+      const xs = face.corners.map((p) => p.x);
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    for (const turn of [Math.PI / 4 - 0.1, Math.PI / 4 - 0.05, Math.PI / 4 + 0.05]) {
+      const faces = cubeFaces(turn);
+      expect(faces).toHaveLength(2);
+      for (const face of faces) expect(width(face)).toBeGreaterThan(4);
+    }
+    // Just before and after a quarter turn both sides are wide enough to show.
+    for (const turn of [Math.PI / 2 - 0.1, Math.PI / 2 + 0.1]) {
+      const faces = cubeFaces(turn);
+      expect(faces).toHaveLength(3);
+      for (const face of faces) expect(width(face)).toBeGreaterThan(4);
+    }
+  });
+
+  it('rounds a corner no further than halfway along either of its sides', () => {
+    const corner = { x: 0, y: 0 };
+    // A right angle with long sides keeps the full radius.
+    expect(cornerRadius({ x: 0, y: 10 }, corner, { x: 10, y: 0 }, 3)).toBe(3);
+    // A short side holds the rounding to its middle.
+    expect(cornerRadius({ x: 0, y: 2 }, corner, { x: 10, y: 0 }, 3)).toBeCloseTo(1);
+    // A sliver's sharp corner gets almost none, so its arc can't overshoot.
+    const sliver = cornerRadius({ x: 0.3, y: 10 }, corner, { x: 0, y: 10.5 }, 3);
+    expect(sliver).toBeLessThan(0.2);
+    expect(cornerRadius(corner, corner, { x: 10, y: 0 }, 3)).toBe(0);
+  });
+
+  it('keeps the rounding of every piece inside its corners all the way round', () => {
+    const reach = (prev: Tile, at: Tile, next: Tile, r: number) => {
+      const a = Math.atan2(prev.y - at.y, prev.x - at.x);
+      const b = Math.atan2(next.y - at.y, next.x - at.x);
+      const angle = Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+      return r / Math.tan(angle / 2);
+    };
+    const side = (p: Tile, q: Tile) => Math.hypot(p.x - q.x, p.y - q.y);
+    for (let step = 0; step < 96; step++) {
+      for (const face of cubeFaces((step / 96) * Math.PI * 2)) {
+        for (const quad of [face.corners, ...face.pieces]) {
+          quad.forEach((at, n) => {
+            const prev = nth(quad, (n + 3) % 4);
+            const next = nth(quad, (n + 1) % 4);
+            const r = cornerRadius(prev, at, next, 3);
+            const half = Math.min(side(prev, at), side(at, next)) / 2;
+            expect(reach(prev, at, next, r)).toBeLessThanOrEqual(half + 1e-9);
+          });
+        }
+      }
+    }
   });
 });

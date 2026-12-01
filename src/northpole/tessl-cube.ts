@@ -6,6 +6,7 @@
  * deep shadow. The turn and where each face lands are plain functions, so a
  * test can check them without a canvas.
  */
+import { rounded } from './tessl-cube-rounding';
 import { theme } from './theme';
 import type { Tile } from './world';
 
@@ -43,6 +44,13 @@ const mapQuad = <T, U>([a, b, c, d]: Quad<T>, each: (one: T) => U): Quad<U> => [
 ];
 
 const COS30 = Math.cos(Math.PI / 6);
+
+/**
+ * How far a side must face us to be drawn. Under this it is a sliver too thin
+ * to show its bar and squares, about 5 px wide, and is left out rather than
+ * smeared into a spike.
+ */
+const SIDE_IN_VIEW = 0.15;
 
 /** Where a point of the turned cube lands on screen, from the cube's middle, in true isometric. */
 export function project(point: Point3, turn: number): Tile {
@@ -105,7 +113,7 @@ export function cubeFaces(turn: number): CubeFace[] {
     const nx = n.x * Math.cos(turn) - n.y * Math.sin(turn);
     const ny = n.x * Math.sin(turn) + n.y * Math.cos(turn);
     // A side faces us when it points down the screen, towards +x and +y.
-    if (nx + ny <= 1e-6) return;
+    if (nx + ny < SIDE_IN_VIEW) return;
     const t = { x: n.y, y: -n.x };
     const point = (u: number, v: number) =>
       at({ x: n.x + t.x * (2 * u - 1), y: n.y + t.y * (2 * u - 1), z: 2 * v - 1 });
@@ -122,24 +130,6 @@ export function cubeFaces(turn: number): CubeFace[] {
     pieces: TOP.map((cell) => mapQuad(cellCorners(cell, 0), ([u, v]) => top(u, v))),
   });
   return faces;
-}
-
-/** Traces a quadrilateral with its corners rounded by `radius`, the way the mark's pieces are. */
-function rounded(ctx: CanvasRenderingContext2D, [a, b, c, d]: Quad<Tile>, radius: number) {
-  const mid = (from: Tile, to: Tile) => ({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 });
-  const start = mid(d, a);
-  ctx.beginPath();
-  ctx.moveTo(start.x, start.y);
-  for (const [corner, next] of [
-    [a, b],
-    [b, c],
-    [c, d],
-    [d, a],
-  ] as const) {
-    const to = mid(corner, next);
-    ctx.arcTo(corner.x, corner.y, to.x, to.y, radius);
-  }
-  ctx.closePath();
 }
 
 /** Paints one face: the deep groove colour under it, then its pieces, lit from the upper left. */
