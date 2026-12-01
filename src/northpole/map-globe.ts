@@ -9,20 +9,44 @@
 import { worldToScreen } from './camera-view';
 import { clickGlobe, globeState } from './globe-play';
 import { squareOf } from './map-labels';
+import { inviteFor } from './owners';
 import type { MapRun } from './map-state';
 import type { FrameBox } from './prompt-spot';
 import { globeOn } from './tower';
-import type { Tile } from './world';
+import type { Spot, Tile } from './world';
+
+/** Whether a spot stands as a tower, with a snow globe on its roof. */
+const isTower = (m: MapRun, spot: Spot) =>
+  spot.kind === 'attraction' && squareOf(m, spot)?.stall?.landmark === 'tower';
 
 /** The snow globes on the map, one on each tower, in world pixels. */
-const globesOf = (m: MapRun) =>
-  m.world.spots
-    .filter((spot) => spot.kind === 'attraction' && squareOf(m, spot)?.stall?.landmark === 'tower')
-    .map(globeOn);
+const globesOf = (m: MapRun) => m.world.spots.filter((spot) => isTower(m, spot)).map(globeOn);
+
+/** The snow globe under `point`, in world pixels, if a tower's is there. */
+export function globeAt(m: MapRun, point: Tile) {
+  return globesOf(m).find((globe) => Math.hypot(point.x - globe.x, point.y - globe.y) <= globe.r);
+}
 
 /** Whether `point`, in world pixels, is on the snow globe of a tower standing on the map. */
-export function globeUnder(m: MapRun, point: Tile) {
-  return globesOf(m).some((globe) => Math.hypot(point.x - globe.x, point.y - globe.y) <= globe.r);
+export const globeUnder = (m: MapRun, point: Tile) => globeAt(m, point) !== undefined;
+
+/**
+ * The room the call to action and a tag need over the globe: world pixels
+ * from the globe's top to the prompt's foot, and screen pixels for the prompt.
+ */
+export const ROOM = { world: 80, screen: 72 };
+
+/**
+ * The lowest the camera's centre may look while The Factory's call to action
+ * shows, so the whole globe, and the prompt over it, stay in view at `zoom` on
+ * a screen `height` high: otherwise the prompt is pushed down onto the globe
+ * and a click there opens The Factory instead of shaking it.
+ */
+export function globeFraming(m: MapRun, zoom: number, height: number) {
+  const spot = inviteFor(m.selected, m.near);
+  if (!spot || !isTower(m, spot)) return Infinity;
+  const globe = globeOn(spot);
+  return globe.y - globe.r - ROOM.world - ROOM.screen / zoom + height / 2 / zoom;
 }
 
 /**

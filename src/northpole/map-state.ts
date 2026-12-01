@@ -105,6 +105,8 @@ interface MapState {
   keys: SquareKey[];
   /** How the visitor has clicked The Factory's snow globe: the clicks in a run and the latest burst. */
   globe: GlobePlay;
+  /** The snow globe under the mouse, which shows its own "Shake me" tag. */
+  overGlobe: { x: number; y: number; r: number } | undefined;
   /** In a ride level, where the coaster's car is, with the player in it (ADR 0041). */
   ride: Ride | undefined;
   /** The frame asked for next, and how long frames took, for the smoke test's budget. */

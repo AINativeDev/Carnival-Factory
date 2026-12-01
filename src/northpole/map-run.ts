@@ -96,6 +96,7 @@ export function openRun(
     keys: [],
     pointer: trackPointer(canvas),
     globe: stillGlobe(),
+    overGlobe: undefined,
     ride,
     rideButton: ride && makeRideButton(frame),
     layers: { sky: layer(1, 1), mountains: layer(1, 1), ground: layer(1, 1), front: layer(1, 1) },

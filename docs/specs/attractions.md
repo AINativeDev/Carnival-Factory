@@ -43,8 +43,9 @@ the ferris wheel. Nobody owns them, and only maintainers change them.
 
     The globe is a toy of its own on the map (`src/northpole/map-globe.ts`).
     A click or tap on it plays with it and never goes inside; anywhere else on
-    the tower, or E or Enter, still opens The Factory, and over the globe
-    The Factory's hover tag stays hidden. Clicks count as a run while each
+    the tower, or E or Enter, still opens The Factory. Over the globe
+    The Factory's hover tag stays hidden and a "Shake me" tag shows just above
+    the glass instead (`src/northpole/map-tag.ts`). Clicks count as a run while each
     comes within 2 seconds of the one before (`src/northpole/globe-play.ts`):
     each rocks it harder (0.2 radians plus 0.06 for each click so far), swirls
     its snow faster, loosens and rattles the mark's six pieces
@@ -57,8 +58,10 @@ the ferris wheel. Nobody owns them, and only maintainers change them.
     over the roof (`src/northpole/snow-globe-burst.ts`), and a bright chase
     down the neon sign from T to L. The map keeps only the run's click times
     and the burst's; the canvas's `data-globe` says `still`, `wound-<clicks>`
-    or `burst`. The call to action keeps clear of the globe, so a click on it
-    always reaches it. With sound switched on, each click clinks and rattles
+    or `burst`. Nothing on the page covers the globe, so a click on it always
+    reaches it: while The Factory's call to action shows, the camera looks
+    high enough for the whole globe and the prompt over it (`globeFraming`),
+    and the prompt also keeps clear of the globe wherever the camera is. With sound switched on, each click clinks and rattles
     and the burst whooshes and chimes (see map-and-world.md;
     [ADR 0073](../adr/0073-sound-off-by-default.md); enforced by:
     src/northpole/globe-play.test.ts, src/northpole/map-globe.test.ts,

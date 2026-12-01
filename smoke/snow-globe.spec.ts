@@ -9,12 +9,15 @@ import { boxOf, cameraOf } from './support/map-canvas';
  * The Factory's snow globe, end to end (docs/specs/attractions.md, ADR 0073):
  * a click on it plays with it instead of going inside, five quick clicks
  * burst it, a click on the tower below it still opens The Factory, and the
- * sound switch is off on a first visit and toggles. At a laptop's width and a
- * phone's, since the camera frames the tower differently on each.
+ * sound switch is off on a first visit and toggles. At The Factory's own
+ * framing, nothing on the page covers the globe, and hovering it says "Shake
+ * me". At two laptop sizes and a phone's, since the camera frames the tower
+ * differently on each.
  */
 
 const VIEWPORTS = [
-  { name: 'desktop', width: 1200, height: 1000 },
+  { name: 'laptop', width: 1280, height: 800 },
+  { name: 'desktop', width: 1440, height: 900 },
   { name: 'phone', width: 390, height: 844 },
 ];
 
@@ -49,23 +52,40 @@ for (const viewport of VIEWPORTS) {
     await expect(canvas).toHaveAttribute('data-selected', 'attraction:the-factory');
     await expect(canvas).toHaveAttribute('data-globe', 'still');
     const globe = globeOn(factory());
-    let at = await onPage(page, globe);
-    // On a narrow screen the tower's top can start above the view: zoom out until the globe shows.
-    for (let tries = 0; at.y < globe.r && tries < 6; tries++) {
-      await canvas.focus();
-      await page.keyboard.press('-');
-      at = await onPage(page, globe);
-    }
-    expect(at.y).toBeGreaterThan(0);
+    const at = await onPage(page, globe);
+    const upper = await onPage(page, { x: globe.x, y: globe.y - globe.r / 2 });
+
+    await test.step('the whole globe shows, and nothing on the page sits over it', async () => {
+      const box = await boxOf(canvas);
+      const top = await onPage(page, { x: globe.x, y: globe.y - globe.r + 3 });
+      for (const point of [at, top, upper]) {
+        expect(point.y).toBeGreaterThan(0);
+        expect(point.y).toBeLessThan(box.height);
+        const hit = await page.evaluate(
+          ({ x, y }) => document.elementFromPoint(x, y)?.className ?? '',
+          { x: box.x + point.x, y: box.y + point.y },
+        );
+        expect(hit).toBe('map-canvas');
+      }
+    });
+
+    await test.step('hovering the globe says "Shake me", not The Factory\'s tag', async () => {
+      const box = await boxOf(canvas);
+      await page.mouse.move(box.x + at.x, box.y + at.y);
+      const tag = page.locator('.map-tag');
+      await expect(tag).toHaveAttribute('data-spot', 'globe');
+      await expect(tag).toHaveText('Shake me');
+      await expect(tag).toBeVisible();
+    });
 
     await test.step('a click on the globe shakes it, and stays on the map', async () => {
-      await canvas.click({ position: at });
+      await canvas.click({ position: upper });
       await expect(canvas).toHaveAttribute('data-globe', 'wound-1');
       await expect(page).toHaveURL(/#\/\?attraction=the-factory$/);
     });
 
-    await test.step('five quick clicks burst it', async () => {
-      for (let n = 0; n < 4; n++) await canvas.click({ position: at, delay: 10 });
+    await test.step('five quick clicks on its upper part burst it, without leaving the map', async () => {
+      for (let n = 0; n < 4; n++) await canvas.click({ position: upper, delay: 10 });
       await expect(canvas).toHaveAttribute('data-globe', 'burst');
       await expect(page).toHaveURL(/#\/\?attraction=the-factory$/);
     });

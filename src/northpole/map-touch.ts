@@ -8,7 +8,7 @@
  */
 import { fitZoom } from './camera';
 import { dragCentre } from './camera-view';
-import { globeUnder } from './map-globe';
+import { globeAt } from './map-globe';
 import { pinchZoom } from './camera-view';
 import { pinchCentre } from './camera-view';
 import { billboardUnder, pointAt } from './map-input';
@@ -81,10 +81,10 @@ export function onPointerMove(m: MapRun, event: PointerEvent) {
 function hover(m: MapRun, event: PointerEvent) {
   const at = pointAt(m, event);
   // Over the snow globe there's no tag for The Factory: a click there plays with the globe.
-  const globe = !m.visiting && globeUnder(m, at);
-  m.hovered = m.visiting || globe ? undefined : spotUnder(m, at);
+  m.overGlobe = m.visiting ? undefined : globeAt(m, at);
+  m.hovered = m.visiting || m.overGlobe ? undefined : spotUnder(m, at);
   const link = !m.visiting && billboardUnder(m, at);
-  m.canvas.style.cursor = m.hovered || link || globe ? 'pointer' : 'default';
+  m.canvas.style.cursor = m.hovered || link || m.overGlobe ? 'pointer' : 'default';
 }
 
 /** Two fingers pinch the camera nearer or farther, round the point between them. It follows at once, without easing. */
