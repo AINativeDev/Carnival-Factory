@@ -29,8 +29,10 @@ the ferris wheel. Nobody owns them, and only maintainers change them.
   - The Academy: `schoolhouse`, with a bell tower and lit windows;
   - The Recording Studio: `studio`, with a glowing ON AIR sign, a dish and an antenna;
   - The Factory: `tower`, a tall brick tower with its `letters`, TESSL, down
-    the front in gold, lit windows, a turning cog and chimney smoke
-    (`src/northpole/tower.ts`).
+    the front in gold, lit windows and chimney smoke (`src/northpole/tower.ts`),
+    and on its roof the Tessl mark as a cube in Tessl green, cut into a bar
+    and two squares on each face, glowing and turning once every 12 seconds
+    (`src/northpole/tessl-cube.ts`).
 
   Every landmark still shows the attraction's own drawing, framed in gold
   under its name board, because the map opens a square's frame only when it

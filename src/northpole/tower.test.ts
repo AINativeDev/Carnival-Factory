@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { drawingOf, fingerprint } from '../test-support/recording-canvas';
-import { cogTurn, drawTower, TOWER } from './tower';
+import { drawTesslCube } from './tessl-cube';
+import { drawTower, TOWER } from './tower';
+import { middle } from './brushes';
+import { inset } from './landmark-parts';
 import { drawSpot } from './render';
 import { PAVILION } from './stall-plan';
 import type { NorthPoleSquare } from './square';
@@ -78,22 +81,33 @@ describe('a tower', () => {
     expect(booth.h).toBeLessThan(tower.h);
   });
 
+  // Where the tower's roof is, and so where its cube stands.
+  const roof = middle(inset(spot, 0.55));
+  const top = PAVILION.stage + TOWER.hall + TOWER.tower;
+  const cube = (time: number) =>
+    drawingOf((ctx) => {
+      drawTesslCube(ctx, roof.x - 10, roof.y - top, time);
+    });
+  const tower = (time: number) =>
+    drawingOf((ctx) => {
+      drawTower(ctx, spot, square('the-factory'), () => undefined, time, 'TESSL');
+    });
+
   it('keeps its building as it was: hall, tower, letters, windows, lights and chimney', () => {
     // Pinned before the roof's cog gave way to the Tessl cube (issue #337): the
     // building's calls, everything before the thing on its roof, must not change.
     const building = (time: number) => {
-      const calls = drawingOf((ctx) => {
-        drawTower(ctx, spot, square('the-factory'), () => undefined, time, 'TESSL');
-      });
-      return fingerprint(calls.slice(0, calls.length - 28));
+      const calls = tower(time);
+      return fingerprint(calls.slice(0, calls.length - cube(time).length));
     };
     expect(building(0)).toBe('3877cf6eab3583f3 (716 calls)');
     expect(building(5_000)).toBe('18f0a8c60212c739 (716 calls)');
   });
 
-  it('turns its cog once every twelve seconds', () => {
-    expect(cogTurn(0)).toBe(0);
-    expect(cogTurn(3_000)).toBeCloseTo(Math.PI / 2);
-    expect(cogTurn(12_000)).toBeCloseTo(0);
+  it('turns the Tessl cube on its roof, last, over everything else', () => {
+    for (const time of [0, 4_000, 9_500]) {
+      const ends = cube(time);
+      expect(tower(time).slice(-ends.length)).toEqual(ends);
+    }
   });
 });

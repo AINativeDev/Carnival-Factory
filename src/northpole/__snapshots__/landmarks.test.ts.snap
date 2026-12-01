@@ -22,7 +22,7 @@ exports[`the landmarks > draws each one the same, with the door on either side, 
   "schoolhouse 1": "caf3a93a25abab0f (970 calls)",
   "studio 0": "3e2c9b8117c080b2 (848 calls)",
   "studio 1": "0ac27c67c86140d3 (848 calls)",
-  "tower 0": "530d544ffd006f4d (1490 calls)",
-  "tower 1": "48bab2a57bf2799f (1490 calls)",
+  "tower 0": "68b241e8a3566ee6 (1736 calls)",
+  "tower 1": "f00d3e02d913b1bd (1736 calls)",
 }
 `;

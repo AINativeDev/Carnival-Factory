@@ -1,7 +1,8 @@
 /**
  * An attraction that asks for the tower landmark (`stall.landmark: 'tower'`,
  * with its `letters`) stands as a tall brick tower over a hall: its letters
- * down the front in gold, lit windows up its sides, a gold cog turning on top and smoke from its chimney.
+ * down the front in gold, lit windows up its sides, the Tessl mark turning
+ * on top as a lit cube (tessl-cube.ts) and smoke from its chimney.
  * It rises above every other attraction, the way The Factory's TESSL tower
  * marks the way into the level that shows how the North Pole gets built. Its
  * square's drawing still hangs at its foot, as every attraction's does, so the
@@ -13,6 +14,7 @@ import { band, faceOf, onFace, paintOnFace, type Face, type PaintSquare } from '
 import { inset } from './landmark-parts';
 import { faceSign } from './name-board';
 import { SIGN_STYLES } from './sign-styles';
+import { CUBE_HALF, drawTesslCube } from './tessl-cube';
 import { PAVILION, standing } from './stall-plan';
 import type { NorthPoleSquare } from './square';
 import { canvasFont, theme } from './theme';
@@ -20,31 +22,8 @@ import type { Box, Spot } from './world';
 
 const { colors } = theme;
 
-/** How tall each part is, in world pixels: the hall at its foot, the tower over it and the cog on top. */
-export const TOWER = { hall: 120, tower: 190, cog: 22 };
-
-/** How far the cog on top has turned at `time`, in radians: one slow turn every 12 seconds. */
-export const cogTurn = (time: number) => ((time / 12_000) % 1) * Math.PI * 2;
-
-/** The cog on top: a gold wheel with eight teeth, turning. */
-function cog(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, time: number) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(cogTurn(time));
-  ctx.fillStyle = colors.gold;
-  for (let n = 0; n < 8; n++) {
-    ctx.rotate(Math.PI / 4);
-    ctx.fillRect(-r * 0.18, -r * 1.25, r * 0.36, r * 0.5);
-  }
-  ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = colors.cocoa;
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 0.35, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
+/** How tall each part is, in world pixels: the hall at its foot and the tower over it. */
+export const TOWER = { hall: 120, tower: 190 };
 
 /** The tower's letters down its front, one golden letter above another, each with a warm glow. */
 function letters(
@@ -163,7 +142,7 @@ export function drawTower(
   windows(ctx, face, rise, rise + TOWER.tower, time, [0.18, 0.82]);
   windows(ctx, side, rise, rise + TOWER.tower, time, [0.3, 0.7]);
   letters(ctx, word, face, rise + 12, rise + TOWER.tower - 8);
-  // Lights round the top, the chimney's smoke and the turning cog.
+  // Lights round the top, the chimney's smoke and the Tessl cube turning over it all.
   const top = rise + TOWER.tower;
   for (let k = 0; k <= 6; k++) {
     const at = onFace(face, k / 6, top - 3);
@@ -173,6 +152,6 @@ export function drawTower(
   ctx.fillStyle = colors.cocoa;
   ctx.fillRect(peak.x + 14, peak.y - top - 26, 9, 26);
   chimneySmoke(ctx, peak.x + 18, peak.y - top - 28, time);
-  cog(ctx, peak.x - 4, peak.y - top - TOWER.cog, TOWER.cog * 0.7, time);
-  return standing(spot, top + TOWER.cog * 2 + 20);
+  drawTesslCube(ctx, peak.x - 10, peak.y - top, time);
+  return standing(spot, top + CUBE_HALF * 5);
 }
