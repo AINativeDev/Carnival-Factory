@@ -138,6 +138,12 @@ describe('guardStep', () => {
     });
   });
 
+  it('waits for an older run still going, such as a rerun, rather than file from a newer one', () => {
+    expect(
+      guardStep([ci(1, 'push', null, 'in_progress'), ci(2, 'workflow_dispatch', 'failure')]).step,
+    ).toBe('nothing');
+  });
+
   it('never reads a pull request’s run, even from a fork’s branch called main', () => {
     expect(guardStep([ci(1, 'push', 'success'), ci(2, 'pull_request', 'failure')]).step).toBe(
       'close',
