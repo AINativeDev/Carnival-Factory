@@ -1,6 +1,6 @@
 # 0066. A failing weekly mutation run files a ticket the factory fixes
 
-- Status: Accepted
+- Status: Accepted. Its handoff to the implement loop is Superseded by [0074](0074-ticket-handoff.md)
 - Date: 2026-11-29
 - Spec: [checks-and-tests.md](../specs/checks-and-tests.md)
 - Builds on [ADR 0061](0061-mutation-testing.md)

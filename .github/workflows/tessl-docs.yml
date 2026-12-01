@@ -17,6 +17,11 @@ permissions:
 
 jobs:
   docs:
+    # One handoff at a time, so a manual run beside a scheduled one can't both
+    # relabel the issue for the same work (docs/adr/0074-ticket-handoff.md).
+    concurrency:
+      group: ticket-handoff-tessl-docs
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -38,14 +43,8 @@ jobs:
             echo "Nothing new in Tessl's docs."
             exit 0
           fi
-          open=$(gh issue list --label tessl-docs --state open --json number --jq '.[0].number // empty')
-          if [ -n "$open" ]; then
-            gh issue edit "$open" --body-file "$RUNNER_TEMP/docs.md"
-            exit 0
-          fi
           gh label create tessl-docs --color 5319E7 \
             --description "What's new in Tessl's docs, found by the daily run" 2>/dev/null || true
-          url=$(gh issue create --title 'Tessl docs changed: what to adopt' --body-file "$RUNNER_TEMP/docs.md")
-          # tessl-docs first, so the tessl label finds it there and starts the work.
-          gh issue edit "$url" --add-label tessl-docs
-          gh issue edit "$url" --add-label tessl
+          # One open issue, handed to the implement loop however an earlier run
+          # stopped (docs/adr/0074-ticket-handoff.md).
+          node scripts/ticket-handoff.ts tessl-docs 'Tessl docs changed: what to adopt' < "$RUNNER_TEMP/docs.md"

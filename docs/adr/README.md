@@ -111,12 +111,13 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0063](0063-factory-and-academy-explain.md) | The Factory and the Academy explain, and send the visitor on | Accepted |
 | [0064](0064-keys-inside-a-square.md) | A square hears the arrows, Enter and Space while someone is inside | Accepted |
 | [0065](0065-nudge-to-build-your-own.md) | A well-timed nudge to build your own, and the Academy's ticket as a real request | Accepted |
-| [0066](0066-mutation-debt-ticket.md) | A failing weekly mutation run files a ticket the factory fixes | Accepted |
+| [0066](0066-mutation-debt-ticket.md) | A failing weekly mutation run files a ticket the factory fixes | Accepted, handoff superseded by [0074](0074-ticket-handoff.md) |
 | [0067](0067-overrides-for-dev-tool-advisories.md) | npm overrides for advisories in the development tools | Accepted |
-| [0068](0068-override-cleanup.md) | A weekly run files a ticket when an override can go | Accepted |
-| [0069](0069-follow-tessl-docs.md) | A daily run follows Tessl's docs and suggests what to adopt | Accepted |
+| [0068](0068-override-cleanup.md) | A weekly run files a ticket when an override can go | Accepted, handoff superseded by [0074](0074-ticket-handoff.md) |
+| [0069](0069-follow-tessl-docs.md) | A daily run follows Tessl's docs and suggests what to adopt | Accepted, handoff superseded by [0074](0074-ticket-handoff.md) |
 | [0070](0070-tessl-json-described-and-grouped.md) | Every loop in tessl.json is described and grouped | Accepted |
 | [0071](0071-remove-switched-off-features.md) | Remove the Elf Engineer badge, the advent calendar, Remix, the Gift Shop, the Year in Review and People's Choice | Accepted |
 | [0072](0072-booths-wow-in-the-first-second.md) | Booths wow in their first second | Accepted |
 | [0073](0073-sound-off-by-default.md) | The site's first sound: off by default, made in the browser | Accepted |
+| [0074](0074-ticket-handoff.md) | Ticket-filing workflows hand work over through one script that survives retries | Accepted |
 | [0075](0075-dependabot-daily.md) | Dependabot looks every day | Accepted |

@@ -101,10 +101,8 @@ describe('the weekly maintenance run', () => {
 
   it('files one ticket with the title the script gives it, and updates it rather than repeating it', () => {
     expect(workflow).toContain("cron: '0 4 * * 1'");
-    expect(workflow).toContain(`--title '${CLEANUP_TITLE}'`);
-    expect(workflow).toContain('gh issue list --label override-cleanup --state open');
-    expect(workflow.indexOf('--add-label override-cleanup')).toBeLessThan(
-      workflow.indexOf('--add-label tessl'),
+    expect(workflow).toContain(
+      `node scripts/ticket-handoff.ts override-cleanup '${CLEANUP_TITLE}' < "$RUNNER_TEMP/cleanup.md"`,
     );
   });
 

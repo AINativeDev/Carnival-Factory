@@ -1,6 +1,6 @@
 # 0068. A weekly run files a ticket when an override can go
 
-- Status: Accepted
+- Status: Accepted. Its handoff to the implement loop is Superseded by [0074](0074-ticket-handoff.md)
 - Date: 2026-11-29
 - Builds on [ADR 0067](0067-overrides-for-dev-tool-advisories.md)
 
