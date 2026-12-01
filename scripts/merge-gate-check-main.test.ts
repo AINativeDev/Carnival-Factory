@@ -60,6 +60,7 @@ describe('checkMainIfBehind', () => {
   it.each([
     ['cancelled before it ran', run('workflow_dispatch', 'completed', 'cancelled')],
     ['skipped', run('push', 'completed', 'skipped')],
+    ['a run that failed to start', run('push', 'completed', 'startup_failure')],
     // A fork's pull request from a branch called main runs on this commit's
     // name, and a booth-only one checks just its folder: not a check of main.
     ['a pull request run', run('pull_request')],

@@ -24,13 +24,15 @@ interface Run {
 
 /**
  * Whether a CI run has checked, or is checking, main's code in full: a push's
- * or a dispatch's run (ci.yml's Check step), unless it was cancelled or
- * skipped before it ran. A queued or running one has no conclusion yet.
+ * or a dispatch's run (ci.yml's Check step), unless it was cancelled, skipped
+ * or failed to start, and so never ran. A queued or running one has no
+ * conclusion yet.
  */
 const checksMain = (run: Run) =>
   (run.event === 'push' || run.event === 'workflow_dispatch') &&
   run.conclusion !== 'cancelled' &&
-  run.conclusion !== 'skipped';
+  run.conclusion !== 'skipped' &&
+  run.conclusion !== 'startup_failure';
 
 /** Asks CI to check main when no full CI run has checked the commit it points at. */
 export async function checkMainIfBehind(

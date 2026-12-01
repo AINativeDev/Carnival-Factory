@@ -104,10 +104,11 @@ waiting time between them ([ADR 0052](../adr/0052-no-hourly-limit.md)).
   booth that breaks `main` for everyone else goes unseen until an unrelated
   pull request fails. A push or dispatched run counts, finished, queued or
   running, whatever it found; a pull request's run never does, even from a
-  fork's branch called `main`, and nor does one cancelled or skipped before it
-  ran. It decides from GitHub each round, so a failed dispatch is asked for
-  again. Publishing the map and checking `main` are each tried whatever the
-  other does, and a failure in either fails the round (enforced by:
+  fork's branch called `main`, and nor does one cancelled, skipped or failed
+  to start before it ran. It decides from GitHub each round, so a failed
+  dispatch is asked for again. Publishing the map and checking `main` are
+  each tried whatever the other does, and a failure in either fails the round
+  (enforced by:
   scripts/merge-gate-check-main.ts, scripts/merge-gate-round.ts,
   scripts/merge-gate-check-main.test.ts, .github/workflows/ci.yml).
 - Level requests never merge on their own: the gate only takes
