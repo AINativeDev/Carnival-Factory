@@ -27,7 +27,7 @@ export function edits(step: Handoff, newWork: boolean): Edit[] {
 /**
  * Whether anyone but the Actions bot changed `tessl` since the run read the
  * issue, given its label's events then and now, oldest first. The step was
- * decided on the first read, so a person who took the label off in between
+ * decided on the first read of these events, so a person who took the label off in between
  * has taken the issue back, and the run makes no more calls: adding `tessl`
  * again would hand their issue to the factory over their removal.
  */

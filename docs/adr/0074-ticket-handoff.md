@@ -39,10 +39,18 @@ event starts the loop. Code Review flagged it on #313, #315, #317 and #318.
   answers only people). The label comes off before the new body goes in: a run
   that stopped after writing the body under the old label would leave work
   every later run reads as already handed over.
+- Whether `tessl` is on comes from the label's own events, its latest
+  `labeled` or `unlabeled`, never from the issue's label list. The step and
+  the baseline the run checks against then come from one read: with the list
+  read first, a person's removal between the two reads would be in the
+  baseline, unseen, and the run would put the label back over it.
 - A person's removal wins even while a run is editing: the run reads the
   label's events again before each call, and stops when anyone but GitHub
-  Actions' bot changed `tessl` since its first read, so it never adds the
-  label back over a person who just took it off.
+  Actions' bot changed `tessl` since its first read, so it doesn't add the
+  label back over a person who just took it off. One window remains: a
+  removal in the moment between the last re-read and the `gh issue edit` call
+  after it. GitHub's labels API has no compare-and-set, so no script can
+  close it.
 - One handoff at a time per kind: each workflow's handoff job is in the
   concurrency group `ticket-handoff-<kind>`, so a manual run beside a scheduled
   one reads the issue only after the other has relabelled it, and finds the
@@ -69,4 +77,6 @@ event starts the loop. Code Review flagged it on #313, #315, #317 and #318.
 
 A run that stops at any step is repaired by the next one, and new work reaches
 the factory within a day or a week of a run finishing. A run that hangs past
-six hours with nothing posted can have a second one start beside it.
+six hours with nothing posted can have a second one start beside it. A
+person who takes `tessl` off in the instant before one of the run's edits can
+have it added back; taking it off again then holds.

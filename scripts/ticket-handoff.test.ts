@@ -6,6 +6,7 @@ import {
   issueBody,
   runInProgress,
   sameWork,
+  tesslOn,
   type Ticket,
 } from './ticket-handoff.ts';
 
@@ -26,7 +27,6 @@ const working = (hours: number) =>
   factory("Tessl is working on this. I'll post the pull request here when it's ready.", hours);
 
 const ticket = (over: Partial<Ticket> = {}): Ticket => ({
-  labels: ['mutation-debt', 'tessl'],
   body: 'Old work',
   events: [handed(30)],
   comments: [working(29), factory('PR opened: https://example.test/pull/1', 28)],
@@ -113,40 +113,44 @@ describe('a run in progress', () => {
   });
 });
 
+describe('whether tessl is on', () => {
+  it('is its latest event: on after a labeled, off after an unlabeled or with none', () => {
+    expect(tesslOn([handed(30)])).toBe(true);
+    expect(tesslOn([handed(30), takenBack(1, 70908)])).toBe(false);
+    expect(tesslOn([handed(30), takenBack(2, 70908), handed(1)])).toBe(true);
+    expect(tesslOn([])).toBe(false);
+  });
+});
+
 describe('the handoff', () => {
   it('files a new issue when none is open', () => {
     expect(handoff(undefined, 'Debt', now)).toBe('file');
   });
 
   it('hands over an issue that never got the tessl label', () => {
-    const stranded = ticket({ labels: ['mutation-debt'], events: [], comments: [] });
+    const stranded = ticket({ events: [], comments: [] });
     expect(handoff(stranded, 'Old work', now)).toBe('hand-over');
     expect(handoff(stranded, 'New work', now)).toBe('hand-over');
   });
 
   it('hands over an issue whose label this job took off, then stopped before adding again', () => {
-    const halfway = ticket({
-      labels: ['mutation-debt'],
-      events: [handed(30), takenBack(1, ACTIONS_BOT)],
-    });
+    const halfway = ticket({ events: [handed(30), takenBack(1, ACTIONS_BOT)] });
     expect(handoff(halfway, 'Old work', now)).toBe('hand-over');
   });
 
   it('leaves an issue alone when it can’t tell who took its label off', () => {
     const ghost = { ...takenBack(1, 1), actor: null };
-    const stranded = ticket({ labels: ['mutation-debt'], events: [handed(30), ghost] });
+    const stranded = ticket({ events: [handed(30), ghost] });
     expect(handoff(stranded, 'Old work', now)).toBe('update');
   });
 
   it('reads only the latest of many label events', () => {
     const events = [handed(40), takenBack(30, 70908), handed(20), takenBack(1, ACTIONS_BOT)];
-    expect(handoff(ticket({ labels: ['mutation-debt'], events }), 'Old work', now)).toBe(
-      'hand-over',
-    );
+    expect(handoff(ticket({ events }), 'Old work', now)).toBe('hand-over');
   });
 
   it('only updates an issue a person took back, leaving it with them', () => {
-    const theirs = ticket({ labels: ['mutation-debt'], events: [handed(30), takenBack(1, 70908)] });
+    const theirs = ticket({ events: [handed(30), takenBack(1, 70908)] });
     expect(handoff(theirs, 'New work', now)).toBe('update');
   });
 
@@ -162,5 +166,13 @@ describe('the handoff', () => {
     expect(handoff(ticket({ events: [handed(2)], comments: [working(1)] }), 'New work', now)).toBe(
       'wait',
     );
+  });
+
+  it('hands nothing over when a person took tessl off after the issue was found, before its events were read', () => {
+    // The label list said tessl was on; the events read after it hold the removal,
+    // and the step comes from them, so the person's issue stays with them.
+    const theirs = ticket({ events: [handed(30), takenBack(0.001, 70908)] });
+    expect(handoff(theirs, 'New work', now)).toBe('update');
+    expect(handoff(theirs, 'Old work', now)).toBe('update');
   });
 });

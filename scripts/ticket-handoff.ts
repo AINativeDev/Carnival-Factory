@@ -47,7 +47,6 @@ export interface IssueComment {
 
 /** The open issue under the kind label, and its record: its `tessl` label's events, oldest first. */
 export interface Ticket {
-  labels: string[];
   body: string;
   events: LabelEvent[];
   comments: IssueComment[];
@@ -97,10 +96,19 @@ export function issueBody(input: string) {
   return input;
 }
 
+/**
+ * Whether `tessl` is on the issue, from its label's latest event, never the
+ * issue's label list: the step and the baseline the run checks against then
+ * come from one read, so a person's removal before it is never missed (ADR 0074).
+ */
+export function tesslOn(events: LabelEvent[]) {
+  return events.at(-1)?.event === 'labeled';
+}
+
 /** What this run does with the open issue, or with none, given the work it found. */
 export function handoff(ticket: Ticket | undefined, body: string, now: Date): Handoff {
   if (!ticket) return 'file';
-  if (!ticket.labels.includes(TESSL)) {
+  if (!tesslOn(ticket.events)) {
     const last = ticket.events.at(-1);
     const tookBack = last?.event === 'unlabeled' && last.actor?.id !== ACTIONS_BOT;
     return tookBack ? 'update' : 'hand-over';
@@ -132,13 +140,11 @@ if (process.argv[1]?.endsWith('ticket-handoff.ts')) {
     '--state',
     'open',
     '--json',
-    'number,body,labels',
+    'number,body',
     '--jq',
-    'sort_by(.number) | .[0] // empty | {number, body, labels: [.labels[].name]}',
+    'sort_by(.number) | .[0] // empty | {number, body}',
   );
-  const found = open
-    ? (JSON.parse(open) as { number: number; body: string; labels: string[] })
-    : undefined;
+  const found = open ? (JSON.parse(open) as { number: number; body: string }) : undefined;
   const tesslEvents = (issue: number) =>
     lines<LabelEvent>(
       gh(

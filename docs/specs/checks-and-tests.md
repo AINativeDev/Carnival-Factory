@@ -63,13 +63,19 @@ What runs on every pull request, and what each check guarantees.
   none adds `tessl` itself. It keeps one open issue per kind label, created
   with that label so a run stopped halfway leaves one the next run finds, then
   `tessl` in its own call. An open issue missing `tessl` gets it, unless a
-  person took it off; then only its body is updated. New work (a body that
+  person took it off; then only its body is updated. Whether `tessl` is on
+  comes from its label's latest event, in the same read the run later checks
+  against, never from the issue's label list, so a person's removal before
+  that read is always seen. New work (a body that
   differs other than in the Actions run it links) on an issue with `tessl` is
   handed over again by taking the label off, writing the body, and adding the
   label back, in that order, so a run stopped after the body still hands it
   over next time. Before each of those calls it reads `tessl`'s events again,
   and stops if anyone but GitHub Actions' bot changed the label since its
-  first read, so a person who takes it off mid-run keeps the issue. Not while a run may still be working: from the latest
+  first read, so a person who takes it off mid-run keeps the issue. One
+  window remains: a removal in the moment between the last re-read and the
+  `gh issue edit` call after it, since GitHub's labels API has no
+  compare-and-set. Not while a run may still be working: from the latest
   handoff until the factory posts more than "Tessl is working on this", for at
   most six hours. Then the issue is left alone, so the next run hands the work
   over. Each workflow's handoff job has the concurrency group
