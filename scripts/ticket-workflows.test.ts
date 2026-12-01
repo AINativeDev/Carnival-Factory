@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 // A workflow that hands an issue to the implement loop does it only through
 // scripts/ticket-handoff.ts, which survives a run stopping halfway and new
-// work arriving later (docs/adr/0073-ticket-handoff.md). Adding the tessl
+// work arriving later (docs/adr/0074-ticket-handoff.md). Adding the tessl
 // label by hand is how the earlier workflows could strand an issue.
 const root = join(import.meta.dirname, '..');
 const dir = join(root, '.github/workflows');

@@ -1,6 +1,6 @@
 /**
  * How the workflows that file an issue for the implement loop hand it over
- * (docs/adr/0073-ticket-handoff.md): mutation.yml, maintenance.yml and
+ * (docs/adr/0074-ticket-handoff.md): mutation.yml, maintenance.yml and
  * tessl-docs.yml each keep one open issue under their kind label, and the
  * factory starts on it when GitHub Actions' own bot adds `tessl` with that
  * label already there (tessl.json). A run can stop at any step, and the next

@@ -74,7 +74,7 @@ jobs:
   # pull request never merges on its own.
   debt:
     # One handoff at a time, so a manual run beside a scheduled one can't both
-    # relabel the issue for the same work (docs/adr/0073-ticket-handoff.md).
+    # relabel the issue for the same work (docs/adr/0074-ticket-handoff.md).
     concurrency:
       group: ticket-handoff-mutation-debt
       cancel-in-progress: false
@@ -114,5 +114,5 @@ jobs:
           gh label create mutation-debt --color D93F0B \
             --description 'Tests that miss changes, found by the weekly mutation run' 2>/dev/null || true
           # One open issue, handed to the implement loop however an earlier run
-          # stopped (docs/adr/0073-ticket-handoff.md).
+          # stopped (docs/adr/0074-ticket-handoff.md).
           node scripts/ticket-handoff.ts mutation-debt 'Mutation debt: tests that miss changes' "$RUNNER_TEMP/debt.md"

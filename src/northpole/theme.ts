@@ -39,6 +39,12 @@ export const theme = {
     // A square's diorama: snow in the warm light, and the cool shadows things cast.
     snowLit: '#fff4e2',
     shadow: '#283255',
+    // Tessl's own green, for its mark on The Factory's roof: the lit top, the
+    // sides turning from the light and the grooves between its pieces.
+    tessl: '#04dd7c',
+    tesslSide: '#01bb68',
+    tesslShade: '#017a44',
+    tesslDeep: '#003d22',
   },
   font: {
     family: '"Trebuchet MS", "Segoe UI", system-ui, sans-serif',

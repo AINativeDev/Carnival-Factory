@@ -65,7 +65,7 @@ describe('the ticket a failing weekly run files', () => {
   it('is filed only from main, once a part fails, with the title the script gives it', () => {
     expect(debtJob).toContain("if: failure() && github.ref == 'refs/heads/main'");
     expect(debtJob).toContain('needs: mutation');
-    // The handoff updates the open issue rather than filing another (ADR 0073).
+    // The handoff updates the open issue rather than filing another (ADR 0074).
     expect(debtJob).toContain(
       `node scripts/ticket-handoff.ts mutation-debt '${DEBT_TITLE}' "$RUNNER_TEMP/debt.md"`,
     );

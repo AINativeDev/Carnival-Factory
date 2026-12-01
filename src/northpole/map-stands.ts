@@ -66,6 +66,16 @@ export function addSpots(
   }
 }
 
+/**
+ * Whether someone is at a spot: the player standing at it or claiming it, or,
+ * for an attraction, the pointer over it too, which The Factory's snow globe
+ * answers with a harder shake. A free spot's sign bounces for the player only.
+ */
+export function isNear(m: Pick<MapRun, 'near' | 'claiming' | 'hovered'>, spot: Spot) {
+  if (spot === m.near || spot === m.claiming) return true;
+  return spot.kind === 'attraction' && spot === m.hovered;
+}
+
 /** Draws a spot's structure, and gives back the box it covers. */
 function drawStand(
   m: MapRun,
@@ -75,11 +85,11 @@ function drawStand(
   owner: ReturnType<typeof ownerOf>,
 ): Box {
   const { ctx } = m;
-  const bounce = spot === m.near || spot === m.claiming;
+  const bounce = isNear(m, spot);
   if (spot.kind === 'site') return drawSite(ctx, spot, siteLabel(m, spot), motion, spot === m.near);
   if (spot.kind === 'platform' || spot.kind === 'exit')
     return drawPlatform(ctx, spot, platformLabel(m, spot), motion, spot === m.near);
-  return drawSpot(ctx, spot, squareOf(m, spot), paint, motion, bounce, owner);
+  return drawSpot(ctx, spot, squareOf(m, spot), paint, motion, bounce, owner, m.globe);
 }
 
 /** A booth's "Being updated" sign, and the sparkles of a booth that replaced its construction site. */

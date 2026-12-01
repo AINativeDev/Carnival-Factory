@@ -1,6 +1,6 @@
 # 0069. A daily run follows Tessl's docs and suggests what to adopt
 
-- Status: Accepted. Its handoff to the implement loop is Superseded by [0073](0073-ticket-handoff.md)
+- Status: Accepted. Its handoff to the implement loop is Superseded by [0074](0074-ticket-handoff.md)
 - Date: 2026-11-29
 
 ## Context

@@ -4,6 +4,7 @@ import { startHarness, type MapHarness } from '../test-support/map-harness';
 import { northPoleOptions } from '../test-support/map-fixtures';
 import { fingerprint, type CanvasCall } from '../test-support/recording-canvas';
 import { layWorld } from './map-plan';
+import { isNear } from './map-stands';
 import { remembered } from './map-state';
 import type { MapOptions } from './map-options';
 
@@ -72,5 +73,27 @@ describe('the spot the player is at', () => {
     expect(fingerprint(frames(running, 100, 500, 200))).toMatchInlineSnapshot(
       `"5b0aa21555ff8c5d (41679 calls)"`,
     );
+  });
+});
+
+describe('whether someone is at a spot', () => {
+  const world = layWorld(northPoleOptions([]), []);
+  const attraction = world.spots.find((spot) => spot.kind === 'attraction');
+  const open = world.spots.find((spot) => spot.kind === 'open');
+  if (!attraction || !open) throw new Error('no attraction or free spot');
+  const nobody = { near: undefined, claiming: undefined, hovered: undefined };
+
+  it('counts the player at a spot or claiming it', () => {
+    expect(isNear({ ...nobody, near: open }, open)).toBe(true);
+    expect(isNear({ ...nobody, claiming: open }, open)).toBe(true);
+    expect(isNear({ ...nobody, near: attraction }, attraction)).toBe(true);
+    expect(isNear({ ...nobody, near: attraction }, open)).toBe(false);
+    expect(isNear(nobody, attraction)).toBe(false);
+  });
+
+  it("counts the pointer over an attraction, so The Factory's snow globe shakes harder, but not over a free spot", () => {
+    expect(isNear({ ...nobody, hovered: attraction }, attraction)).toBe(true);
+    expect(isNear({ ...nobody, hovered: open }, open)).toBe(false);
+    expect(isNear({ ...nobody, hovered: open }, attraction)).toBe(false);
   });
 });

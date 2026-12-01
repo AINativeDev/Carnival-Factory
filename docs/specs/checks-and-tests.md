@@ -71,7 +71,7 @@ What runs on every pull request, and what each check guarantees.
   most six hours. Then the issue is left alone, so the next run hands the work
   over. Each workflow's handoff job has the concurrency group
   `ticket-handoff-<kind>`, so two runs never relabel at once
-  ([ADR 0073](../adr/0073-ticket-handoff.md); enforced by:
+  ([ADR 0074](../adr/0074-ticket-handoff.md); enforced by:
   scripts/ticket-handoff.test.ts, scripts/ticket-workflows.test.ts).
 - Claude Code hooks (`.claude/settings.json`) check each file an agent edits,
   and run types, Knip and the tests before it finishes. When the installed packages
