@@ -17,20 +17,20 @@
  */
 import { get, type GitHub } from './merge-gate-github.ts';
 
-/** The events whose CI run is the full check of main (ci.yml's Check step). */
-const FULL_CHECK = new Set(['push', 'workflow_dispatch']);
-/** How a run ends without having checked anything. */
-const NEVER_RAN = new Set<string | null>(['cancelled', 'skipped']);
-
 interface Run {
   event: string;
-  status: string;
   conclusion: string | null;
 }
 
-/** Whether a CI run has checked, or is checking, main's code in full. */
+/**
+ * Whether a CI run has checked, or is checking, main's code in full: a push's
+ * or a dispatch's run (ci.yml's Check step), unless it was cancelled or
+ * skipped before it ran. A queued or running one has no conclusion yet.
+ */
 const checksMain = (run: Run) =>
-  FULL_CHECK.has(run.event) && !(run.status === 'completed' && NEVER_RAN.has(run.conclusion));
+  (run.event === 'push' || run.event === 'workflow_dispatch') &&
+  run.conclusion !== 'cancelled' &&
+  run.conclusion !== 'skipped';
 
 /** Asks CI to check main when no full CI run has checked the commit it points at. */
 export async function checkMainIfBehind(
