@@ -322,12 +322,27 @@ jobs:
             run=$(gh run list --workflow preview-build.yml --commit "$sha" --status success \
               --limit 1 --json databaseId --jq '.[0].databaseId // empty')
             [ -n "$run" ] || continue
-            rm -rf "$dir"
             # A preview goes live on the site's own address, so it is only for a
             # pull request that passes the ownership rule, as main's own code
             # reads it now, never as a check on the pull request reports it.
-            if ! GITHUB_TOKEN="$GH_TOKEN" GITHUB_REPOSITORY="$GH_REPO" PR_NUMBER="$number" \
-              node main/scripts/check-booth-ownership.ts >/dev/null; then
+            # The rule reads the pull request as it is at that moment, so its
+            # head is read before and after: only when both are this commit
+            # did the rule speak for this build. Until all of that is known,
+            # nothing published is touched, so a lookup that fails changes
+            # nothing and the next run tries again.
+            before=$(gh pr view "$number" --json headRefOid --jq .headRefOid) || continue
+            [ "$before" = "$sha" ] || continue
+            owned=yes
+            if ! verdict=$(GITHUB_TOKEN="$GH_TOKEN" GITHUB_REPOSITORY="$GH_REPO" PR_NUMBER="$number" \
+              node main/scripts/check-booth-ownership.ts 2>/dev/null); then
+              # The rule failing prints why; anything else is the check itself failing.
+              grep -q '^::error title=' <<<"$verdict" || continue
+              owned=no
+            fi
+            after=$(gh pr view "$number" --json headRefOid --jq .headRefOid) || continue
+            [ "$after" = "$sha" ] || continue
+            rm -rf "$dir"
+            if [ "$owned" = no ]; then
               mkdir -p "$dir"
               printf '%s\n' '<!doctype html>' '<meta charset="utf-8" />' \
                 '<title>Carnival Factory</title>' '<meta name="robots" content="noindex" />' \
@@ -335,10 +350,6 @@ jobs:
                 > "$dir/index.html"
               continue
             fi
-            # The rule was read for the pull request as it is now. If it moved
-            # on meanwhile, this build isn't the one the rule spoke for: the
-            # next run takes the new head's.
-            [ "$(gh pr view "$number" --json headRefOid --jq .headRefOid)" = "$sha" ] || continue
             gh run download "$run" --name preview --dir "$dir"
             # The smoke test's screenshots, if it made any: only PNGs with plain
             # names are copied, so they can't add pages to the site.

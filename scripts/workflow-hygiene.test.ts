@@ -44,7 +44,7 @@ describe('the workflows', () => {
   it('keep the token out of every checkout, so it isn’t saved in .git/config', () => {
     const checkouts = workflows.flatMap(({ name, text }) =>
       text
-        .split(/\n(?= {6}- )/)
+        .split(/\n(?=\s+- (?:name|uses|run|id|if|env|with):)/)
         .filter((step) => step.includes('uses: actions/checkout@'))
         .map((step) => ({ name, step })),
     );
@@ -81,10 +81,10 @@ describe('the workflows', () => {
 describe('Dependabot', () => {
   it('waits a few days before offering a new release, for both the packages and the actions', () => {
     const config = code(readFileSync(join(root, '.github/dependabot.yml'), 'utf8'));
-    const waits = [...config.matchAll(/cooldown:\n\s+default-days: (\d+)/g)].map(([, days]) =>
-      Number(days),
-    );
-    expect(waits).toHaveLength(2);
-    for (const days of waits) expect(days).toBe(5);
+    const ecosystems = config.split(/^ {2}- package-ecosystem: /m).slice(1);
+    expect(ecosystems.map((block) => block.split('\n')[0])).toEqual(['npm', 'github-actions']);
+    for (const block of ecosystems) {
+      expect(block).toMatch(/^ {4}cooldown:\n {6}default-days: 5$/m);
+    }
   });
 });
