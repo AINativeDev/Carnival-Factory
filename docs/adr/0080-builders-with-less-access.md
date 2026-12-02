@@ -41,6 +41,10 @@ Only `write` can label or comment on an issue.
 - `shepherd` can't run a failed check again, only push a fix, and can't fix a
   pull request that changes a workflow: it says so on the pull request, for a
   maintainer.
+- A builder that can't build a request can no longer say so on the issue. It
+  is told to open a pull request with only a note in the request's README, so
+  a maintainer sees it; a run that stops before even that shows as failed in
+  Tessl, and the request stays "being built" on the map.
 - The three actions that read a stranger's issue first still have full write
   access, because Tessl has no level that writes issues only. That is the
   next thing to lower, when one exists.

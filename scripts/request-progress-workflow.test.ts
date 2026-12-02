@@ -43,4 +43,10 @@ describe('the request progress workflow', () => {
     const writes = [...workflow.matchAll(/^\s+([a-z-]+): write$/gm)].map(([, scope]) => scope);
     expect(new Set(writes)).toEqual(new Set(['issues']));
   });
+
+  it('writes one request’s comment at a time, whichever event woke it', () => {
+    expect(workflow).toMatch(
+      /concurrency:\n\s+group: request-progress\n\s+cancel-in-progress: false/,
+    );
+  });
 });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  nextComment,
   progressComment,
   progressStep,
   PROGRESS_MARKER,
@@ -51,5 +52,32 @@ describe('progressStep', () => {
     ],
   ])('says nothing on an issue that is %s', (_why, issue) => {
     expect(progressStep(issue)).toBeUndefined();
+  });
+});
+
+describe('nextComment', () => {
+  const building = progressComment('booth', undefined, GUIDE);
+  const built = progressComment('booth', 7, GUIDE);
+
+  it('writes the first comment when there is none', () => {
+    expect(nextComment(undefined, building)).toBe(building);
+  });
+
+  it('moves the comment on from being built to built', () => {
+    expect(nextComment(building, built)).toBe(built);
+  });
+
+  it('never moves it back: a label event that comes again leaves the pull request’s link', () => {
+    expect(nextComment(built, building)).toBeUndefined();
+  });
+
+  it('writes nothing when the comment already says it', () => {
+    expect(nextComment(built, built)).toBeUndefined();
+    expect(nextComment(building, building)).toBeUndefined();
+  });
+
+  it('takes a newer pull request’s link over an older one', () => {
+    const newer = progressComment('booth', 9, GUIDE);
+    expect(nextComment(built, newer)).toBe(newer);
   });
 });

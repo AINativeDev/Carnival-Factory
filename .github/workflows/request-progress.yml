@@ -24,10 +24,11 @@ jobs:
       (github.event_name == 'pull_request_target' &&
        github.event.pull_request.head.repo.full_name == github.repository &&
        startsWith(github.event.pull_request.head.ref, 'tessl/'))
-    # One at a time for each request or pull request, so the two steps never
-    # write the comment at once.
+    # One at a time, whichever event woke it: a request's label and its pull
+    # request's opening carry different numbers, so one queue for all of them
+    # is what keeps the two steps from writing a comment at once.
     concurrency:
-      group: request-progress-${{ github.event.issue.number || github.event.pull_request.number }}
+      group: request-progress
       cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
