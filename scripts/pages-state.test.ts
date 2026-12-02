@@ -53,6 +53,7 @@ describe('keptAssets', () => {
       '2026-12-01 ../index.html',
       '2026-12-01 a b.js',
       'yesterday x.js',
+      'x 2026-12-01 lead.js',
       '2026-12-01',
       '',
     ];

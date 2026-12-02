@@ -46,8 +46,8 @@ export function keptAssets(list: string, today: string): string {
   return list
     .split('\n')
     .filter((line) => {
-      const [, date = ''] = /^(\d{4}-\d{2}-\d{2}) [\w.-]+$/.exec(line) ?? [];
-      return date !== '' && date <= today;
+      const date = /^(\d{4}-\d{2}-\d{2}) [\w.-]+$/.exec(line)?.[1];
+      return date !== undefined && date <= today;
     })
     .map((line) => `${line}\n`)
     .join('');
