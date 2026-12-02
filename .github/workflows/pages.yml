@@ -134,6 +134,30 @@ jobs:
             git -C site remote add origin "$url"
           fi
           touch site/.nojekyll
+      # gh-pages is this workflow's own working state, and every run publishes
+      # it whole. If anyone else pushed it last, nothing on it is taken on
+      # trust: the previews, the older assets and the copied history are
+      # dropped and made again (docs/adr/0079-the-deploy-trusts-only-its-own-state.md).
+      - name: Trust gh-pages only as this workflow left it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          head=$(git -C site rev-parse --verify --quiet HEAD || true)
+          # A lookup that fails stops the deploy here: only a clear answer that
+          # someone else pushed may drop what is published.
+          verdict=$(node main/scripts/pages-state.ts trust "$head")
+          case "$verdict" in
+            trusted) ;;
+            untrusted)
+              echo "::warning title=gh-pages changed outside this workflow::Its previews, older assets and copied history are rebuilt from scratch."
+              rm -rf site/previews site/assets site/assets-kept.txt site/square-history.json
+              ;;
+            *)
+              echo "::error title=Couldn't tell who pushed gh-pages::Nothing was changed or published. Re-run this workflow."
+              exit 1
+              ;;
+          esac
 
       # How every square was built, for its "How was this built?" panel: read
       # from the public issues and pull requests, and bundled into the page by
@@ -216,6 +240,11 @@ jobs:
           today=$(date -u +%Y-%m-%d)
           cutoff=$(date -u -d '7 days ago' +%Y-%m-%d)
           # The first time, the files already published are the last build's.
+          # Believe only the list's plain lines dated today or before (scripts/pages-state.ts).
+          if [ -s "$kept" ]; then
+            node scripts/pages-state.ts kept "$today" < "$kept" > kept-clean.txt
+            mv kept-clean.txt "$kept"
+          fi
           [ -s "$kept" ] || find ../site/assets -maxdepth 1 -type f -printf "$today %f\n" > "$kept" 2>/dev/null || true
           find ../site -mindepth 1 -maxdepth 1 ! -name .git ! -name previews ! -name .nojekyll \
             ! -name assets ! -name assets-kept.txt -exec rm -rf {} +
@@ -239,6 +268,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           mkdir -p site/previews
+          # Only pull requests' own folders live here: anything else goes.
+          for entry in site/previews/* site/previews/.[!.]*; do
+            [ -e "$entry" ] || [ -L "$entry" ] || continue
+            [[ "${entry##*/}" =~ ^pr-[0-9]+$ && -d "$entry" && ! -L "$entry" ]] || rm -rf "$entry"
+          done
           open=$(gh pr list --state open --limit 500 \
             --json number,headRefOid,isCrossRepository \
             --jq '.[] | select(.isCrossRepository | not) | "\(.number) \(.headRefOid)"')
@@ -257,7 +291,6 @@ jobs:
             [ -d "$dir" ] || continue
             number=${dir##*/pr-}
             grep -q "^$number " <<<"$open" && continue
-            [ -f "$dir/closed.txt" ] && continue
             rm -rf "$dir"
             mkdir -p "$dir"
             echo "closed" > "$dir/closed.txt"
@@ -276,7 +309,11 @@ jobs:
           while read -r number sha; do
             [[ "$number" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ ]] || continue
             dir="site/previews/pr-$number"
-            if [ "$(cat "$dir/.preview-sha" 2>/dev/null)" = "$sha" ]; then
+            # Kept only when this workflow recorded that the ownership rule
+            # passed for this very commit: a preview from before that record
+            # is checked once more.
+            if [ "$(cat "$dir/.preview-sha" 2>/dev/null)" = "$sha" ] &&
+              [ "$(cat "$dir/.preview-owned" 2>/dev/null)" = "$sha" ]; then
               # Already the head's build: just make sure the visible marker
               # exists, for previews placed before it was added.
               [ -f "$dir/preview-sha.txt" ] || echo "$sha" > "$dir/preview-sha.txt"
@@ -284,8 +321,43 @@ jobs:
             fi
             run=$(gh run list --workflow preview-build.yml --commit "$sha" --status success \
               --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-            [ -n "$run" ] || continue
+            if [ -z "$run" ]; then
+              # No build of this head yet. A preview with the deploy's record
+              # stays, as the rule passed for the commit it shows; one from
+              # before that record was never checked, so it goes until a build
+              # of this head is.
+              [ -f "$dir/.preview-owned" ] || rm -rf "$dir"
+              continue
+            fi
+            # A preview goes live on the site's own address, so it is only for a
+            # pull request that passes the ownership rule, as main's own code
+            # reads it now, never as a check on the pull request reports it.
+            # The rule reads the pull request as it is at that moment, so its
+            # head is read before and after: only when both are this commit
+            # did the rule speak for this build. Until all of that is known,
+            # nothing published is touched, so a lookup that fails changes
+            # nothing and the next run tries again.
+            before=$(gh pr view "$number" --json headRefOid --jq .headRefOid) || continue
+            [ "$before" = "$sha" ] || continue
+            owned=yes
+            if ! verdict=$(GITHUB_TOKEN="$GH_TOKEN" GITHUB_REPOSITORY="$GH_REPO" PR_NUMBER="$number" \
+              node main/scripts/check-booth-ownership.ts 2>/dev/null); then
+              # The rule failing prints why, as an error for the run's log,
+              # whichever rule it was; printing none is the check itself failing.
+              grep -q '^::error ' <<<"$verdict" || continue
+              owned=no
+            fi
+            after=$(gh pr view "$number" --json headRefOid --jq .headRefOid) || continue
+            [ "$after" = "$sha" ] || continue
             rm -rf "$dir"
+            if [ "$owned" = no ]; then
+              mkdir -p "$dir"
+              printf '%s\n' '<!doctype html>' '<meta charset="utf-8" />' \
+                '<title>Carnival Factory</title>' '<meta name="robots" content="noindex" />' \
+                '<p>This preview is not published: its pull request has to pass the ownership check first.</p>' \
+                > "$dir/index.html"
+              continue
+            fi
             gh run download "$run" --name preview --dir "$dir"
             # The smoke test's screenshots, if it made any: only PNGs with plain
             # names are copied, so they can't add pages to the site.
@@ -297,6 +369,7 @@ jobs:
                 -exec cp {} "$dir/screenshots/" \;
             fi
             echo "$sha" > "$dir/.preview-sha"
+            echo "$sha" > "$dir/.preview-owned"
             # The Pages artifact leaves out hidden files, so publish it visibly too.
             echo "$sha" > "$dir/preview-sha.txt"
             placed+=("$number:$sha")

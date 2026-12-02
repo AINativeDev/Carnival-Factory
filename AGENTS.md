@@ -282,6 +282,7 @@ scripts/
   ticket-handoff.ts         how the weekly, daily and main guard runs file their issue and
                             hand it to the implement loop, whatever an earlier run left
   main-broken.ts            the issue the main guard files when CI fails on main
+  pages-state.ts            what the deploy may trust of the gh-pages branch it builds on
   write-pending.ts          reads the accepted booth requests from the GitHub API and
                             writes pending.json before the deploy's build (previews have none)
   booth-dates.ts            when each booth's folder first appeared, from git history,
