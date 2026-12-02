@@ -1,0 +1,53 @@
+name: Request progress
+
+# Tells a requester how far their booth or level is, in one comment on their
+# request: "being built" when the request is handed to the factory, then
+# "built" with its pull request. It runs main's own code with fixed words, so
+# the agents that build need no access to issues
+# (docs/adr/0080-builders-with-less-access.md). The gate still says "Your booth
+# is on the map" once it merges.
+on:
+  issues:
+    types: [labeled]
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  progress:
+    # A request just handed over, or a pull request the factory just opened
+    # from one of this repository's own tessl/ branches.
+    if: >-
+      (github.event_name == 'issues' && github.event.label.name == 'tessl') ||
+      (github.event_name == 'pull_request_target' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       startsWith(github.event.pull_request.head.ref, 'tessl/'))
+    # One at a time, whichever event woke it: a request's label and its pull
+    # request's opening carry different numbers, so one queue for all of them
+    # is what keeps the two steps from writing a comment at once.
+    concurrency:
+      group: request-progress
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      # main's own code, never a pull request's.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.repository.default_branch }}
+      # The script needs only Node, so nothing is installed.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Say how far the request is
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WHAT: ${{ github.event_name == 'issues' && 'issue' || 'pull' }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+        run: node scripts/request-progress.ts "$WHAT" "$NUMBER"
