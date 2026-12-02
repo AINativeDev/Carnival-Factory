@@ -120,9 +120,17 @@ describe('the deploy workflow', () => {
     expect(workflow).toContain('[ "$after" = "$sha" ] || continue');
   });
 
-  it('touches nothing published until the rule and both lookups are in', () => {
-    const loop = at('while read -r number sha; do');
+  it('drops a preview that was never checked when its head has no build yet', () => {
+    const none = at('if [ -z "$run" ]; then');
+    expect(workflow.slice(none, none + 200)).toContain(
+      '[ -f "$dir/.preview-owned" ] || rm -rf "$dir"\n              continue',
+    );
+  });
+
+  it('touches no checked preview until the rule and both lookups are in', () => {
+    const loop = at('[ "$after" = "$sha" ] || continue');
     const remove = workflow.indexOf('rm -rf "$dir"', loop);
-    expect(remove).toBeGreaterThan(at('[ "$after" = "$sha" ] || continue'));
+    expect(remove).toBeGreaterThan(loop);
+    expect(workflow.slice(loop, remove)).not.toContain('gh ');
   });
 });

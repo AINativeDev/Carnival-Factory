@@ -60,7 +60,8 @@ the page never calls GitHub.
   rule, as `main`'s own `scripts/check-booth-ownership.ts` reads it during the
   deploy, never as a check on the pull request reports it. Until then its
   address says the preview isn't published. A preview is kept only with the
-  deploy's own record that the rule passed for that commit. The pull
+  deploy's own record that the rule passed for the commit it shows; one from
+  before that record goes until a build of its pull request's head is checked. The pull
   request's head is read before and after the rule, and nothing published is
   touched unless both are that commit and the rule gave an answer: a lookup
   or a check that fails changes nothing, and the next run tries again

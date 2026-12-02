@@ -321,7 +321,14 @@ jobs:
             fi
             run=$(gh run list --workflow preview-build.yml --commit "$sha" --status success \
               --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-            [ -n "$run" ] || continue
+            if [ -z "$run" ]; then
+              # No build of this head yet. A preview with the deploy's record
+              # stays, as the rule passed for the commit it shows; one from
+              # before that record was never checked, so it goes until a build
+              # of this head is.
+              [ -f "$dir/.preview-owned" ] || rm -rf "$dir"
+              continue
+            fi
             # A preview goes live on the site's own address, so it is only for a
             # pull request that passes the ownership rule, as main's own code
             # reads it now, never as a check on the pull request reports it.
