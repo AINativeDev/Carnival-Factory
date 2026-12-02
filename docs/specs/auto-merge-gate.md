@@ -65,7 +65,16 @@ scripts/auto-merge-booths-needs-human.test.ts):
    counts only when no run of that name ran (enforced by:
    .github/workflows/ci.yml, booth-ownership.yml, preview-build.yml,
    scripts/merge-gate-facts.ts, scripts/merge-gate-round.test.ts).
-6. **Code review approves** (soft): the latest `tessl-reviewer[bot]` review
+6. **Security scan** (hard): Snyk's scan of the change's code, the commit
+   status `code/snyk (Tessl)` on the head commit, says success. Only the
+   latest report from the account Snyk's GitHub connection reports as, matched
+   by numeric id, counts: anyone who may write a status can use the name. A
+   report still pending, or none yet, waits; a failure sends the pull request
+   to a person, since nothing here can fix a finding and try again
+   ([ADR 0081](../adr/0081-the-gate-waits-for-the-security-scan.md); enforced
+   by: scripts/merge-gate-facts.ts, scripts/merge-gate-facts.test.ts,
+   scripts/booth-gate-steps.test.ts).
+7. **Code review approves** (soft): the latest `tessl-reviewer[bot]` review
    with a result, on the head commit, says `approved=true` (enforced by:
    Tessl Code Review, .tessl-code-review.yml). The step relies on the
    repository's Code Review settings in the Tessl web app: the trigger policy
@@ -75,10 +84,10 @@ scripts/auto-merge-booths-needs-human.test.ts):
    then: a requested review of the head counts like any other. A **Required
    label**, if one is set, must be `tessl`, which every factory pull request
    carries. Pushes close together get one review, of the latest head.
-7. **Risk and taste check** (hard): the verdict comment by `tessl-app[bot]`
+8. **Risk and taste check** (hard): the verdict comment by `tessl-app[bot]`
    for this exact sha says `low-risk` (enforced by: assess-booth-risk skill,
    tessl.json).
-8. **No one has asked to hold it** (hard): no `needs-human` label.
+9. **No one has asked to hold it** (hard): no `needs-human` label.
 
 A person's booth changes merge one after another as each passes, with no
 waiting time between them ([ADR 0052](../adr/0052-no-hourly-limit.md)).

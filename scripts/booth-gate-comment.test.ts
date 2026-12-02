@@ -13,6 +13,7 @@ const green: GateFacts = {
   codeProblems: [],
   textFindings: [],
   checks: { check: 'success', ownership: 'success', build: 'success', smoke: 'success' },
+  scan: 'success',
   review: 'approved',
   risk: 'low-risk',
   labels: [],
@@ -31,11 +32,14 @@ describe('the checklist comment', () => {
     ]);
     expect(lines[3]).toBe(`- **Request accepted** (Passed): ${result.steps[0]?.about ?? ''}`);
     expect(lines).toContain(
-      `- **Code review approves** (Not passed): ${result.steps[5]?.about ?? ''}  `,
+      `- **Code review approves** (Not passed): ${result.steps[6]?.about ?? ''}  `,
+    );
+    expect(lines).toContain(
+      '- **Security scan** (Passed): Snyk scans the change’s code and finds no new issue in it.',
     );
     expect(lines).toContain('  The factory is answering the review.');
     expect(lines).toContain(
-      `- **Risk and taste check** (Waiting): ${result.steps[6]?.about ?? ''}`,
+      `- **Risk and taste check** (Waiting): ${result.steps[7]?.about ?? ''}`,
     );
     expect(lines.slice(-4)).toEqual([
       '',

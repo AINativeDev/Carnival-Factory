@@ -32,6 +32,8 @@ export interface GateFacts {
   textFindings: TextFinding[];
   /** Each required check's state on the head commit. */
   checks: Record<string, CheckState>;
+  /** Snyk's scan of the change's code on the head commit, as its own account reported it. */
+  scan: CheckState;
   /** The Tessl Reviewer's result on the head commit: approved, not approved, or not in yet. */
   review: 'approved' | 'changes' | 'pending';
   /** The risk assessment's verdict on the head commit, if it has given one. */
@@ -120,6 +122,14 @@ export function evaluateGate(facts: GateFacts): GateDecision {
       ? `${failed.length ? 'Failed' : 'Waiting for'}: ${pending.join(', ')}`
       : undefined,
     false,
+  );
+
+  // A finding stops the booth for a person: nothing here can fix it and try again.
+  add(
+    'Security scan',
+    'Snyk scans the change’s code and finds no new issue in it.',
+    facts.scan === 'success' ? 'pass' : facts.scan === 'failure' ? 'fail' : 'wait',
+    facts.scan === 'failure' ? 'Snyk found a new issue in this change’s code.' : undefined,
   );
 
   add(

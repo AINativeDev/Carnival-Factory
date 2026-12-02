@@ -68,6 +68,7 @@ these passes on the exact commit being merged:
 | Code stays in its square | A static check reads the code's syntax and types without running it, and finds nothing that could reach outside the booth |
 | No hidden instructions   | Text aimed at an AI, invisible characters or encoded blobs, in your request or the code                                   |
 | Checks pass              | Broken, slow or flashing booths                                                                                           |
+| Security scan            | A new security issue in the booth's code, found by Snyk                                                                   |
 | Code review approves     | Bugs and house-rule tricks                                                                                                |
 | Risk and taste check     | An agent looks at the change and its screenshot for anything unkind, copied, unsafe or sneaky                             |
 

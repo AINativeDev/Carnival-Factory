@@ -64,6 +64,34 @@ async function checkStates(github: GitHub, sha: string): Promise<Record<string, 
   return states;
 }
 
+/**
+ * Snyk's scan of a change's code, which it reports as a commit status: the
+ * status's name here, and the account Snyk's GitHub connection reports as, by
+ * numeric id, since anyone who may write a status can use the name
+ * (docs/adr/0081-the-gate-waits-for-the-security-scan.md). A copy of this
+ * repository connects its own Snyk, or takes the step out.
+ */
+export const SCAN = { context: 'code/snyk (Tessl)', by: 11242848 } as const;
+
+type Status = {
+  context: string;
+  state: string;
+  created_at: string;
+  creator: { id: number } | null;
+};
+
+/** Where Snyk's scan stands on `sha`, from its account's latest report of that name. */
+async function scanState(github: GitHub, sha: string): Promise<CheckState> {
+  const statuses = await getAll<Status>(github, `commits/${sha}/statuses`);
+  const latest = statuses
+    .filter((status) => status.context === SCAN.context && status.creator?.id === SCAN.by)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .at(0);
+  if (!latest) return 'missing';
+  if (latest.state === 'success' || latest.state === 'pending') return latest.state;
+  return 'failure';
+}
+
 async function reviewState(github: GitHub, pull: Pull): Promise<GateFacts['review']> {
   const reviews = await getAll<{ user: User; commit_id: string; body: string }>(
     github,
@@ -117,8 +145,9 @@ export async function gatherFacts(
   const booth =
     // Stryker disable next-line ArrayDeclaration: a made-up file that isn't a booth's source is never compiled.
     accepted && inScope ? await boothFiles(github, sha, owner) : { files: [], problems: [] };
-  const [checks, review, comments] = await Promise.all([
+  const [checks, scan, review, comments] = await Promise.all([
     checkStates(github, sha),
+    scanState(github, sha),
     reviewState(github, pull),
     getAll<Comment>(github, `issues/${String(pull.number)}/comments`),
   ]);
@@ -137,6 +166,7 @@ export async function gatherFacts(
       ...injectionMarkers(pull.title),
     ],
     checks,
+    scan,
     review,
     risk: riskVerdict(comments, sha),
     labels: names(pull.labels),
