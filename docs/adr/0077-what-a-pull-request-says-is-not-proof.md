@@ -25,8 +25,10 @@ word for something that decides what it may change or whether it merges:
 
 ## Consequences
 
-- A factory pull request can't borrow the standing of an issue it has nothing
-  to do with.
+- A factory pull request can't borrow the standing of a closed issue, or of
+  one the factory was never given. It can still name another issue that is
+  open and with the factory now: the check knows which issues are in the
+  factory's hands, not which one a pull request is really for.
 - Re-running the ownership check on a pull request whose issue has since
   closed fails; reopen the issue, or hand it over again, first.
 - These are two narrow rules, not the whole answer: what the agents' own
