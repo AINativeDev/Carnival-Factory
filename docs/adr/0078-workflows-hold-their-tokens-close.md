@@ -30,7 +30,8 @@ that shouldn't have shipped.
   `npm ci --ignore-scripts`. Nothing the site builds or the scripts run needs
   an install script: the only package with one is optional, and for macOS.
 - Dependabot waits five days before offering a new release (`cooldown`), for
-  the packages and the actions. Updates that fix a known issue don't wait.
+  the packages and the actions. Dependabot's security updates, for a release
+  with a published advisory, don't wait; an ordinary bug fix does.
 - `scripts/workflow-hygiene.test.ts` holds all four.
 
 ## Consequences
