@@ -6,6 +6,7 @@
 import { drawLighting, drawNoir } from './lighting';
 import type { NorthPoleSquare, SquarePointer } from '../../../src/northpole/square';
 import { drawDashboard } from './dashboard';
+import { drawRobin } from './robin';
 import { autopilotTarget } from './autopilot';
 import { advance, newRun, restart, type Run } from './game';
 import { drawSky, drawSkyline } from './sky';
@@ -149,6 +150,7 @@ const booth: NorthPoleSquare = {
       { speed: run.van.speed, score: run.score, best: run.best },
       run.crashed && run.crashTime > 0.6,
     );
+    drawRobin(ctx, size, time, pointer);
   },
 };
 

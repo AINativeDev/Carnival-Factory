@@ -18,6 +18,10 @@ above it.
   and the dashboard stay bright on top.
 - **The snowman**: now and then a small snowman in a red scarf stands on the
   snowbank and waves a twig arm as the van comes by (`snowman.ts`).
+- **The robin**: a small robin hops along the base of the picture, on the
+  dashboard's top edge, every few seconds, back and forth, and turns and cocks
+  its head to look at the pointer when it comes near (`robin.ts`). Like the
+  van, its red breast stays in colour through the noir.
 - **Snow**: it falls and streaks past the camera faster as you speed up.
 - **Driving**: steer with the pointer and the van follows it across the road. On
   touch, a tap on the left or right half steers that way. Speed builds slowly
@@ -42,4 +46,4 @@ the run in progress, who is steering and the best score, for one visit.
   `autopilot.ts` the `autopilotTarget`, tested in `game.test.ts`.
 - `view.ts` is the chase camera (`project`, `bend`); `sky.ts`, `street.ts`,
   `snow.ts` and `vehicles.ts` draw the scene, `lighting.ts` its light and shadow;
-  `dashboard.ts` the dials.
+  `dashboard.ts` the dials, and `robin.ts` the robin, tested in `robin.test.ts`.
