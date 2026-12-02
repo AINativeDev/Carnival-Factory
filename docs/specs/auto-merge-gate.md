@@ -57,7 +57,10 @@ scripts/auto-merge-booths-needs-human.test.ts):
    request's title, or the code (enforced by: scripts/injection-scan.ts,
    scripts/injection-scan.test.ts).
 5. **Checks pass** (soft): `check`, `ownership`, `build` and `smoke` succeed
-   on the head commit, each read from its latest run that ran. A skipped run,
+   on the head commit, each read from its latest run that ran, and only from
+   check runs GitHub Actions reported: a run of the same name from any other
+   app is no check ([ADR 0077](../adr/0077-what-a-pull-request-says-is-not-proof.md)).
+   A skipped run,
    such as CI starting again for the `low-risk` label with no job for it,
    counts only when no run of that name ran (enforced by:
    .github/workflows/ci.yml, booth-ownership.yml, preview-build.yml,
