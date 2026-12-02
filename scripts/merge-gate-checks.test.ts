@@ -30,6 +30,7 @@ describe("the gate's check runs", () => {
       status: 'completed',
       conclusion,
       started_at: minutesAgo(started),
+      app: { slug: 'github-actions' },
     });
     const routes = mergeableBooth();
     const lint = Array.from({ length: 100 }, (_, i) => run(`lint ${String(i)}`, 'success', 9));
@@ -53,6 +54,7 @@ describe("the gate's check runs", () => {
       status: 'completed',
       conclusion,
       started_at: minutesAgo(started),
+      app: { slug: 'github-actions' },
     });
     const routes = mergeableBooth();
     routes[`GET commits/${SHA}/check-runs`] = {
@@ -74,6 +76,7 @@ describe("the gate's check runs", () => {
         status: 'completed',
         conclusion: name === 'smoke' ? 'skipped' : 'success',
         started_at: minutesAgo(5),
+        app: { slug: 'github-actions' },
       })),
     };
     await round(routes);

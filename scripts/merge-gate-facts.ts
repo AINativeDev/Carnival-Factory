@@ -23,7 +23,15 @@ export const FACTORY = 'tessl-app[bot]';
 const REVIEWER = 'tessl-reviewer[bot]';
 
 type ChangedFile = { filename: string; status: string; previous_filename?: string };
-type Run = { name: string; status: string; conclusion: string | null; started_at: string };
+type Run = {
+  name: string;
+  status: string;
+  conclusion: string | null;
+  started_at: string;
+  app: { slug: string } | null;
+};
+/** The app whose check runs count: the workflows', never another app's run of the same name. */
+const ACTIONS = 'github-actions';
 
 /**
  * Each check's state on `sha`, from the latest run of that name that ran. A
@@ -37,7 +45,7 @@ async function checkStates(github: GitHub, sha: string): Promise<Record<string, 
       github,
       `commits/${sha}/check-runs?per_page=100&page=${String(page)}`,
     );
-    runs.push(...check_runs);
+    runs.push(...check_runs.filter((run) => run.app?.slug === ACTIONS));
     if (check_runs.length < 100) break;
   }
   const latest = new Map<string, Run>();

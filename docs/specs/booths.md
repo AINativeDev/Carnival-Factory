@@ -28,7 +28,10 @@ A booth is one participant's square on the map: the folder
   `carnival/booths/<owner>/` and `carnival/levels/<owner>/`. The owner is the
   pull request's author, or, for the factory's pull request
   (`tessl-app[bot]`), the person who wrote the issue it links with a
-  `tessl-factory:issue` marker or a single `Closes #n`. Dependabot's own
+  `tessl-factory:issue` marker or a single `Closes #n`. That issue must be
+  open and carry `tessl`, so with the factory now: the pull request's own text
+  names it, and naming a closed or unrelated issue fails the check
+  ([ADR 0077](../adr/0077-what-a-pull-request-says-is-not-proof.md)). Dependabot's own
   account, matched by numeric id (`DEPENDABOT`), passes when it changes only
   `package.json`, `package-lock.json` and `.github/workflows/*.yml`, for a
   maintainer to review ([ADR 0060](../adr/0060-dependabot.md),

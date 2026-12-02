@@ -31,6 +31,18 @@ interface User {
   type: string;
 }
 
+/** The issue a factory pull request names, as the API gives it. */
+interface LinkedIssue {
+  user: User;
+  state: string;
+  labels: readonly { name: string }[];
+  pull_request?: unknown;
+}
+
+/** Whether an issue is open and carries `tessl`: the factory is working on it now. */
+const handedToFactory = (issue: LinkedIssue) =>
+  issue.state === 'open' && issue.labels.some((label) => label.name === 'tessl');
+
 /** What the check prints, and whether it fails the pull request. */
 export interface Verdict {
   lines: string[];
@@ -86,9 +98,17 @@ export async function ownershipVerdict(
   // pull request never depends on looking one up.
   const prAuthor = author(pr.user);
   const issueNumber = isFactory(prAuthor) ? linkedIssue(pr.body ?? '', repository) : undefined;
-  const issue = issueNumber
-    ? await read<{ user: User; pull_request?: unknown }>(`issues/${issueNumber}`)
-    : undefined;
+  const issue = issueNumber ? await read<LinkedIssue>(`issues/${issueNumber}`) : undefined;
+  // The pull request's own text names the issue, so naming one is not enough:
+  // it must be open and with the factory now, or any old issue would do.
+  if (issue && !issue.pull_request && !handedToFactory(issue)) {
+    return {
+      lines: [
+        `::error title=Not with the factory::#${String(issueNumber)} is closed or does not carry the tessl label, so this pull request is for nobody. A factory pull request is for an open issue handed to the factory.`,
+      ],
+      failed: true,
+    };
+  }
   // The issues endpoint also returns pull requests, which are not issues.
   const issueAuthor = issue && !issue.pull_request ? author(issue.user) : undefined;
   const owner = boothOwner(prAuthor, issueAuthor);

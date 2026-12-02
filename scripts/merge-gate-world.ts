@@ -62,6 +62,7 @@ const check = (name: string) => ({
   status: 'completed',
   conclusion: 'success',
   started_at: minutesAgo(10),
+  app: { slug: 'github-actions' },
 });
 
 /** A risk verdict comment by the factory, for `sha`. */

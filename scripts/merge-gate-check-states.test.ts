@@ -19,11 +19,18 @@ async function gather(runs: object[]) {
 }
 
 describe('the checks fact', () => {
-  const run = (name: string, status: string, conclusion: string | null, started: number) => ({
+  const run = (
+    name: string,
+    status: string,
+    conclusion: string | null,
+    started: number,
+    app = 'github-actions',
+  ) => ({
     name,
     status,
     conclusion,
     started_at: minutesAgo(started),
+    app: { slug: app },
   });
   const checks = async (runs: object[]) => {
     const { facts, paths } = await gather(runs);
@@ -77,5 +84,13 @@ describe('the checks fact', () => {
     const { states, pages } = await checks([...runs, run('smoke', 'completed', 'success', 1)]);
     expect(pages).toHaveLength(2);
     expect(states.smoke).toBe('success');
+  });
+
+  it('counts only checks GitHub Actions reported: one of the same name from another app is no check', async () => {
+    const forged = run('smoke', 'completed', 'success', 1, 'some-other-app');
+    expect((await checks([forged])).states.smoke).toBeUndefined();
+    const failed = run('smoke', 'completed', 'failure', 5);
+    expect((await checks([failed, forged])).states.smoke).toBe('failure');
+    expect((await checks([{ ...forged, app: null }])).states.smoke).toBeUndefined();
   });
 });
