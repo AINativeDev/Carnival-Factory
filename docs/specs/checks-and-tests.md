@@ -131,9 +131,11 @@ What runs on every pull request, and what each check guarantees.
 - `smoke/nudge.spec.ts` moves the page's clock on a minute with
   `page.clock`, which reaches every square's frame too. That jump sets off
   the frames' and the map's hang watchdogs for any drawing in flight, so that
-  spec leaves those two verdicts out of what it watches, and fails on
-  anything else; `smoke/squares-play.spec.ts` holds every square to them
-  without a clock.
+  spec leaves out a console error only when the whole line is the map's report
+  of one of those two verdicts on a square (`The <kind> <id> failed: It took
+over … ms to …, so it was stopped` or `… failed: it stopped answering`), and
+  fails on anything else, uncaught errors and requests off the site included;
+  `smoke/squares-play.spec.ts` holds every square to them without a clock.
 - `smoke/levels.spec.ts` walks every open level from its arrival to each
   square, inside each one, and to the sleigh home. `smoke/level-walk.ts`
   walks to each door in steps, each a click on the furthest tile of the way
