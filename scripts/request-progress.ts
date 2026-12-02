@@ -62,6 +62,70 @@ export function nextComment(existing: string | undefined, wanted: string): strin
   return wanted;
 }
 
+/** What `advance` asks of GitHub: one read, the request's progress comment if any, and one write. */
+export interface GitHubCalls {
+  get(path: string): unknown;
+  /** The progress comment GitHub Actions' bot left on the issue, from every page of its thread. */
+  progressComment(issue: number): { id: number; body: string } | undefined;
+  write(method: 'POST' | 'PATCH', path: string, body: string): void;
+}
+
+interface User {
+  login: string;
+  id: number;
+  type: string;
+}
+
+const NOTHING = 'Not a booth or level request with the factory: nothing to say.';
+
+/**
+ * Moves a request's progress comment on, and says what it did. `issue` is a
+ * request just handed over; `pull` a pull request just opened, which speaks
+ * for a request only when the factory opened it and it names one, as the
+ * ownership check reads it.
+ */
+export function advance(
+  github: GitHubCalls,
+  what: 'issue' | 'pull',
+  number: number,
+  repository: string,
+  guide: string,
+): string {
+  let issueNumber: number | undefined = number;
+  if (what === 'pull') {
+    const opened = github.get(`repos/${repository}/pulls/${String(number)}`) as {
+      user: User;
+      body: string | null;
+    };
+    const { login, id, type } = opened.user;
+    issueNumber = isFactory({ login, id, isBot: type === 'Bot' })
+      ? linkedIssue(opened.body ?? '', repository)
+      : undefined;
+  }
+  if (issueNumber === undefined) return NOTHING;
+  const issue = github.get(`repos/${repository}/issues/${String(issueNumber)}`) as {
+    state: string;
+    labels: { name: string }[];
+    pull_request?: unknown;
+  };
+  const kind = issue.pull_request
+    ? undefined
+    : progressStep({
+        number: issueNumber,
+        state: issue.state,
+        labels: issue.labels.map((l) => l.name),
+      });
+  if (!kind) return NOTHING;
+  const pull = what === 'pull' ? number : undefined;
+  const mine = github.progressComment(issueNumber);
+  const body = nextComment(mine?.body, progressComment(kind, pull, guide));
+  if (body === undefined)
+    return `#${String(issueNumber)}: the comment already says as much or more`;
+  if (mine) github.write('PATCH', `repos/${repository}/issues/comments/${String(mine.id)}`, body);
+  else github.write('POST', `repos/${repository}/issues/${String(issueNumber)}/comments`, body);
+  return `#${String(issueNumber)}: ${pull === undefined ? 'being built' : 'built'}`;
+}
+
 /* v8 ignore start -- the command line: GitHub, through gh */
 if (process.argv[1]?.endsWith('request-progress.ts')) {
   const [what, given = ''] = process.argv.slice(2);
@@ -69,70 +133,25 @@ if (process.argv[1]?.endsWith('request-progress.ts')) {
     process.env;
   if ((what !== 'issue' && what !== 'pull') || !/^\d+$/.test(given) || !repository)
     throw new Error('Usage: request-progress.ts issue|pull <number>, with GITHUB_REPOSITORY set');
-  const gh = (...args: string[]): unknown =>
-    JSON.parse(execFileSync('gh', ['api', ...args], { encoding: 'utf8' }));
-  type User = { login: string; id: number; type: string };
-  type Issue = {
-    number: number;
-    state: string;
-    labels: { name: string }[];
-    pull_request?: unknown;
-  };
-  let pull: number | undefined;
-  let issueNumber: number | undefined = Number(given);
-  if (what === 'pull') {
-    const opened = gh(`repos/${repository}/pulls/${given}`) as { user: User; body: string | null };
-    const { login, id, type } = opened.user;
-    // Only the factory's own pull request speaks for a request, as the ownership check reads it.
-    issueNumber = isFactory({ login, id, isBot: type === 'Bot' })
-      ? linkedIssue(opened.body ?? '', repository)
-      : undefined;
-    pull = Number(given);
-  }
-  const issue = issueNumber
-    ? (gh(`repos/${repository}/issues/${String(issueNumber)}`) as Issue)
-    : undefined;
-  const kind =
-    issue && !issue.pull_request
-      ? progressStep({ ...issue, labels: issue.labels.map((label) => label.name) })
-      : undefined;
-  if (!issue || !kind) {
-    console.log('Not a booth or level request with the factory: nothing to say.');
-  } else {
-    const guide = `${server}/${repository}/blob/main/docs/how-it-works.md`;
-    const body = progressComment(kind, pull, guide);
-    const path = `repos/${repository}/issues/${String(issue.number)}/comments`;
-    // Every page of the thread, filtered by GitHub's own bot id, one match a line.
-    const mine = execFileSync(
-      'gh',
-      [
-        'api',
+  const gh = (...args: string[]) => execFileSync('gh', ['api', ...args], { encoding: 'utf8' });
+  const calls: GitHubCalls = {
+    get: (path) => JSON.parse(gh(path)) as unknown,
+    progressComment: (issue) =>
+      gh(
         '--paginate',
-        path,
+        `repos/${repository}/issues/${String(issue)}/comments`,
         '--jq',
         `.[] | select(.user.id == ${String(ACTIONS_BOT)}) | select(.body | startswith("${PROGRESS_MARKER}")) | {id, body}`,
-      ],
-      { encoding: 'utf8' },
-    )
-      .split('\n')
-      .filter(Boolean)
-      .map((line) => JSON.parse(line) as { id: number; body: string })
-      .at(0);
-    const write = nextComment(mine?.body, body);
-    if (write === undefined) {
-      console.log(`#${String(issue.number)}: the comment already says as much or more.`);
-      process.exit(0);
-    }
-    if (mine)
-      gh(
-        '-X',
-        'PATCH',
-        `repos/${repository}/issues/comments/${String(mine.id)}`,
-        '-f',
-        `body=${write}`,
-      );
-    else gh('-X', 'POST', path, '-f', `body=${write}`);
-    console.log(`#${String(issue.number)}: ${pull === undefined ? 'being built' : 'built'}`);
-  }
+      )
+        .split('\n')
+        .filter(Boolean)
+        .map((line) => JSON.parse(line) as { id: number; body: string })
+        .at(0),
+    write: (method, path, body) => {
+      gh('-X', method, path, '-f', `body=${body}`);
+    },
+  };
+  const guide = `${server}/${repository}/blob/main/docs/how-it-works.md`;
+  console.log(advance(calls, what, Number(given), repository, guide));
 }
 /* v8 ignore stop */
