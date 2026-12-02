@@ -37,7 +37,7 @@ describe('the main guard workflow', () => {
   });
 
   it('files only on the decision to file, and closes only on the decision to close', () => {
-    const steps = workflow.split(/\n {6}- /);
+    const steps = code.split(/\n {6}- /);
     const filing = steps.find((step) => step.includes('ticket-handoff.ts main-broken'));
     const closing = steps.find((step) => step.includes('gh issue close'));
     expect(filing).toContain("if: env.GUARD_STEP == 'file'");
