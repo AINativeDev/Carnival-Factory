@@ -128,6 +128,16 @@ describe('ownershipVerdict', () => {
     expect((await ownershipVerdict(read, 'o/r', '7')).lines[0]).toContain('No booth owner');
   });
 
+  it('takes an issue as handed over when tessl is one of several labels', async () => {
+    const read = api({
+      ...pullRequest(factory, [{ filename: 'src/main.ts' }], 'Closes #4'),
+      'issues/4': handedOver(maintainer, {
+        labels: [{ name: 'booth-request' }, { name: 'tessl' }],
+      }),
+    });
+    expect((await ownershipVerdict(read, 'o/r', '7')).failed).toBe(false);
+  });
+
   it.each([
     ['is closed', { state: 'closed' }],
     ['was never handed to the factory', { labels: [{ name: 'booth-request' }] }],
