@@ -67,7 +67,8 @@ describe('tessl.json', () => {
       'utf8',
     );
     expect(workflow).toContain('- tessl.json');
-    expect(workflow).toContain('uses: tesslio/setup-tessl@v2');
+    // Pinned to a commit, as every action is (scripts/workflow-hygiene.test.ts).
+    expect(workflow).toMatch(/uses: tesslio\/setup-tessl@[0-9a-f]{40} # v2/);
     expect(workflow).toContain('run: tessl loop validate');
   });
 });
