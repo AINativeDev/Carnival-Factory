@@ -1,7 +1,7 @@
 /**
  * North Pole Night Run: puts the street, the traffic and the van together
  * back to front, steers the van from the pointer (or the autopilot when nobody
- * is), and keeps the run and the best of this visit as the booth's one memory.
+ * is), lets the robin hop along the bottom, and keeps the run and the best of this visit as the booth's one memory.
  */
 import { drawLighting, drawNoir } from './lighting';
 import type { NorthPoleSquare, SquarePointer } from '../../../src/northpole/square';
@@ -9,6 +9,7 @@ import { drawDashboard } from './dashboard';
 import { autopilotTarget } from './autopilot';
 import { advance, newRun, restart, type Run } from './game';
 import { drawSky, drawSkyline } from './sky';
+import { drawRobin, robinAt, robinLook } from './robin';
 import { snowmen } from './snowman';
 import { drawPuff, drawSnowfall, drawSparkles } from './snow';
 import { drawRoad, drawTrails, roadside, type Roadside } from './street';
@@ -149,6 +150,9 @@ const booth: NorthPoleSquare = {
       { speed: run.van.speed, score: run.score, best: run.best },
       run.crashed && run.crashTime > 0.6,
     );
+    // The robin hops along the dashboard's rim on its own clock, apart from the run.
+    const robin = robinAt(size, time / 1000);
+    if (robin) drawRobin(ctx, size, robin, robinLook(robin, size, pointer));
   },
 };
 
