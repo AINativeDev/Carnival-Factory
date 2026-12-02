@@ -29,8 +29,12 @@ reports say nothing about it.
 ## Consequences
 
 - No booth merges on its own with a new finding from Snyk's code scan.
-- A false positive holds a booth for a maintainer, who dismisses it in Snyk or
-  merges by hand.
+- A false positive holds a booth for a maintainer. The gate puts `needs-human`
+  on the pull request, and that label stays: to let it merge on its own, the
+  maintainer dismisses the finding in Snyk, so the scan reports success, and
+  takes `needs-human` off. Or merges by hand.
+- A scan that could not finish holds the booth too, and says so: that is the
+  scanner's problem to look into, not a finding in the booth.
 - If Snyk is connected again under another account, or stops reporting, every
   booth waits at this step until `SCAN` is updated: the checklist comment on
   the pull request shows it waiting.

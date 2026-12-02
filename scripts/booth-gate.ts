@@ -9,6 +9,7 @@
  * commit, and any doubt sends it to a person.
  */
 import { SETTINGS } from '../src/settings.ts';
+import { scanStep, type ScanState } from './booth-gate-scan.ts';
 import { safeInline } from './safe-text.ts';
 import type { CodeProblem } from './square-code.ts';
 import type { TextFinding } from './injection-scan.ts';
@@ -33,7 +34,7 @@ export interface GateFacts {
   /** Each required check's state on the head commit. */
   checks: Record<string, CheckState>;
   /** Snyk's scan of the change's code on the head commit, as its own account reported it. */
-  scan: CheckState;
+  scan: ScanState;
   /** The Tessl Reviewer's result on the head commit: approved, not approved, or not in yet. */
   review: 'approved' | 'changes' | 'pending';
   /** The risk assessment's verdict on the head commit, if it has given one. */
@@ -128,8 +129,7 @@ export function evaluateGate(facts: GateFacts): GateDecision {
   add(
     'Security scan',
     'Snyk scans the change’s code and finds no new issue in it.',
-    facts.scan === 'success' ? 'pass' : facts.scan === 'failure' ? 'fail' : 'wait',
-    facts.scan === 'failure' ? 'Snyk found a new issue in this change’s code.' : undefined,
+    ...scanStep(facts.scan),
   );
 
   add(

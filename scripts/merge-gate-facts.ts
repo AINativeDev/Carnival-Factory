@@ -5,6 +5,7 @@
  * review and the risk verdict.
  */
 import type { CheckState, GateFacts } from './booth-gate.ts';
+import type { ScanState } from './booth-gate-scan.ts';
 import { injectionMarkers, scanParticipantText } from './injection-scan.ts';
 import { boothFiles } from './merge-gate-booth-files.ts';
 import {
@@ -81,15 +82,17 @@ type Status = {
 };
 
 /** Where Snyk's scan stands on `sha`, from its account's latest report of that name. */
-async function scanState(github: GitHub, sha: string): Promise<CheckState> {
+async function scanState(github: GitHub, sha: string): Promise<ScanState> {
   const statuses = await getAll<Status>(github, `commits/${sha}/statuses`);
   const latest = statuses
     .filter((status) => status.context === SCAN.context && status.creator?.id === SCAN.by)
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
     .at(0);
   if (!latest) return 'missing';
-  if (latest.state === 'success' || latest.state === 'pending') return latest.state;
-  return 'failure';
+  if (latest.state === 'success' || latest.state === 'pending' || latest.state === 'failure')
+    return latest.state;
+  // GitHub's fourth state, `error`: the scanner could not finish, which is not a finding.
+  return 'error';
 }
 
 async function reviewState(github: GitHub, pull: Pull): Promise<GateFacts['review']> {

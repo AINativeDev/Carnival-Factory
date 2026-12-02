@@ -70,7 +70,9 @@ scripts/auto-merge-booths-needs-human.test.ts):
    latest report from the account Snyk's GitHub connection reports as, matched
    by numeric id, counts: anyone who may write a status can use the name. A
    report still pending, or none yet, waits; a failure sends the pull request
-   to a person, since nothing here can fix a finding and try again
+   to a person, since nothing here can fix a finding and try again, and so
+   does a scan that could not finish, which the step says apart from a finding.
+   The gate's job may read commit statuses, and Snyk's result wakes it
    ([ADR 0081](../adr/0081-the-gate-waits-for-the-security-scan.md); enforced
    by: scripts/merge-gate-facts.ts, scripts/merge-gate-facts.test.ts,
    scripts/booth-gate-steps.test.ts).

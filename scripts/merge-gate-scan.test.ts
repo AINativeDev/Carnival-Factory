@@ -3,6 +3,8 @@
  * commit, from its own account's latest report and nobody else's
  * (docs/adr/0081-the-gate-waits-for-the-security-scan.md).
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { scriptedGitHub, type Routes } from './merge-gate-fake-github.ts';
 import { gatherFacts, SCAN } from './merge-gate-facts.ts';
@@ -33,7 +35,7 @@ describe('the security scan', () => {
     ['success', 'success'],
     ['pending', 'pending'],
     ['failure', 'failure'],
-    ['error', 'failure'],
+    ['error', 'error'],
   ] as const)('reads Snyk’s %s as %s', async (state, expected) => {
     expect(await read([scan(state, 5)])).toBe(expected);
   });
@@ -54,5 +56,22 @@ describe('the security scan', () => {
     expect(await read([scan('failure', 4), scan('success', 5, { creator: { id: 1 } })])).toBe(
       'failure',
     );
+  });
+});
+
+describe('the gate workflow and the scan', () => {
+  const workflow = readFileSync(
+    join(import.meta.dirname, '..', '.github/workflows/auto-merge-booths.yml'),
+    'utf8',
+  );
+
+  it('may read commit statuses, which a private copy of the repository does not give by default', () => {
+    expect(workflow).toMatch(/^ {6}statuses: read$/m);
+  });
+
+  it('wakes when Snyk’s code scan reports its result, and for no other status', () => {
+    expect(workflow).toMatch(/^ {2}status:$/m);
+    expect(workflow).toContain(`github.event.context == '${SCAN.context}'`);
+    expect(workflow).toContain("github.event.state != 'pending'");
   });
 });

@@ -27,6 +27,10 @@ on:
   # waited for its schedule, which GitHub runs late or skips when it's busy (#266).
   issue_comment:
     types: [created]
+  # Snyk reports its code scan as a commit status, which the gate waits for
+  # (docs/adr/0081-the-gate-waits-for-the-security-scan.md): its result wakes
+  # the gate, so a scan that finishes last doesn't wait for the schedule.
+  status:
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:
@@ -45,6 +49,8 @@ jobs:
     # its numeric id (295179765), never by a name anyone could take.
     if: >-
       (github.event_name != 'check_run' || github.event.check_run.name == 'Tessl Reviewer') &&
+      (github.event_name != 'status' || (github.event.context == 'code/snyk (Tessl)' &&
+      github.event.state != 'pending')) &&
       (github.event_name != 'issue_comment' || (github.event.issue.pull_request &&
       github.event.comment.user.id == 295179765 &&
       contains(github.event.comment.body, '<!-- assess-booth-risk ')))
@@ -54,6 +60,8 @@ jobs:
       pull-requests: write
       issues: write
       checks: read
+      # Snyk's code scan is a commit status; a private copy needs this to read it.
+      statuses: read
       actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
