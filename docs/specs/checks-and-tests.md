@@ -128,6 +128,12 @@ What runs on every pull request, and what each check guarantees.
   the window, the pointer, and history layout. Each part of the map has its
   own spec file, and what they share (the squares, the budgets, the request
   check, reading the map's camera and stage) is in `smoke/support/`.
+- `smoke/nudge.spec.ts` moves the page's clock on a minute with
+  `page.clock`, which reaches every square's frame too. That jump sets off
+  the frames' and the map's hang watchdogs for any drawing in flight, so that
+  spec leaves those two verdicts out of what it watches, and fails on
+  anything else; `smoke/squares-play.spec.ts` holds every square to them
+  without a clock.
 - `smoke/levels.spec.ts` walks every open level from its arrival to each
   square, inside each one, and to the sleigh home. `smoke/level-walk.ts`
   walks to each door in steps, each a click on the furthest tile of the way
