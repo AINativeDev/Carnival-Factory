@@ -25,7 +25,8 @@ the branch as a whole. Two things were taken on trust:
   GitHub who last pushed it, which a commit can't claim for itself. Unless
   that was GitHub Actions' bot, by numeric id, with a plain push to the commit
   checked out, the run drops the previews, the older assets and the copied
-  history, and makes them again.
+  history, and makes them again. When GitHub can't be asked, the run stops
+  and changes nothing.
 - Every run removes anything under `previews/` that isn't a pull request's
   folder, rewrites each closed pull request's redirect instead of keeping what
   is there, and believes only the plain lines of the kept-assets list dated
@@ -33,7 +34,9 @@ the branch as a whole. Two things were taken on trust:
 - A preview is published only for a pull request that passes the ownership
   rule, read by `main`'s own code during the deploy. A factory pull request
   that changes more than its issue allows gets a line saying its preview isn't
-  published.
+  published. The run records, beside each preview, the commit the rule passed
+  for, keeps a preview only with that record, and publishes nothing when the
+  pull request moved on while the rule was being read.
 
 ## Consequences
 
@@ -43,7 +46,10 @@ the branch as a whole. Two things were taken on trust:
   it may need a reload, and closed previews older than the last 200 pull
   requests stop redirecting.
 - A pull request by someone who isn't a maintainer, changing files outside
-  their booth, gets no preview, as it already can't merge.
+  their own booth and level, gets no preview, as it already can't merge.
 - Each newly published preview costs the deploy a few more API calls.
-- This guards the branch against pushes from outside the workflow. It doesn't
-  restrict who can push to `gh-pages`: that is a repository setting.
+- This guards the branch against pushes from outside GitHub Actions. Any
+  workflow's push is GitHub Actions' bot's, so a push from another workflow
+  still counts as the deploy's own; and it doesn't restrict who can push to
+  `gh-pages`. Both are for the repository's settings and the access given to
+  whoever can add a workflow, not for this.

@@ -17,7 +17,7 @@ const code = (text: string) =>
     .filter((line) => !line.trim().startsWith('#'))
     .join('\n');
 const workflows = readdirSync(dir)
-  .filter((name) => name.endsWith('.yml'))
+  .filter((name) => /\.ya?ml$/.test(name))
   .map((name) => ({ name, text: code(readFileSync(join(dir, name), 'utf8')) }));
 
 /** Each job of a workflow, by name, as its own text. */
@@ -41,6 +41,19 @@ describe('the workflows', () => {
     }
   });
 
+  it('keep the token out of every checkout, so it isn’t saved in .git/config', () => {
+    const checkouts = workflows.flatMap(({ name, text }) =>
+      text
+        .split(/\n(?= {6}- )/)
+        .filter((step) => step.includes('uses: actions/checkout@'))
+        .map((step) => ({ name, step })),
+    );
+    expect(checkouts.length).toBeGreaterThan(8);
+    for (const { name, step } of checkouts) {
+      expect(step, name).toContain('persist-credentials: false');
+    }
+  });
+
   it('never write a token into a git address, where it stays on disk for later steps', () => {
     for (const { name, text } of workflows) {
       expect(text, name).not.toMatch(/x-access-token:|https:\/\/[^/\s]*\$\{?\w*TOKEN/);
@@ -48,11 +61,14 @@ describe('the workflows', () => {
   });
 
   it('run no install scripts in a job that may write to the repository', () => {
-    const writing = workflows.flatMap(({ name, text }) =>
-      jobsOf(text)
-        .filter(({ body }) => /: write\b/.test(body))
-        .map(({ job, body }) => ({ where: `${name} ${job}`, body })),
-    );
+    const writing = workflows.flatMap(({ name, text }) => {
+      // Permissions set for the whole workflow, above its jobs, reach every job.
+      const [above = ''] = text.split(/^jobs:\n/m);
+      const everywhere = /: write\b/.test(above);
+      return jobsOf(text)
+        .filter(({ body }) => everywhere || /: write\b/.test(body))
+        .map(({ job, body }) => ({ where: `${name} ${job}`, body }));
+    });
     expect(writing.map(({ where }) => where)).toContain('pages.yml update');
     for (const { where, body } of writing) {
       for (const [install] of body.matchAll(/npm (ci|install)\b[^\n]*/g)) {
@@ -69,6 +85,6 @@ describe('Dependabot', () => {
       Number(days),
     );
     expect(waits).toHaveLength(2);
-    for (const days of waits) expect(days).toBeGreaterThanOrEqual(3);
+    for (const days of waits) expect(days).toBe(5);
   });
 });

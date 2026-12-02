@@ -50,7 +50,8 @@ the page never calls GitHub.
   `gh-pages` is its working state, published whole by every run. Each run asks
   GitHub who last pushed it: unless that was GitHub Actions' bot, by numeric
   id, plainly, to the commit checked out, the previews, the older assets and
-  the copied history are dropped and made again. Every run also removes
+  the copied history are dropped and made again; when GitHub can't be asked,
+  the run stops and changes nothing. Every run also removes
   anything under `previews/` that isn't a pull request's folder, rewrites every
   closed pull request's redirect, and believes only the plain lines of the
   kept-assets list dated today or before (enforced by:
@@ -58,7 +59,9 @@ the page never calls GitHub.
 - A preview is published only for a pull request that passes the ownership
   rule, as `main`'s own `scripts/check-booth-ownership.ts` reads it during the
   deploy, never as a check on the pull request reports it. Until then its
-  address says the preview isn't published (enforced by:
+  address says the preview isn't published. A preview is kept only with the
+  deploy's own record that the rule passed for that commit, and none is
+  published when the pull request moved on while the rule was read (enforced by:
   scripts/pages-workflow.test.ts).
 - The workflows hold their tokens close
   ([ADR 0078](../adr/0078-workflows-hold-their-tokens-close.md)): every

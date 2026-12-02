@@ -144,10 +144,20 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           head=$(git -C site rev-parse --verify --quiet HEAD || true)
-          if [ "$(node main/scripts/pages-state.ts trust "$head")" != trusted ]; then
-            echo "::warning title=gh-pages changed outside this workflow::Its previews, older assets and copied history are rebuilt from scratch."
-            rm -rf site/previews site/assets site/assets-kept.txt site/square-history.json
-          fi
+          # A lookup that fails stops the deploy here: only a clear answer that
+          # someone else pushed may drop what is published.
+          verdict=$(node main/scripts/pages-state.ts trust "$head")
+          case "$verdict" in
+            trusted) ;;
+            untrusted)
+              echo "::warning title=gh-pages changed outside this workflow::Its previews, older assets and copied history are rebuilt from scratch."
+              rm -rf site/previews site/assets site/assets-kept.txt site/square-history.json
+              ;;
+            *)
+              echo "::error title=Couldn't tell who pushed gh-pages::Nothing was changed or published. Re-run this workflow."
+              exit 1
+              ;;
+          esac
 
       # How every square was built, for its "How was this built?" panel: read
       # from the public issues and pull requests, and bundled into the page by
@@ -299,7 +309,11 @@ jobs:
           while read -r number sha; do
             [[ "$number" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ ]] || continue
             dir="site/previews/pr-$number"
-            if [ "$(cat "$dir/.preview-sha" 2>/dev/null)" = "$sha" ]; then
+            # Kept only when this workflow recorded that the ownership rule
+            # passed for this very commit: a preview from before that record
+            # is checked once more.
+            if [ "$(cat "$dir/.preview-sha" 2>/dev/null)" = "$sha" ] &&
+              [ "$(cat "$dir/.preview-owned" 2>/dev/null)" = "$sha" ]; then
               # Already the head's build: just make sure the visible marker
               # exists, for previews placed before it was added.
               [ -f "$dir/preview-sha.txt" ] || echo "$sha" > "$dir/preview-sha.txt"
@@ -321,6 +335,10 @@ jobs:
                 > "$dir/index.html"
               continue
             fi
+            # The rule was read for the pull request as it is now. If it moved
+            # on meanwhile, this build isn't the one the rule spoke for: the
+            # next run takes the new head's.
+            [ "$(gh pr view "$number" --json headRefOid --jq .headRefOid)" = "$sha" ] || continue
             gh run download "$run" --name preview --dir "$dir"
             # The smoke test's screenshots, if it made any: only PNGs with plain
             # names are copied, so they can't add pages to the site.
@@ -332,6 +350,7 @@ jobs:
                 -exec cp {} "$dir/screenshots/" \;
             fi
             echo "$sha" > "$dir/.preview-sha"
+            echo "$sha" > "$dir/.preview-owned"
             # The Pages artifact leaves out hidden files, so publish it visibly too.
             echo "$sha" > "$dir/preview-sha.txt"
             placed+=("$number:$sha")
