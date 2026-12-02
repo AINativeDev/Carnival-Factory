@@ -75,6 +75,23 @@ accepted ones.
 
 ## Rules
 
+- The agents get the least GitHub access their job needs
+  ([ADR 0080](../adr/0080-builders-with-less-access.md)). `tessl.json`'s
+  default environment, `carnival-factory-builders`, can push branches and
+  open, comment on and label pull requests, but can't write issues, checks,
+  Actions or workflow files: the builders (`implement-booth`,
+  `implement-level`), `shepherd` and `assess-booth-risk` run in it. Only the
+  actions that must write to issues, or may change workflows for a
+  maintainer's ticket, name `carnival-factory-env`, with full write access:
+  `assess-booth-request`, `welcome-feedback`, `follow-ticket-changes` and
+  `implement` (enforced by: scripts/tessl-json.test.ts).
+- A requester sees how far their request is in one comment on it, which
+  `.github/workflows/request-progress.yml` posts and updates from `main`'s
+  own code, in fixed words: "being built" when `tessl` goes on the request,
+  then "built" with its pull request when the factory opens one. The gate
+  still says when it's on the map (enforced by:
+  scripts/request-progress.test.ts,
+  scripts/request-progress-workflow.test.ts).
 - A picture the author attached to the issue (a GitHub attachment) is a
   reference to draw from: the assessment looks at it under the same rules as
   the text, and the builder redraws it in canvas shapes; the square never

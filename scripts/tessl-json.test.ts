@@ -71,4 +71,34 @@ describe('tessl.json', () => {
     expect(workflow).toMatch(/uses: tesslio\/setup-tessl@[0-9a-f]{40} # v2/);
     expect(workflow).toContain('run: tessl loop validate');
   });
+
+  // docs/adr/0080-builders-with-less-access.md: only an action that must write
+  // to issues, or to the workflows themselves, runs with full write access.
+  it('gives full write access only to the actions that need it, and the rest the least', () => {
+    const file = JSON.parse(
+      readFileSync(join(import.meta.dirname, '..', 'tessl.json'), 'utf8'),
+    ) as {
+      environment: string;
+      actions: Record<string, { environment?: string }>;
+    };
+    expect(file.environment).toBe('carnival-factory-builders');
+    const byEnvironment: Record<string, string[]> = {};
+    for (const [name, action] of Object.entries(file.actions))
+      (byEnvironment[action.environment ?? file.environment] ??= []).push(name);
+    expect(byEnvironment).toEqual({
+      'carnival-factory-builders': [
+        'implement-booth',
+        'assess-booth-risk',
+        'implement-level',
+        'shepherd',
+      ],
+      'carnival-factory-env': [
+        'assess-booth-request',
+        'follow-ticket-changes',
+        'implement',
+        'welcome-feedback',
+      ],
+      'carnival-factory-merge-conflict-sweep': ['merge-conflict-sweep'],
+    });
+  });
 });
