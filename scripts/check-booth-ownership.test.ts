@@ -7,6 +7,7 @@ const factory = { login: 'tessl-app[bot]', id: 2, type: 'Bot' };
 // A bot that took Dependabot's login, but not its id.
 const otherBot = { login: 'dependabot[bot]', id: 3, type: 'Bot' };
 const dependabot = { login: 'dependabot[bot]', id: 49699333, type: 'Bot' };
+const actions = { login: 'github-actions[bot]', id: 41898282, type: 'Bot' };
 
 /** The repository's API as a table of answers; anything else is an error, as `need` makes it. */
 function api(answers: Record<string, unknown>) {
@@ -92,6 +93,32 @@ describe('ownershipVerdict', () => {
       lines: ['A maintainer approved #4 for the factory, so it may change any file.'],
       failed: false,
     });
+  });
+
+  it('lets the factory change anything for a ticket our own workflow filed and handed over', async () => {
+    const read = api({
+      ...pullRequest(factory, [{ filename: 'src/main.ts' }], 'Closes #4'),
+      'issues/4': { user: actions },
+      'issues/4/events?per_page=100&page=1': [
+        { event: 'labeled', label: { name: 'main-broken' }, actor: { id: 41898282 } },
+        { event: 'labeled', label: { name: 'tessl' }, actor: { id: 41898282 } },
+      ],
+    });
+    expect(await ownershipVerdict(read, 'o/r', '7')).toEqual({
+      lines: ['Our own workflow filed #4 for the factory, so it may change any file.'],
+      failed: false,
+    });
+  });
+
+  it('holds a ticket our workflow filed but someone else handed over, as any bot issue', async () => {
+    const read = api({
+      ...pullRequest(factory, [{ filename: 'src/main.ts' }], 'Closes #4'),
+      'issues/4': { user: actions },
+      'issues/4/events?per_page=100&page=1': [
+        { event: 'labeled', label: { name: 'tessl' }, actor: { id: 1 } },
+      ],
+    });
+    expect((await ownershipVerdict(read, 'o/r', '7')).lines[0]).toContain('No booth owner');
   });
 
   it("lets the factory change anything for a maintainer's own issue, without reading its events", async () => {

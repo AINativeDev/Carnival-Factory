@@ -37,8 +37,13 @@ A booth is one participant's square on the map: the folder
   scripts/ownership.test.ts, .github/workflows/booth-ownership.yml).
 - Maintainers, matched by numeric user id in `MAINTAINERS`, may change any
   file. So may a factory pull request for an issue where the latest `tessl`
-  label was added by a maintainer (enforced by: scripts/ownership.ts,
-  scripts/ownership.test.ts).
+  label was added by a maintainer, and so may one for an issue GitHub Actions'
+  bot wrote and last added `tessl` to, both by numeric id: only this
+  repository's own workflows act as that bot here, so it's a ticket they filed,
+  such as the main guard's or the mutation debt's
+  ([ADR 0076](../adr/0076-main-broken-ticket.md); enforced by:
+  scripts/ownership.ts, scripts/ownership.test.ts,
+  scripts/check-booth-ownership.test.ts).
 - The ownership check runs on `pull_request_target` from the default
   branch's code, only reads the changed files from the API, fails a pull
   request whose files GitHub could not list in full, and counts a rename's

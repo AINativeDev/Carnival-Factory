@@ -121,3 +121,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0073](0073-sound-off-by-default.md) | The site's first sound: off by default, made in the browser | Accepted |
 | [0074](0074-ticket-handoff.md) | Ticket-filing workflows hand work over through one script that survives retries | Accepted |
 | [0075](0075-dependabot-daily.md) | Dependabot looks every day | Accepted |
+| [0076](0076-main-broken-ticket.md) | A red main files a ticket for the factory | Accepted |
