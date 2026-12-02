@@ -30,7 +30,9 @@ A booth is one participant's square on the map: the folder
   (`tessl-app[bot]`), the person who wrote the issue it links with a
   `tessl-factory:issue` marker or a single `Closes #n`. That issue must be
   open and carry `tessl`, so with the factory now: the pull request's own text
-  names it, and naming a closed or unrelated issue fails the check
+  names it, and naming a closed issue, or one the factory was never given,
+  fails the check. Another open issue the factory has still passes: the check
+  can't tell which issue a pull request is really for
   ([ADR 0077](../adr/0077-what-a-pull-request-says-is-not-proof.md)). Dependabot's own
   account, matched by numeric id (`DEPENDABOT`), passes when it changes only
   `package.json`, `package-lock.json` and `.github/workflows/*.yml`, for a
