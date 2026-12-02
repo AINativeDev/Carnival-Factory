@@ -32,7 +32,11 @@ function jobsOf(text: string): { job: string; body: string }[] {
 describe('the workflows', () => {
   it('pin every action to a commit, with its version beside it for Dependabot', () => {
     const uses = workflows.flatMap(({ name, text }) =>
-      [...text.matchAll(/uses: (\S+)(.*)/g)].map(([, action, rest]) => ({ name, action, rest })),
+      [...text.matchAll(/(?<![\w-])uses: (\S+)(.*)/g)].map(([, action, rest]) => ({
+        name,
+        action,
+        rest,
+      })),
     );
     expect(uses.length).toBeGreaterThan(20);
     for (const { name, action, rest } of uses) {
