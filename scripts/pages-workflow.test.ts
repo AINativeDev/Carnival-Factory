@@ -66,7 +66,37 @@ describe('the deploy workflow', () => {
   });
 
   it('tells the rule failing from the check itself failing, which changes nothing', () => {
-    expect(workflow).toContain(`grep -q '^::error title=' <<<"$verdict" || continue`);
+    expect(workflow).toContain(`grep -q '^::error ' <<<"$verdict" || continue`);
+  });
+
+  it('reads every way the ownership check says no as the rule failing', async () => {
+    // Each refusal the check prints must match the deploy's own test for one,
+    // or a refused pull request would keep the preview it had.
+    const { ownershipVerdict } = await import('./check-booth-ownership.ts');
+    const person = { login: 'Ana', id: 1, type: 'User' };
+    const factory = { login: 'tessl-app[bot]', id: 2, type: 'Bot' };
+    const api = (answers: Record<string, unknown>) => (path: string) =>
+      path in answers
+        ? Promise.resolve(answers[path])
+        : Promise.reject(new Error(`GET ${path} answered HTTP 404`));
+    const pull = (user: object, files: object[], body: string | null, changed = files.length) => ({
+      'pulls/7': { user, body, changed_files: changed },
+      'pulls/7/files?per_page=100&page=1': files,
+    });
+    const refusals = [
+      pull(person, [{ filename: 'src/main.ts' }], null),
+      pull(factory, [{ filename: 'src/main.ts' }], null),
+      pull(person, [{ filename: 'carnival/booths/ana/booth.ts' }], null, 5000),
+      {
+        ...pull(factory, [{ filename: 'src/main.ts' }], 'Closes #4'),
+        'issues/4': { user: person, state: 'closed', labels: [] },
+      },
+    ];
+    for (const answers of refusals) {
+      const verdict = await ownershipVerdict(api(answers) as never, 'o/r', '7');
+      expect(verdict.failed).toBe(true);
+      expect(verdict.lines.some((line) => /^::error /.test(line))).toBe(true);
+    }
   });
 
   it('keeps a preview only when this workflow recorded that the rule passed for that commit', () => {

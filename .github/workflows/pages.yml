@@ -335,8 +335,9 @@ jobs:
             owned=yes
             if ! verdict=$(GITHUB_TOKEN="$GH_TOKEN" GITHUB_REPOSITORY="$GH_REPO" PR_NUMBER="$number" \
               node main/scripts/check-booth-ownership.ts 2>/dev/null); then
-              # The rule failing prints why; anything else is the check itself failing.
-              grep -q '^::error title=' <<<"$verdict" || continue
+              # The rule failing prints why, as an error for the run's log,
+              # whichever rule it was; printing none is the check itself failing.
+              grep -q '^::error ' <<<"$verdict" || continue
               owned=no
             fi
             after=$(gh pr view "$number" --json headRefOid --jq .headRefOid) || continue
