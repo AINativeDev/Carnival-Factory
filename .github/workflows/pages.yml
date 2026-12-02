@@ -103,7 +103,7 @@ jobs:
       placed: ${{ steps.files.outputs.placed }}
     steps:
       # main's own code, never a pull request's.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Keep the token out of .git/config, where the code that runs next could read it.
           persist-credentials: false
@@ -111,7 +111,7 @@ jobs:
           path: main
           # The whole history, so the build can tell when each booth first appeared.
           fetch-depth: 0
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: main/.nvmrc
           cache: npm
@@ -122,9 +122,13 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if git ls-remote --exit-code "$url" gh-pages >/dev/null; then
-            git clone --depth 1 --branch gh-pages "$url" site
+          # The token goes to git through gh for this one command, never into
+          # the address: an address is saved in site/.git/config, where the
+          # packages and the build that run next could read it (ADR 0078).
+          url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          as_actions=(-c credential.helper= -c 'credential.helper=!gh auth git-credential')
+          if git "${as_actions[@]}" ls-remote --exit-code "$url" gh-pages >/dev/null; then
+            git "${as_actions[@]}" clone --depth 1 --branch gh-pages "$url" site
           else
             git init -b gh-pages site
             git -C site remote add origin "$url"
@@ -201,7 +205,7 @@ jobs:
           VITE_POSTHOG_KEY: ${{ vars.POSTHOG_KEY }}
           VITE_POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npm run build
           # Pages lets caches keep a page for up to 10 minutes, so a visitor can
           # still be on the last build, asking for its files. Built files have
@@ -308,16 +312,19 @@ jobs:
 
       - name: Commit and push gh-pages
         working-directory: site
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git add -A
           if git diff --cached --quiet; then
             echo "Nothing changed on gh-pages."
           else
             git commit --quiet -m "Update the site for ${GITHUB_EVENT_NAME} ${GITHUB_SHA::7}"
-            git push --quiet origin gh-pages
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+              push --quiet origin gh-pages
           fi
 
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site
 
@@ -335,8 +342,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
-
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
   comment:
     needs: [update, deploy]
     if: needs.update.outputs.placed != ''

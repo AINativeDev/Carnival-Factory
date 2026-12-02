@@ -56,16 +56,17 @@ jobs:
       checks: read
       actions: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Keep the token out of .git/config, where the code that runs next could read it.
           persist-credentials: false
           ref: ${{ github.event.repository.default_branch }}
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      # No install scripts: this job may write to the repository (ADR 0078).
+      - run: npm ci --ignore-scripts
       - run: node scripts/auto-merge-booths.ts
         env:
           GITHUB_TOKEN: ${{ github.token }}
