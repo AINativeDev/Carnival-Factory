@@ -16,6 +16,13 @@ import { readDrawRequest } from './frame-protocol';
 
 /** How long a square may take to load, or to draw one frame, before it's stopped. */
 const HANG_MS = 1000;
+/**
+ * The watchdog counts that time in short steps, not one long timer. A clock
+ * that jumps, as a laptop's can when it wakes and a smoke test's does when it's
+ * moved on, fires each waiting timer once: one long timer would then stop a
+ * square that was only mid-frame, while the jump costs it just one step.
+ */
+const STEP_MS = 100;
 
 /**
  * The map's own origin. This frame's is opaque ("null"), sandboxed without
@@ -60,14 +67,18 @@ const stop = (why: string) => {
  */
 const expect = (next: Exclude<Pending, 'start' | undefined>) => {
   pending = next;
+  let steps = 0;
+  const watch = () => {
+    watchdog = setTimeout(() => {
+      if (++steps * STEP_MS < HANG_MS) watch();
+      else
+        stop(
+          `It took over ${HANG_MS} ms to ${next === 'load' ? 'load' : 'draw a frame'}, so it was stopped`,
+        );
+    }, STEP_MS);
+  };
   clearTimeout(watchdog);
-  watchdog = setTimeout(
-    () =>
-      stop(
-        `It took over ${HANG_MS} ms to ${next === 'load' ? 'load' : 'draw a frame'}, so it was stopped`,
-      ),
-    HANG_MS,
-  );
+  watch();
 };
 
 // deepcode ignore InsufficientPostmessageValidation: a dedicated worker's messages have no origin; only this frame's own worker can send them, and each is checked against what the frame is waiting for.

@@ -158,8 +158,12 @@ describe('drawing a square', () => {
     expect(worker.sent).toHaveLength(2);
   });
 
-  it('stops a square that takes too long to draw a frame', async () => {
+  it('stops a square that takes too long to draw a frame, but not when the clock jumps', async () => {
     const worker = await readyFrame();
+    draw();
+    // A clock that jumps, as a laptop's can when it wakes, fires each waiting timer once.
+    vi.advanceTimersToNextTimer();
+    worker.says({ type: 'frame', bitmap: new FakeBitmap() });
     draw();
     vi.advanceTimersByTime(1001);
     expect(worker.terminate).toHaveBeenCalledOnce();
@@ -168,7 +172,7 @@ describe('drawing a square', () => {
       message: 'It took over 1000 ms to draw a frame, so it was stopped',
     });
     draw();
-    expect(worker.sent).toHaveLength(2);
+    expect(worker.sent).toHaveLength(3);
   });
 
   it('forgives a failed frame or two, but stops a square that fails three in a row', async () => {

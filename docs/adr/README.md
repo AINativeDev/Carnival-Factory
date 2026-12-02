@@ -122,3 +122,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0074](0074-ticket-handoff.md) | Ticket-filing workflows hand work over through one script that survives retries | Accepted |
 | [0075](0075-dependabot-daily.md) | Dependabot looks every day | Accepted |
 | [0076](0076-main-broken-ticket.md) | A red main files a ticket for the factory | Accepted |
+| [0077](0077-watchdog-counts-steps.md) | A square's watchdog counts short steps | Accepted |

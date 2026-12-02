@@ -61,7 +61,10 @@ page never runs a square's code: each runs in its own sandboxed frame and worker
 - A square that doesn't say it's ready within 10 seconds, errors 3 times in a
   row, or errors while loading, is broken and shows "Under construction".
 - Inside the frame, the square's code gets 1000 ms to load and 1000 ms per
-  frame, or the worker is terminated. The map counts a frame not answered
+  frame, or the worker is terminated. The frame counts that time in steps of
+  100 ms, so a clock that jumps (a laptop waking, a test moving the clock on)
+  costs a square mid-frame one step, never its whole second
+  ([ADR 0077](../adr/0077-watchdog-counts-steps.md)). The map counts a frame not answered
   within 2000 ms as an error.
 - A square in the kill switch, `src/northpole/disabled.json`, shows "Closed for
   repairs" and gets no frame at all, so its code never loads.
@@ -102,7 +105,8 @@ base-uri 'none'`. No network, storage or access to the page (enforced by:
   draw request, and 3 errors in a row (a good frame forgives them), or one
   before it opens, and it shows "Under construction" (enforced by:
   src/northpole/sandbox-frames.test.ts, src/northpole/sandbox-messages.test.ts);
-  1000 ms to load or draw a frame in the worker (not enforced yet: no test).
+  1000 ms to load or draw a frame in the worker, counted in steps a jumping
+  clock can't skip (enforced by: src/northpole/frame.test.ts).
 - A square's frame starts only when the map draws it, so only squares in view
   wake. At most 24 frames run at once, and one not drawn for 20 seconds is
   released; a released square keeps its name and last picture, and a broken
