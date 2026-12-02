@@ -143,7 +143,7 @@ export default defineConfig(({ command }) => ({
     // A coverage build keeps readable code and source maps, so the smoke tests'
     // browser coverage maps back onto src/ (docs/adr/0032-browser-coverage-counts.md).
     ...(process.env.COVERAGE === '1' ? { sourcemap: true, minify: false } : {}),
-    rollupOptions: {
+    rolldownOptions: {
       // The map, and the page each square's sandboxed frame loads.
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
