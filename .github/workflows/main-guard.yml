@@ -1,0 +1,72 @@
+name: Main guard
+
+# When CI fails on main, this files one "Main is broken" issue, updated rather
+# than repeated by later runs, and the tessl label, added by this job's own bot,
+# starts the implement loop on it (tessl.json, implement-main-broken). When CI
+# passes on main again, it closes the issue. A booth that merged on its own
+# checks only its folder (docs/adr/0053-square-only-check.md), and the gate asks
+# CI to check main after it (scripts/merge-gate-check-main.ts), so this is how a
+# red main gets fixed before other pull requests fail
+# (docs/adr/0076-main-broken-ticket.md). Its pull request never merges on its
+# own.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # Again every two hours: work the handoff held back while the factory was
+  # still on the last failure gets handed over, without waiting for a push.
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  main-broken:
+    # A fork's pull request from a branch called main wakes this too; the
+    # decision never reads such a run, but there's no need to start for it.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request'
+    # One handoff at a time, so two runs can't both relabel the issue for the
+    # same work (docs/adr/0074-ticket-handoff.md).
+    concurrency:
+      group: ticket-handoff-main-broken
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # No npm ci: the guard's scripts need only Node, so a main whose packages
+      # can't install still gets its ticket.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # What CI says about the commit main points at now, read afresh, never
+      # from the run that woke this: a late or older result can't undo a newer
+      # one (scripts/main-broken.ts, guardStep).
+      - name: Decide
+        run: node scripts/main-broken.ts decide >> "$GITHUB_ENV"
+      - name: Close the main-broken issue, since main is green
+        if: env.GUARD_STEP == 'close'
+        run: |
+          for number in $(gh issue list --label main-broken --state open --json number --jq '.[].number'); do
+            gh issue close "$number" --comment "CI passes on \`main\` again: $GUARD_RUN_URL"
+          done
+      - name: File or update the main-broken issue
+        if: env.GUARD_STEP == 'file'
+        run: |
+          node scripts/main-broken.ts body > "$RUNNER_TEMP/broken.md"
+          gh label create main-broken --color B60205 \
+            --description 'CI fails on main, found by the main guard' 2>/dev/null || true
+          # One open issue, handed to the implement loop however an earlier run
+          # stopped (docs/adr/0074-ticket-handoff.md).
+          node scripts/ticket-handoff.ts main-broken 'Main is broken: CI fails on main' < "$RUNNER_TEMP/broken.md"

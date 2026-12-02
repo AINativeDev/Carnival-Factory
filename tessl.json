@@ -779,6 +779,32 @@
         }
       }
     },
+    "implement-main-broken": {
+      "description": "GitHub Actions' own bot, by numeric id, adds the tessl label to the main guard's Main is broken issue when CI fails on main: the factory finds the cause and fixes it with the test that would have caught it, and never rewrites a participant's booth (ADR 0076).",
+      "on": [
+        "github:issues.labeled"
+      ],
+      "when": {
+        "event.label.name": "tessl",
+        "event.sender.id": {
+          "in": [
+            41898282
+          ]
+        },
+        "event.issue.labels.*.name": {
+          "any": {
+            "equals": "main-broken"
+          }
+        }
+      },
+      "action": {
+        "use": "implement",
+        "inputs": {
+          "GITHUB_ISSUE_LABEL": "tessl",
+          "GITHUB_ISSUE_NUMBER": "{{ event.issue.number }}"
+        }
+      }
+    },
     "welcome-feedback-opened": {
       "description": "A person opens a feedback issue (labelled feedback): it's welcomed.",
       "on": [

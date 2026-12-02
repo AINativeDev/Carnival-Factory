@@ -78,3 +78,32 @@ jobs:
           persist-credentials: false
       - run: shellcheck setup.sh
       - run: docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12 -color
+
+  # The browser tests on main itself, in full: a pull request runs them in
+  # preview-build.yml, but a booth-only one plays just its booth there, so a
+  # booth that merged on its own could break them for everyone unseen. This
+  # runs on every push to main and on the run the merge gate dispatches, and the
+  # main guard files a ticket when it fails (docs/adr/0076-main-broken-ticket.md).
+  smoke-main:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run smoke
+        env:
+          CI: 'true'
+          COVERAGE: '1'
+      # The unit tests and the browser tests together, held to the floor in
+      # lint/combined-coverage-floor.json (docs/adr/0032), as on a pull request.
+      - name: Combined line coverage
+        run: |
+          npx vitest run --coverage --coverage.thresholds.autoUpdate=false > /dev/null
+          npm run coverage:combined

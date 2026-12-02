@@ -14,6 +14,7 @@ import {
   boothFolder,
   levelFolder,
   approvedByMaintainer,
+  filedByOurWorkflow,
   boothOwner,
   isMaintainer,
   type IssueEvent,
@@ -93,15 +94,25 @@ export async function ownershipVerdict(
   const owner = boothOwner(prAuthor, issueAuthor);
 
   // A participant's issue that a maintainer approved, by adding tessl
-  // themselves, may change anything, like a maintainer's own issue.
-  if (
-    issueNumber &&
-    issueAuthor &&
-    !isMaintainer(issueAuthor) &&
-    approvedByMaintainer(await allPages<IssueEvent>(read, `issues/${issueNumber}/events`))
-  ) {
+  // themselves, may change anything, like a maintainer's own issue, and so may
+  // a ticket our own workflow filed and handed over.
+  const events =
+    issueNumber && issueAuthor && !isMaintainer(issueAuthor)
+      ? await allPages<IssueEvent>(read, `issues/${issueNumber}/events`)
+      : [];
+  if (approvedByMaintainer(events)) {
     return {
-      lines: [`A maintainer approved #${issueNumber} for the factory, so it may change any file.`],
+      lines: [
+        `A maintainer approved #${String(issueNumber)} for the factory, so it may change any file.`,
+      ],
+      failed: false,
+    };
+  }
+  if (issueAuthor && filedByOurWorkflow(issueAuthor, events)) {
+    return {
+      lines: [
+        `Our own workflow filed #${String(issueNumber)} for the factory, so it may change any file.`,
+      ],
       failed: false,
     };
   }
