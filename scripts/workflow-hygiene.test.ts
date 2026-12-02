@@ -1,0 +1,74 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+/**
+ * How the workflows hold what they're trusted with
+ * (docs/adr/0078-workflows-hold-their-tokens-close.md): actions pinned to a
+ * commit, no token written where a later step's code could read it, and no
+ * package's install script run in a job that may write to the repository.
+ */
+const root = join(import.meta.dirname, '..');
+const dir = join(root, '.github/workflows');
+/** A workflow's text without its comment lines: what it runs, not what it says. */
+const code = (text: string) =>
+  text
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('#'))
+    .join('\n');
+const workflows = readdirSync(dir)
+  .filter((name) => name.endsWith('.yml'))
+  .map((name) => ({ name, text: code(readFileSync(join(dir, name), 'utf8')) }));
+
+/** Each job of a workflow, by name, as its own text. */
+function jobsOf(text: string): { job: string; body: string }[] {
+  const [, jobs = ''] = text.split(/^jobs:\n/m);
+  return jobs
+    .split(/^(?= {2}[\w-]+:\s*$)/m)
+    .filter((body) => body.trim())
+    .map((body) => ({ job: /^ {2}([\w-]+):/.exec(body)?.[1] ?? '', body }));
+}
+
+describe('the workflows', () => {
+  it('pin every action to a commit, with its version beside it for Dependabot', () => {
+    const uses = workflows.flatMap(({ name, text }) =>
+      [...text.matchAll(/uses: (\S+)(.*)/g)].map(([, action, rest]) => ({ name, action, rest })),
+    );
+    expect(uses.length).toBeGreaterThan(20);
+    for (const { name, action, rest } of uses) {
+      expect(action, name).toMatch(/^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/);
+      expect(rest, `${name}: ${action}`).toMatch(/^ # v\d/);
+    }
+  });
+
+  it('never write a token into a git address, where it stays on disk for later steps', () => {
+    for (const { name, text } of workflows) {
+      expect(text, name).not.toMatch(/x-access-token:|https:\/\/[^/\s]*\$\{?\w*TOKEN/);
+    }
+  });
+
+  it('run no install scripts in a job that may write to the repository', () => {
+    const writing = workflows.flatMap(({ name, text }) =>
+      jobsOf(text)
+        .filter(({ body }) => /: write\b/.test(body))
+        .map(({ job, body }) => ({ where: `${name} ${job}`, body })),
+    );
+    expect(writing.map(({ where }) => where)).toContain('pages.yml update');
+    for (const { where, body } of writing) {
+      for (const [install] of body.matchAll(/npm (ci|install)\b[^\n]*/g)) {
+        expect(install, where).toContain('--ignore-scripts');
+      }
+    }
+  });
+});
+
+describe('Dependabot', () => {
+  it('waits a few days before offering a new release, for both the packages and the actions', () => {
+    const config = code(readFileSync(join(root, '.github/dependabot.yml'), 'utf8'));
+    const waits = [...config.matchAll(/cooldown:\n\s+default-days: (\d+)/g)].map(([, days]) =>
+      Number(days),
+    );
+    expect(waits).toHaveLength(2);
+    for (const days of waits) expect(days).toBeGreaterThanOrEqual(3);
+  });
+});

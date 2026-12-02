@@ -45,9 +45,15 @@ the page never calls GitHub.
   Publishing runs only main's code and only copies the built files. Only
   PNGs with plain names are copied from screenshots (enforced by:
   .github/workflows/preview-build.yml, .github/workflows/pages.yml).
-- Every workflow checkout keeps the token out of `.git/config` (enforced by:
-  each workflow's `persist-credentials: false`; no check guards new
-  workflows, not enforced yet).
+- The workflows hold their tokens close
+  ([ADR 0078](../adr/0078-workflows-hold-their-tokens-close.md)): every
+  checkout keeps the token out of `.git/config` (`persist-credentials: false`),
+  and no workflow writes a token into a git address, where it would stay on
+  disk for later steps: the deploy gives it to git through `gh`, for the one
+  command that needs it. A job that may write to the repository installs the
+  packages with `npm ci --ignore-scripts`. Every action is pinned to a commit,
+  with its version beside it for Dependabot (enforced by:
+  scripts/workflow-hygiene.test.ts).
 - The page and its squares make no request to another origin: avatars are
   bundled, and history and the season are baked in. The page fetches only its own `version.json` and
   `pending.json` (enforced by: the request check in smoke/support/carnival.ts and

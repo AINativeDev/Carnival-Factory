@@ -8,6 +8,10 @@ updates:
     directory: /
     schedule:
       interval: daily
+    # A new release waits a few days before it's offered, so one pulled for
+    # being bad never reaches us; fixes for known issues don't wait (ADR 0078).
+    cooldown:
+      default-days: 5
     open-pull-requests-limit: 5
     groups:
       # Minor and patch updates come together, in one pull request at a time.
@@ -17,6 +21,10 @@ updates:
     directory: /
     schedule:
       interval: daily
+    # A new release waits a few days before it's offered, so one pulled for
+    # being bad never reaches us; fixes for known issues don't wait (ADR 0078).
+    cooldown:
+      default-days: 5
     groups:
       actions:
         patterns: ['*']
