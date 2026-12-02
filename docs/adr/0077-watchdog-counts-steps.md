@@ -27,7 +27,14 @@ waiting step once, so it costs the square one step, not its whole second.
 
 - A square that really hangs is still stopped after 1000 ms of running time,
   with the same message.
-- A clock that jumps no longer stops a square mid-frame, on a laptop or in a
-  smoke test, so a test may move the page's clock on freely.
+- A clock that jumps once while a square is mid-frame costs it one step, not
+  its second, on a laptop or in a smoke test. That protection is bounded: a
+  jump still fires the step that's waiting, so a square already nine steps
+  into a frame is stopped by it, as one that really hangs would be.
+- It covers only the frame's watchdog. The map's own deadlines, the 2000 ms
+  draw timer in `src/northpole/sandbox-messages.ts` and the 10 second ready
+  timer in `src/northpole/sandbox.ts`, are single timers a jump still fires,
+  so a test that moves the page's clock on can still see a frame counted as
+  late, or a square still opening marked broken.
 - The frame sets a timer every 100 ms while it waits, instead of one; it waits
   only while the square draws, a few milliseconds a frame.

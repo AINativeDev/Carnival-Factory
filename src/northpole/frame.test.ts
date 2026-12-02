@@ -161,7 +161,9 @@ describe('drawing a square', () => {
   it('stops a square that takes too long to draw a frame, but not when the clock jumps', async () => {
     const worker = await readyFrame();
     draw();
-    // A clock that jumps, as a laptop's can when it wakes, fires each waiting timer once.
+    // A clock that jumps 65 seconds, as a laptop's can when it wakes and the nudge
+    // smoke test's does, fires each waiting timer once: well past the whole 1000 ms.
+    vi.setSystemTime(Date.now() + 65_000);
     vi.advanceTimersToNextTimer();
     worker.says({ type: 'frame', bitmap: new FakeBitmap() });
     draw();
