@@ -59,8 +59,14 @@ describe('the deploy workflow', () => {
     const rule = at('node main/scripts/check-booth-ownership.ts');
     const download = at('gh run download "$run" --name preview');
     expect(rule).toBeLessThan(download);
-    // Failing the rule skips the download: the loop moves on to the next pull request.
-    expect(workflow.slice(rule, download)).toContain('continue\n            fi');
+    // Failing the rule leaves a line saying so, and skips the download.
+    const denied = at('if [ "$owned" = no ]; then');
+    expect(denied).toBeGreaterThan(rule);
+    expect(workflow.slice(denied, download)).toContain('continue\n            fi');
+  });
+
+  it('tells the rule failing from the check itself failing, which changes nothing', () => {
+    expect(workflow).toContain(`grep -q '^::error title=' <<<"$verdict" || continue`);
   });
 
   it('keeps a preview only when this workflow recorded that the rule passed for that commit', () => {
@@ -70,12 +76,23 @@ describe('the deploy workflow', () => {
     );
   });
 
-  it('publishes nothing when the pull request moved on while the rule was read', () => {
-    const rule = at('node main/scripts/check-booth-ownership.ts');
-    const still = at(
-      '[ "$(gh pr view "$number" --json headRefOid --jq .headRefOid)" = "$sha" ] || continue',
+  it('reads the pull request’s head before and after the rule, and publishes only when both are this commit', () => {
+    const before = at(
+      'before=$(gh pr view "$number" --json headRefOid --jq .headRefOid) || continue',
     );
-    expect(still).toBeGreaterThan(rule);
-    expect(still).toBeLessThan(at('gh run download "$run" --name preview'));
+    const rule = at('node main/scripts/check-booth-ownership.ts');
+    const after = at(
+      'after=$(gh pr view "$number" --json headRefOid --jq .headRefOid) || continue',
+    );
+    expect(before).toBeLessThan(rule);
+    expect(after).toBeGreaterThan(rule);
+    expect(workflow).toContain('[ "$before" = "$sha" ] || continue');
+    expect(workflow).toContain('[ "$after" = "$sha" ] || continue');
+  });
+
+  it('touches nothing published until the rule and both lookups are in', () => {
+    const loop = at('while read -r number sha; do');
+    const remove = workflow.indexOf('rm -rf "$dir"', loop);
+    expect(remove).toBeGreaterThan(at('[ "$after" = "$sha" ] || continue'));
   });
 });
