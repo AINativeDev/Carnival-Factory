@@ -28,12 +28,15 @@ export function consensus(
   request: string,
 ): Outcome {
   const current = votes.filter((vote) => vote.issue === issue && vote.request === request);
-  const mine = assessors.map(({ name }) => current.find((vote) => vote.assessor === name));
-  const missing = assessors.filter((_, n) => !mine[n]).map(({ name }) => name);
-  if (missing.length > 0) return { state: 'waiting', missing };
-  const cast = mine.filter((vote) => vote !== undefined);
+  const cast: Vote[] = [];
+  const missing: string[] = [];
+  for (const { name } of assessors) {
+    const vote = current.find((one) => one.assessor === name);
+    if (vote) cast.push(vote);
+    else missing.push(name);
+  }
   const first = cast.at(0);
-  if (!first) return { state: 'waiting', missing: [] };
+  if (missing.length > 0 || !first) return { state: 'waiting', missing };
   const same = cast.every((vote) => vote.verdict === first.verdict && vote.kind === first.kind);
   return same ? { state: 'agreed', vote: first } : { state: 'split' };
 }
@@ -46,8 +49,8 @@ function asking(vote: Vote, site: string): string | undefined {
     return `Thanks, this sounds like a lovely level. Levels unlock once you have a booth on the map, so the factory will build this one after yours. Open [Your booth](${site}/issues/new?template=01-your-booth.yml) to get a booth first. Once it’s on the map, edit this issue or reply here, and your level will be looked at again.`;
   if (vote.ask === 'proposal' && vote.what && vote.proposal)
     return `Thanks, this is a lovely idea. One part isn't something a ${vote.kind} can do yet: ${safeInline(vote.what, 160)}. Here's what the factory can build:\n\n${safeInline(vote.proposal, 700)}\n\nTo go ahead, reply here with "Yes, build the proposal", or edit your issue. ${AGAIN}`;
-  const options = vote.options ?? [];
-  if (vote.ask === 'question' && options.length >= 2)
+  const { options } = vote;
+  if (vote.ask === 'question' && options && options.length >= 2)
     return `Thanks, this is a lovely idea. Before the factory can build this, which of these is closest?\n\n${options.map((option) => `- ${safeInline(option, 200)}`).join('\n')}\n\nTo go ahead, reply here with your choice, or edit your issue. ${AGAIN}`;
   return undefined;
 }

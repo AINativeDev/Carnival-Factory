@@ -188,8 +188,8 @@ describe('settle', () => {
     expect(outcome(undefined, both())).toBe('#5: not an open request waiting for its answer');
   });
 
-  it('settles a level request the same way', () => {
-    const level = request({ labels: ['level-request'] });
+  it('settles a level request the same way, and one with no text', () => {
+    const level = request({ labels: ['level-request'], body: null });
     const { did, says } = github(level, both({ kind: 'level' }, level));
     expect(says()).toBe('#5: accept');
     expect(did[0]).toBe('list holly level-request');

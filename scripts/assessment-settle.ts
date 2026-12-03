@@ -100,13 +100,15 @@ export function settle(
   site: string,
   now: Date,
 ): string {
-  const issue = calls.issue(number);
-  const kind = kindOf(issue?.labels ?? []);
-  const has = (label: string) => issue?.labels.includes(label) ?? false;
-  if (!issue || issue.isPull || issue.state !== 'open' || !kind || SETTLED.some(has)) {
+  const dropped = () => {
     calls.dropVotes(number);
     return `#${String(number)}: not an open request waiting for its answer`;
-  }
+  };
+  const issue = calls.issue(number);
+  if (!issue || issue.isPull || issue.state !== 'open') return dropped();
+  const kind = kindOf(issue.labels);
+  const has = (label: string) => issue.labels.includes(label);
+  if (!kind || SETTLED.some(has)) return dropped();
   const votes = soundVotes(calls.votes(number), assessors, number);
   // The latest of each assessor's votes is the one that counts.
   const latest = [...new Map(votes.map((vote) => [vote.assessor, vote])).values()];
@@ -118,10 +120,10 @@ export function settle(
     return `#${String(number)}: for a maintainer, ${why}`;
   };
   if (outcome.state === 'waiting') {
-    // The clock starts at the first vote, or, with none at all, at a request nobody has asked anything of yet.
-    const since = votes.at(0)?.at ?? (has('needs-info') ? undefined : issue.createdAt);
-    const overdue =
-      since !== undefined && now.getTime() - Date.parse(since) > WAIT_MINUTES * 60_000;
+    // The clock starts at the first vote, or with none at the request's opening. A request its
+    // author has yet to answer has no clock: it waits for them.
+    const since = votes.at(0)?.at ?? (has('needs-info') ? now.toISOString() : issue.createdAt);
+    const overdue = now.getTime() - Date.parse(since) > WAIT_MINUTES * 60_000;
     return overdue
       ? hold(`no vote from ${outcome.missing.join(' and ')}`)
       : `#${String(number)}: waiting for ${outcome.missing.join(' and ')}`;

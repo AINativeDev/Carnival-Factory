@@ -65,21 +65,24 @@ export function fingerprint(title: string, body: string): string {
 const short = (value: unknown, max: number) =>
   value === undefined || (typeof value === 'string' && value.length <= max);
 
-/** A vote's text as a vote, when it is exactly one: every field known, of its kind and within its limit. */
-function parseVote(text: string): Vote | undefined {
-  let value: unknown;
+/** What a text says as JSON, or undefined when it isn't JSON. */
+function parsed(text: string): unknown {
   try {
-    value = JSON.parse(text);
+    return JSON.parse(text);
   } catch {
     return undefined;
   }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
-  const vote = value as Record<string, unknown>;
+}
+
+/** A vote's text as a vote, when it is exactly one: every field known, of its kind and within its limit. */
+function parseVote(text: string): Vote | undefined {
+  const value = parsed(text);
+  // Anything but an object has none of a vote's fields, so it fails the checks below like any other.
+  const vote = Object(value) as Record<string, unknown>;
   const options = vote.options;
   const sound =
     Object.keys(vote).every((key) => FIELDS.has(key)) &&
     Number.isSafeInteger(vote.issue) &&
-    typeof vote.assessor === 'string' &&
     typeof vote.request === 'string' &&
     /^[0-9a-f]{64}$/.test(vote.request) &&
     (vote.kind === 'booth' || vote.kind === 'level') &&
@@ -129,6 +132,7 @@ export function readVote(
   assessors: readonly Assessor[],
 ): Vote | undefined {
   const vote = parseVote(text);
+  // A listed name is a string, so this is also what checks the vote's assessor is one.
   const listed = assessors.find((assessor) => assessor.name === vote?.assessor);
   if (!vote || !listed) return undefined;
   const key = createPublicKey({

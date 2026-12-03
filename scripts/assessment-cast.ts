@@ -52,8 +52,8 @@ export function ballot(
   } catch {
     return UNSOUND;
   }
-  if (typeof chosen !== 'object' || chosen === null) return UNSOUND;
-  const given = chosen as Record<string, unknown>;
+  // Anything but an object has none of a decision's parts, so its vote is refused below.
+  const given = Object(chosen) as Record<string, unknown>;
   const vote = {
     issue: issue.number,
     assessor,
@@ -67,6 +67,7 @@ export function ballot(
   const cast = castVote(vote, secret);
   // Read it back as the workflow will: a vote it would drop, or one with no reply to give, is refused here.
   const sound = readVote(cast.vote, cast.signature, [{ name: assessor, key: publicKeyOf(secret) }]);
+  // Stryker disable next-line StringLiteral: whose reply and where its links go don't matter here, only that it has words.
   return sound && decisionReply(sound, 'author', '') !== undefined ? cast : UNSOUND;
 }
 

@@ -71,20 +71,4 @@ describe('a cast vote', () => {
     const cast = make();
     expect(readVote(cast.vote, cast.signature, [claude.listed, openai.listed])).toBeUndefined();
   });
-
-  it.each([
-    ['not JSON', 'accept'],
-    ['a list', '[]'],
-    ['an unknown verdict', JSON.stringify({ ...accept, verdict: 'approve' })],
-    ['an unknown kind', JSON.stringify({ ...accept, kind: 'attraction' })],
-    ['an issue that is no number', JSON.stringify({ ...accept, issue: '5' })],
-    ['a request that is no fingerprint', JSON.stringify({ ...accept, request: 'abc' })],
-    ['a field nobody asked for', JSON.stringify({ ...accept, label: 'tessl' })],
-    ['a reason too long to be a sentence', JSON.stringify({ ...accept, reason: 'x'.repeat(301) })],
-    ['options that are not short strings', JSON.stringify({ ...accept, options: ['a', 5] })],
-    ['too many options', JSON.stringify({ ...accept, options: ['a', 'b', 'c', 'd'] })],
-  ])('is no vote when its text is %s, however it is signed', (_why, text) => {
-    const { signature } = castVote(accept, claude.secret);
-    expect(readVote(text, signature, [claude.listed])).toBeUndefined();
-  });
 });

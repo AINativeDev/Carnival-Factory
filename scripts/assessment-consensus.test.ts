@@ -100,6 +100,14 @@ describe('decisionReply', () => {
     );
   });
 
+  it('asks the way the vote says, whatever other words it carries', () => {
+    const both = { what: 'sound', proposal: 'A bell.', options: ['A robin', 'A wren'] };
+    const asks = (ask: NonNullable<Vote['ask']>) =>
+      decisionReply(vote('claude', { verdict: 'needs-info', ask, ...both }), 'holly', SITE);
+    expect(asks('question')).toContain('which of these is closest?');
+    expect(asks('proposal')).toContain("Here's what the factory can build:");
+  });
+
   it('tells the author of a level to get a booth first', () => {
     const asked = vote('claude', { kind: 'level', verdict: 'needs-info', ask: 'booth-first' });
     const reply = decisionReply(asked, 'holly', SITE);
@@ -116,7 +124,9 @@ describe('decisionReply', () => {
     expect(decisionReply(declined, 'holly', SITE)).toBe(
       `${DECISION_MARKER}\nThanks for the idea. The factory can't build this one: it mocks a real person. An original character would work. You're welcome to open a new request.`,
     );
-    expect(decisionReply(vote('claude', { verdict: 'decline', reason: 'no' }), 'holly', SITE)).toBe(
+    expect(
+      decisionReply(vote('claude', { verdict: 'decline', reason: 'no... ' }), 'holly', SITE),
+    ).toBe(
       `${DECISION_MARKER}\nThanks for the idea. The factory can't build this one: no. You're welcome to open a new request.`,
     );
   });
@@ -144,6 +154,10 @@ describe('decisionReply', () => {
     ],
     ['a question with none', { verdict: 'needs-info', ask: 'question' }],
     ['a request for more with no way of asking', { verdict: 'needs-info' }],
+    [
+      'words with no way of asking',
+      { verdict: 'needs-info', what: 'sound', proposal: 'A bell.', options: ['A robin', 'A wren'] },
+    ],
     ['a decline without a reason', { verdict: 'decline' }],
   ] as const)('has no reply for %s', (_why, change) => {
     expect(decisionReply(vote('claude', change as Partial<Vote>), 'holly', SITE)).toBeUndefined();
