@@ -24,8 +24,10 @@ Some of the rules live in the repository's settings, not its code:
   policy nothing can merge
   ([ADR 0083](docs/adr/0083-pull-request-target-by-policy.md)).
   [`.github/actions-policy.json`](.github/actions-policy.json) is its record.
-  To change it, change that file in a pull request, then apply it before
-  merging:
+  To change it, change that file in a pull request, and apply it at the right
+  moment: before merging when the change adds a workflow or an event, so the
+  new trigger can start, and after merging when it takes one away, so `main`'s
+  workflows never declare an event the policy has stopped allowing.
 
   ```sh
   gh api repos/{owner}/{repo}/actions/policies --jq '.policies[] | {id, name}'

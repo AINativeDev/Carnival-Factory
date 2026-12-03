@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { checkoutProblems, triggersOf } from './workflow-triggers.ts';
 
 /**
  * The repository's Actions policy, as .github/actions-policy.json records it
@@ -20,22 +21,11 @@ const policy = JSON.parse(readFileSync(join(root, '.github/actions-policy.json')
 const covered = policy.conditions.workflow_path.include;
 const allowed = policy.rules.flatMap((rule) => rule.parameters.allowed_events ?? []);
 
-/** A workflow's text without its comment lines: what it runs, not what it says. */
-const code = (text: string) =>
-  text
-    .split('\n')
-    .filter((line) => !line.trim().startsWith('#'))
-    .join('\n');
-/** The events a workflow starts on: the keys of its `on:` block. */
-function eventsOf(text: string): string[] {
-  const block = /^on:\n((?: .*\n|\n)+)/m.exec(text)?.[1] ?? '';
-  return [...block.matchAll(/^ {2}([a-z_]+):/gm)].map(([, event = '']) => event);
-}
 const workflows = readdirSync(dir)
   .filter((name) => /\.ya?ml$/.test(name))
   .map((name) => {
-    const text = code(readFileSync(join(dir, name), 'utf8'));
-    return { path: `.github/workflows/${name}`, text, events: eventsOf(text) };
+    const text = readFileSync(join(dir, name), 'utf8');
+    return { path: `.github/workflows/${name}`, text, events: triggersOf(text) };
   });
 const onTarget = workflows.filter(({ events }) => events.includes('pull_request_target'));
 
@@ -48,9 +38,14 @@ describe('the Actions policy', () => {
     expect(allowed).toContain('pull_request_target');
   });
 
-  it('reads every workflow’s events', () => {
+  it('reads every workflow’s events, each written the one way the check can read', () => {
     expect(workflows.length).toBeGreaterThan(10);
     for (const { path, events } of workflows) expect(events.length, path).toBeGreaterThan(0);
+  });
+
+  it('finds the event named nowhere in a workflow that doesn’t start on it', () => {
+    const others = workflows.filter(({ events }) => !events.includes('pull_request_target'));
+    for (const { path, text } of others) expect(text, path).not.toContain('pull_request_target');
   });
 
   it('covers exactly the workflows that start on pull_request_target', () => {
@@ -64,20 +59,11 @@ describe('the Actions policy', () => {
 });
 
 describe('a workflow that starts on pull_request_target', () => {
-  it('never checks out the pull request’s code: it runs the default branch’s own', () => {
-    for (const { path, text } of onTarget) {
-      for (const [, ref = ''] of text.matchAll(/^\s+ref: (.*)$/gm))
-        expect(ref, path).toBe('${{ github.event.repository.default_branch }}');
-      expect(text, path).not.toContain('allow-unsafe-pr-checkout');
-      expect(text, path).not.toMatch(/refs\/pull\//);
-    }
+  it('checks out only this repository’s default branch, by name, and keeps its token out', () => {
+    for (const { path, text } of onTarget) expect(checkoutProblems(text), path).toEqual([]);
   });
 
-  it('keeps the token out of every checkout it makes', () => {
-    for (const { path, text } of onTarget) {
-      const checkouts = text.split(/uses: actions\/checkout@/).slice(1);
-      for (const checkout of checkouts)
-        expect(checkout.split(/\n\s+- /)[0], path).toContain('persist-credentials: false');
-    }
+  it('never fetches a pull request’s code another way', () => {
+    for (const { path, text } of onTarget) expect(text, path).not.toMatch(/refs\/pull\//);
   });
 });
