@@ -12,7 +12,13 @@ describe('robinAt', () => {
   });
 
   it('comes back the same way each cycle, from the time alone', () => {
-    expect(robinAt(100, 1.3)).toEqual(robinAt(100, 1.3 + ROBIN_CYCLE * 2));
+    const first = robinAt(100, 1.3);
+    const again = robinAt(100, 1.3 + ROBIN_CYCLE * 2);
+    expect(again?.heading).toBe(first?.heading);
+    expect(again?.x).toBeCloseTo(first?.x ?? Number.NaN);
+    expect(again?.y).toBeCloseTo(first?.y ?? Number.NaN);
+    expect(again?.lift).toBeCloseTo(first?.lift ?? Number.NaN);
+    expect(again?.seconds).toBeCloseTo(first?.seconds ?? Number.NaN);
   });
 
   it('crosses the whole bottom edge, from one side to the other', () => {
@@ -53,7 +59,7 @@ describe('robinAt', () => {
 });
 
 describe('robinLook', () => {
-  const robin = { x: 50, y: 88, lift: 0, heading: 1 as const };
+  const robin = { x: 50, y: 88, lift: 0, heading: 1 as const, seconds: 1 };
 
   it('looks where it is going while nobody is near', () => {
     expect(robinLook(robin, 100)).toEqual({ facing: 1, tilt: 0 });
