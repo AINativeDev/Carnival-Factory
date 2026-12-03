@@ -1,0 +1,34 @@
+{
+  "name": "Workflows that may run on pull_request_target",
+  "enforcement": "active",
+  "conditions": {
+    "workflow_path": {
+      "include": [
+        ".github/workflows/auto-merge-booths.yml",
+        ".github/workflows/booth-ownership.yml",
+        ".github/workflows/outside-pull-requests.yml",
+        ".github/workflows/pages.yml",
+        ".github/workflows/request-progress.yml"
+      ],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "restrict_action_events",
+      "parameters": {
+        "allowed_events": [
+          "check_run",
+          "issue_comment",
+          "issues",
+          "pull_request_target",
+          "push",
+          "schedule",
+          "status",
+          "workflow_dispatch",
+          "workflow_run"
+        ]
+      }
+    }
+  ]
+}
