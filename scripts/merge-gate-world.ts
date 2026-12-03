@@ -99,6 +99,14 @@ export function mergeableBooth(): Routes {
     [`GET commits/${SHA}/check-runs`]: {
       check_runs: ['check', 'ownership', 'build', 'smoke'].map(check),
     },
+    [`GET commits/${SHA}/statuses`]: [
+      {
+        context: 'code/snyk (Tessl)',
+        state: 'success',
+        created_at: minutesAgo(8),
+        creator: { id: 11242848 },
+      },
+    ],
     'GET pulls/7/reviews': [review(true)],
     'GET issues/7/events': [],
     'GET issues/7/comments': [riskComment('low-risk')],

@@ -7,6 +7,22 @@ import { watch } from './support/carnival';
  * page's clock is moved on rather than waited out, so the test stays quick.
  */
 
+/**
+ * The page's clock reaches every square's frame too, and a jump fires each
+ * frame's 1 s watchdog (src/northpole/frame.ts) and the map's 2 s one
+ * (sandbox-messages.ts) on any drawing still in flight in its worker, which runs
+ * on real time. A square stopped that way hasn't hung, so this spec leaves out
+ * the whole console line sandbox-run.ts writes for those two verdicts, and still
+ * fails on anything else; squares-play.spec.ts holds every square to them
+ * without a clock.
+ */
+const JUMPED_WATCHDOG =
+  /^console error: The (booth|attraction|level) \S+ failed: (It took over \d+ ms to (load|draw a frame), so it was stopped|it stopped answering)$/;
+
+/** What went wrong besides what the clock's jump set off. */
+const besidesTheJump = (problems: string[]) =>
+  problems.filter((problem) => !JUMPED_WATCHDOG.test(problem));
+
 /** Opens the map at jedi4ever's booth, goes in with E, lingers, and comes back out. */
 async function enjoyABooth(page: import('@playwright/test').Page) {
   await page.clock.install();
@@ -36,7 +52,7 @@ test('after a booth enjoyed, the map nudges once towards a free spot, and Show m
   await nudge.getByRole('button', { name: 'Show me →' }).click();
   await expect(nudge).toHaveCount(0);
   await expect(page.locator('.map-canvas')).toBeFocused();
-  expect(problems).toEqual([]);
+  expect(besidesTheJump(problems)).toEqual([]);
 });
 
 test('Not now closes the nudge for good', async ({ page }) => {

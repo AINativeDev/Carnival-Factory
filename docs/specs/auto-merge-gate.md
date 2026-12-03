@@ -65,7 +65,18 @@ scripts/auto-merge-booths-needs-human.test.ts):
    counts only when no run of that name ran (enforced by:
    .github/workflows/ci.yml, booth-ownership.yml, preview-build.yml,
    scripts/merge-gate-facts.ts, scripts/merge-gate-round.test.ts).
-6. **Code review approves** (soft): the latest `tessl-reviewer[bot]` review
+6. **Security scan** (hard): Snyk's scan of the change's code, the commit
+   status `code/snyk (Tessl)` on the head commit, says success. Only the
+   latest report from the account Snyk's GitHub connection reports as, matched
+   by numeric id, counts: anyone who may write a status can use the name. A
+   report still pending, or none yet, waits; a failure sends the pull request
+   to a person, since nothing here can fix a finding and try again, and so
+   does a scan that could not finish, which the step says apart from a finding.
+   The gate's job may read commit statuses, and Snyk's result wakes it
+   ([ADR 0081](../adr/0081-the-gate-waits-for-the-security-scan.md); enforced
+   by: scripts/merge-gate-facts.ts, scripts/merge-gate-facts.test.ts,
+   scripts/booth-gate-steps.test.ts).
+7. **Code review approves** (soft): the latest `tessl-reviewer[bot]` review
    with a result, on the head commit, says `approved=true` (enforced by:
    Tessl Code Review, .tessl-code-review.yml). The step relies on the
    repository's Code Review settings in the Tessl web app: the trigger policy
@@ -77,10 +88,10 @@ scripts/auto-merge-booths-needs-human.test.ts):
    carries. Pushes close together get one review, of the latest head. A
    draft is reviewed only on request unless **Review draft pull requests** is
    on; the factory opens none, so that setting can stay off.
-7. **Risk and taste check** (hard): the verdict comment by `tessl-app[bot]`
+8. **Risk and taste check** (hard): the verdict comment by `tessl-app[bot]`
    for this exact sha says `low-risk` (enforced by: assess-booth-risk skill,
    tessl.json).
-8. **No one has asked to hold it** (hard): no `needs-human` label.
+9. **No one has asked to hold it** (hard): no `needs-human` label.
 
 A person's booth changes merge one after another as each passes, with no
 waiting time between them ([ADR 0052](../adr/0052-no-hourly-limit.md)).

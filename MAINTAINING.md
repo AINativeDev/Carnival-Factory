@@ -18,6 +18,24 @@ Some of the rules live in the repository's settings, not its code:
 - **Settings → Actions → General** requires approval for workflows from all
   outside contributors, not only first-time ones, and the workflow token is
   read-only by default.
+- **Settings → Actions → Policies** has one policy, "Workflows that may run on
+  pull_request_target". GitHub blocks that event on public repositories
+  without one, and the **ownership** check starts on it, so without the
+  policy nothing can merge
+  ([ADR 0083](docs/adr/0083-pull-request-target-by-policy.md)).
+  [`.github/actions-policy.json`](.github/actions-policy.json) is its record.
+  To change it, change that file in a pull request, and apply it at the right
+  moment: before merging when the change adds a workflow or an event, so the
+  new trigger can start, and after merging when it takes one away, so `main`'s
+  workflows never declare an event the policy has stopped allowing.
+
+  ```sh
+  gh api repos/{owner}/{repo}/actions/policies --jq '.policies[] | {id, name}'
+  gh api -X PUT repos/{owner}/{repo}/actions/policies/<id> --input .github/actions-policy.json
+  ```
+
+  On a copy of this repository with no policy yet, create it with `-X POST`
+  to `repos/{owner}/{repo}/actions/policies`.
 
 Booth changes that pass every check merge on their own, through the auto-merge
 gate. Anything in doubt gets the `needs-human` label and waits for a

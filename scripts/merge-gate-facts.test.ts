@@ -38,6 +38,7 @@ describe('gatherFacts', () => {
       codeProblems: [],
       textFindings: [],
       checks: { check: 'success', ownership: 'success', build: 'success', smoke: 'success' },
+      scan: 'success',
       review: 'approved',
       risk: 'low-risk',
       labels: [],
