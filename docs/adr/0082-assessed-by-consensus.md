@@ -34,8 +34,10 @@ needs access to issues and no model.
   `scripts/assessors.json`. A vote names its issue, its assessor, the
   fingerprint of the request it read, and the time, all under the signature.
 - **A vote is for the request as its assessor read it.** The fingerprint
-  covers the title, the body and the request's thread: the author's comments
-  and the factory's own replies, and nobody else's. The read command prints
+  covers the title, the body and the request's thread: the factory's own
+  replies and what the author has said since the first of them, and nobody
+  else's. Before the factory has asked anything, the request is its title
+  and body, which is also when a comment starts no new assessment. The read command prints
   it and the assessor hands it back, so a request that changes while it is
   being read gets no vote on what nobody assessed. Every reply the factory
   posts changes the fingerprint, so a vote counts for one round and can't be

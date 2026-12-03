@@ -37,7 +37,11 @@ export interface RequestIssue {
   isPull: boolean;
   /** When anything on the issue last changed. */
   updatedAt: string;
-  /** The author's comments and the factory's replies, oldest first. Nobody else's. */
+  /**
+   * The factory's replies and the author's comments from the factory's first
+   * reply on, oldest first. Nobody else's, and nothing the author said before
+   * the factory asked: until then the request is its title and body.
+   */
   thread: readonly ThreadEntry[];
 }
 
@@ -57,16 +61,20 @@ export const labelOf = (kind: 'booth' | 'level') => LABEL[kind];
  * A request from the API's issue and its comments. People are told apart by
  * numeric id: the author's comments are the author's, and a reply is the
  * factory's only when GitHub Actions' own bot wrote it and it starts with the
- * decision's marker.
+ * decision's marker. The thread starts at the factory's first reply: a
+ * comment of the author's counts once the factory has asked something, which
+ * is also when a comment starts a new assessment (tessl.json).
  */
 export function requestIssue(issue: ApiIssue, comments: readonly ApiComment[]): RequestIssue {
-  const thread = comments.flatMap(({ id, body, user }): ThreadEntry[] => {
+  const said = comments.flatMap(({ id, body, user }): ThreadEntry[] => {
     const text = body ?? '';
     if (user?.id === issue.user.id) return [{ id, by: 'author', body: text }];
     return user?.id === ACTIONS_BOT && text.startsWith(DECISION_MARKER)
       ? [{ id, by: 'factory', body: text }]
       : [];
   });
+  const asked = said.findIndex(({ by }) => by === 'factory');
+  const thread = asked === -1 ? [] : said.slice(asked);
   return {
     title: issue.title,
     body: issue.body,
@@ -91,7 +99,9 @@ export const requestFingerprint = (issue: RequestIssue) =>
  */
 export function answered(issue: RequestIssue): boolean {
   const last = issue.thread.map(({ by }) => by).lastIndexOf('factory');
-  const asked = askedAbout(issue.thread[last]?.body ?? '');
+  // Only a reply of the factory's says what was asked about: an author can write the same line.
+  const question = issue.thread.filter(({ by }) => by === 'factory').at(-1);
+  const asked = question === undefined ? undefined : askedAbout(question.body);
   if (asked === undefined) return false;
   const before = fingerprint(issue.title, issue.body ?? '', issue.thread.slice(0, last));
   return last < issue.thread.length - 1 || before !== asked;

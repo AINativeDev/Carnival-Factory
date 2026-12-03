@@ -108,9 +108,9 @@ they agree on, and the factory builds the accepted ones.
   write access: `welcome-feedback`, `follow-ticket-changes` and `implement`
   (enforced by: scripts/tessl-json.test.ts, scripts/tessl-assessors.test.ts).
 - An assessor reads a request with `scripts/assessment-read.ts`, which shows
-  it the issue and the request's thread (the author's comments and the
-  factory's own replies, told apart by numeric id, and nobody else's) with a
-  fingerprint of exactly that. `scripts/assessment-cast.ts` casts its vote
+  it the issue and the request's thread (the factory's own replies and what
+  the author has said since the first of them, told apart by numeric id, and
+  nobody else's) with a fingerprint of exactly that. `scripts/assessment-cast.ts` casts its vote
   only while the request still reads as it did under that fingerprint
   (enforced by: scripts/assessment-request.test.ts,
   scripts/assessment-read.test.ts, scripts/assessment-cast.test.ts).

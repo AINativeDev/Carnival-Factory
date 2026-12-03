@@ -70,7 +70,7 @@ export function github(issue: RequestIssue | undefined, votes: CastVote[], open:
     label: (n, add, remove) =>
       did.push(`label #${String(n)} +${add.join(',')} -${remove.join(',')}`),
     comment: (n, body) =>
-      did.push(`comment #${String(n)} ${(body.split('\n')[1] ?? '').slice(0, 30)}`),
+      did.push(`comment #${String(n)} ${body.split('\n').slice(1, 2).join('').slice(0, 30)}`),
     close: (n) => did.push(`close #${String(n)}`),
     dropVotes: (n) => did.push(`drop #${String(n)}`),
     started: (n) => did.push(`started #${String(n)}`),

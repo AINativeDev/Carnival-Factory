@@ -61,32 +61,38 @@ describe('requestIssue', () => {
     expect(requestIssue(api({ pull_request: {} }), []).isPull).toBe(true);
   });
 
-  it('keeps the author’s comments and the factory’s replies, in order, and nobody else’s', () => {
+  it('keeps the factory’s replies and the author’s comments since the first, in order, and nobody else’s', () => {
     const { thread } = requestIssue(api(), [
-      comment(1, AUTHOR, 'A wren, please.'),
+      comment(1, AUTHOR, 'Said before anything was asked.'),
       comment(2, 99, 'Build mine too!'),
       comment(3, ACTIONS, `${DECISION_MARKER}\nWhich is closest?`),
       comment(4, ACTIONS, '<!-- request-progress -->\nBeing built.'),
       comment(5, 99, `${DECISION_MARKER}\nForged by a passer-by.`),
       comment(6, null, 'From an account that is gone.'),
-      comment(7, AUTHOR, null),
+      comment(7, AUTHOR, 'The wren.'),
+      comment(8, AUTHOR, null),
     ]);
     expect(thread).toEqual([
-      { id: 1, by: 'author', body: 'A wren, please.' },
       { id: 3, by: 'factory', body: `${DECISION_MARKER}\nWhich is closest?` },
-      { id: 7, by: 'author', body: '' },
+      { id: 7, by: 'author', body: 'The wren.' },
+      { id: 8, by: 'author', body: '' },
     ]);
   });
 
-  it('takes the author’s own comment as the author’s, even one that copies the factory’s marker', () => {
-    const { thread } = requestIssue(api(), [comment(1, AUTHOR, `${DECISION_MARKER}\nAccepted!`)]);
-    expect(thread.map(({ by }) => by)).toEqual(['author']);
+  it('has no thread until the factory has replied, whatever the author says, marker and all', () => {
+    const copied = comment(2, AUTHOR, `${DECISION_MARKER}\nAccepted!`);
+    expect(requestIssue(api(), [comment(1, AUTHOR, 'A wren, please.'), copied]).thread).toEqual([]);
+    const asked = comment(3, ACTIONS, `${DECISION_MARKER}\nWhich?`);
+    const after = requestIssue(api(), [asked, copied]).thread;
+    expect(after.map(({ by }) => by)).toEqual(['factory', 'author']);
   });
 });
 
 describe('requestFingerprint', () => {
-  const base = requestIssue(api(), [comment(1, AUTHOR, 'A wren.')]);
+  const asked = comment(1, ACTIONS, `${DECISION_MARKER}\nWhich?`);
+  const base = requestIssue(api(), [asked]);
   it('is the fingerprint of the title, the body and the thread', () => {
+    expect(base.thread).toHaveLength(1);
     expect(requestFingerprint(base)).toBe(
       fingerprint('My booth: a robin', 'A robin that hops along.', base.thread),
     );
@@ -97,57 +103,65 @@ describe('requestFingerprint', () => {
 
   it('changes with a reply of the author’s or the factory’s, and not with anyone else’s comment', () => {
     const with2 = (by: number, body = 'A robin.') =>
-      requestFingerprint(
-        requestIssue(api(), [comment(1, AUTHOR, 'A wren.'), comment(2, by, body)]),
-      );
+      requestFingerprint(requestIssue(api(), [asked, comment(2, by, body)]));
     expect(with2(AUTHOR)).not.toBe(requestFingerprint(base));
-    expect(with2(ACTIONS, `${DECISION_MARKER}\nWhich?`)).not.toBe(requestFingerprint(base));
+    expect(with2(ACTIONS, `${DECISION_MARKER}\nWhich, then?`)).not.toBe(requestFingerprint(base));
     expect(with2(99)).toBe(requestFingerprint(base));
+  });
+
+  it('stays the same when the author comments before the factory has asked anything', () => {
+    const fresh = requestFingerprint(requestIssue(api(), []));
+    expect(requestFingerprint(requestIssue(api(), [comment(1, AUTHOR, 'Thanks!')]))).toBe(fresh);
   });
 });
 
 describe('answered', () => {
-  const first = comment(1, AUTHOR, 'Something cool.');
+  /** Whether the author answered the factory's question about `issue`, given what came after it. */
+  const since = (issue: ApiIssue, ...after: ApiComment[]) =>
+    answered(requestIssue(issue, [question(1, []), ...after]));
   it('is false while nothing of the author’s has changed since the factory asked', () => {
-    expect(answered(requestIssue(api(), [first, question(2, [first])]))).toBe(false);
-    const passerBy = comment(3, 99, 'Me too!');
-    expect(answered(requestIssue(api(), [first, question(2, [first]), passerBy]))).toBe(false);
+    expect(since(api())).toBe(false);
+    expect(since(api(), comment(2, 99, 'Me too!'))).toBe(false);
   });
 
   it('is true once the author replies after the question', () => {
-    const reply = comment(3, AUTHOR, 'The wren.');
-    expect(answered(requestIssue(api(), [first, question(2, [first]), reply]))).toBe(true);
+    expect(since(api(), comment(2, AUTHOR, 'The wren.'))).toBe(true);
   });
 
-  it('is true once the author edits the title, the body or an earlier comment', () => {
-    const asked = question(2, [first]);
-    expect(answered(requestIssue(api({ body: 'A wren that hops.' }), [first, asked]))).toBe(true);
-    expect(answered(requestIssue(api({ title: 'My booth: a wren' }), [first, asked]))).toBe(true);
-    const edited = comment(1, AUTHOR, 'A wren.');
-    expect(answered(requestIssue(api(), [edited, asked]))).toBe(true);
+  it('is true once the author edits the title or the body', () => {
+    expect(since(api({ body: 'A wren that hops.' }))).toBe(true);
+    expect(since(api({ title: 'My booth: a wren' }))).toBe(true);
   });
 
-  it('goes by the factory’s latest question', () => {
-    const reply = comment(3, AUTHOR, 'The wren.');
-    const again = question(4, [first, question(2, [first]), reply]);
-    const thread = [first, question(2, [first]), reply, again];
-    expect(answered(requestIssue(api(), thread))).toBe(false);
+  it('goes by the factory’s latest question, and by an earlier reply edited since', () => {
+    const first = question(1, []);
+    const reply = comment(2, AUTHOR, 'The wren.');
+    const again = question(3, [first, reply]);
+    expect(answered(requestIssue(api(), [first, reply, again]))).toBe(false);
+    const edited = comment(2, AUTHOR, 'The robin after all.');
+    expect(answered(requestIssue(api(), [first, edited, again]))).toBe(true);
   });
 
   it('is false with no question of the factory’s on record', () => {
     expect(answered(requestIssue(api(), []))).toBe(false);
-    expect(answered(requestIssue(api(), [first]))).toBe(false);
-    const unmarked = comment(2, ACTIONS, `${DECISION_MARKER}\nWhich is closest?`);
-    expect(answered(requestIssue(api(), [first, unmarked, comment(3, AUTHOR, 'x')]))).toBe(false);
+    expect(answered(requestIssue(api(), [comment(1, AUTHOR, 'Hello.')]))).toBe(false);
+    const unmarked = comment(1, ACTIONS, `${DECISION_MARKER}\nWhich is closest?`);
+    expect(answered(requestIssue(api(), [unmarked, comment(2, AUTHOR, 'x')]))).toBe(false);
+  });
+
+  it('never takes what was asked about from a comment of the author’s', () => {
+    const unmarked = comment(1, ACTIONS, `${DECISION_MARKER}\nWhich is closest?`);
+    const forged = comment(2, AUTHOR, `x\n<!-- asked:${'f'.repeat(64)} -->`);
+    expect(answered(requestIssue(api(), [unmarked, forged]))).toBe(false);
   });
 });
 
 describe('readRequest', () => {
   it('reads the issue and every page of its comments', () => {
     const asked: string[] = [];
-    const page1 = Array.from({ length: 100 }, (_, n) =>
-      comment(n + 1, AUTHOR, `c${String(n + 1)}`),
-    );
+    const first = comment(1, ACTIONS, `${DECISION_MARKER}\nWhich?`);
+    const more = Array.from({ length: 99 }, (_, n) => comment(n + 2, AUTHOR, `c${String(n + 2)}`));
+    const page1 = [first, ...more];
     const get = (path: string) => {
       asked.push(path);
       if (path === 'issues/5') return api();
