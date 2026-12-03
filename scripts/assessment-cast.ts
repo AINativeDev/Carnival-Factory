@@ -7,9 +7,10 @@
  * their own, `assess/<issue>/<assessor>-<time>`, which wakes the workflow that
  * settles the request (scripts/assessment-apply.ts).
  *
- * Run as `node scripts/assessment-cast.ts < decision.json`, with
- * GITHUB_ISSUE_NUMBER, ASSESSOR and ASSESSOR_KEY set. The decision comes on
- * standard input, never as a path, so the script opens no file a caller names.
+ * Run as `node scripts/assessment-cast.ts <issue number> < decision.json`,
+ * in an assessor's environment, which sets ASSESSOR and ASSESSOR_KEY. The
+ * decision comes on standard input, never as a path, so the script opens no
+ * file a caller names.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -73,13 +74,12 @@ export function ballot(
 
 /* v8 ignore start -- the command line: GitHub, through gh */
 if (process.argv[1]?.endsWith('assessment-cast.ts')) {
-  const {
-    GITHUB_ISSUE_NUMBER: number = '',
-    ASSESSOR: assessor = '',
-    ASSESSOR_KEY: secret,
-  } = process.env;
+  const number = process.argv[2] ?? '';
+  const { ASSESSOR: assessor = '', ASSESSOR_KEY: secret } = process.env;
   if (!/^\d+$/.test(number) || !/^[a-z0-9-]+$/.test(assessor) || !secret)
-    throw new Error('Set GITHUB_ISSUE_NUMBER, ASSESSOR and ASSESSOR_KEY to cast a vote.');
+    throw new Error(
+      'Usage: assessment-cast.ts <issue number> < decision.json, with ASSESSOR and ASSESSOR_KEY set',
+    );
   // gh fills {owner} and {repo} from the checkout this runs in.
   const repo = 'repos/{owner}/{repo}';
   const gh = (path: string, body?: unknown) =>

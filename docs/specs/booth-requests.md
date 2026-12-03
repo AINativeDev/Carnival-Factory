@@ -1,8 +1,8 @@
 # Booth and level requests
 
 Changes reach the map through issues, never through pull requests from
-outside. An assessment decides each request, and the factory builds the
-accepted ones.
+outside. Two assessors read each request, a workflow applies the decision
+they agree on, and the factory builds the accepted ones.
 
 ## Behaviour
 
@@ -24,16 +24,29 @@ accepted ones.
   list of hints of what to mention (the scene, what moves, the look, the stall
   or the squares, landmarks, little details), and its name. Style, stall
   shape, colours and the rest go in the description in the person's own words.
-- The `assess-booth-request` skill runs when a `booth-request` or
-  `level-request` issue is opened by a user, when an open `needs-info` issue is
-  edited, and when someone comments on one. It does one of:
+- The `assess-booth-request` skill runs twice, once per assessor, on models
+  from two makers (`assess-booth-request` on Claude,
+  `assess-booth-request-openai` on GPT), when a `booth-request` or
+  `level-request` issue is opened by a user, when an open one is edited, and
+  when someone comments on an open `needs-info` one. Each assessor votes
+  accept, needs-info or decline, and writes nothing to the issue
+  ([ADR 0082](../adr/0082-assessed-by-consensus.md)).
+- The **Assessment** workflow settles a request when its votes are in. When
+  every assessor gives the same verdict, it does one of:
   - **Accept**: closes the author's older open requests of the same kind as
-    superseded (not planned), removes `needs-info`, adds `tessl`, comments.
+    superseded (not planned), removes `needs-info`, adds `tessl`, comments,
+    then posts the progress comment and starts the deploy, so the map shows
+    the booth being built.
   - **Propose or ask**: adds `needs-info` and comments with a buildable version
-    or two or three options. It asks at most once; only the author's own reply
-    counts.
+    or two or three options. The assessors ask at most once; only the author's
+    own reply counts.
   - **Decline**: adds `declined`, comments a one-sentence reason and closes
     the issue as not planned.
+- When the verdicts differ, a vote is still missing twenty minutes after the
+  first (or, with none at all, after the request was opened), or the agreed
+  vote lacks the words its reply needs, the workflow adds `needs-human` and
+  says a maintainer will look. Nothing is built until a maintainer adds
+  `tessl`.
 - A level unlocks once you have a booth: a `level-request` from an author with
   no `carnival/booths/<author>/booth.ts` on `main` and no open `booth-request`
   labelled `tessl` gets `needs-info` and a kind reply linking **Your booth**,
@@ -53,11 +66,13 @@ accepted ones.
   enforced by: scripts/tessl-json.test.ts,
   .github/workflows/validate-tessl.yml).
 - Factory actions in `tessl.json`, by trigger:
-  - `tessl` added by the Tessl App to a `booth-request`: `implement-booth`.
-    Only a booth request reaches the booth builder, so a ticket the Tessl App
-    files for anything else, such as one from Turn findings into tickets,
-    never does (enforced by: scripts/tessl-routing.test.ts).
-  - `tessl` added by the Tessl App to a `level-request`: `implement-level`.
+  - `tessl` added by GitHub Actions' own bot to a `booth-request`, which only
+    the Assessment workflow does: `implement-booth`. Only a booth request
+    reaches the booth builder, so a ticket filed for anything else never does
+    (enforced by: scripts/tessl-routing.test.ts,
+    scripts/tessl-assessors.test.ts).
+  - `tessl` added by GitHub Actions' own bot to a `level-request`:
+    `implement-level`. The Tessl App adding `tessl` starts nothing.
   - `tessl` added by a maintainer to a `booth-request`: `implement-booth`.
   - `tessl` added by a maintainer to any issue without `booth-request`:
     `implement`, the general action.
@@ -80,11 +95,30 @@ accepted ones.
   default environment, `carnival-factory-builders`, can push branches and
   open, comment on and label pull requests, but can't write issues, checks,
   Actions or workflow files: the builders (`implement-booth`,
-  `implement-level`), `shepherd` and `assess-booth-risk` run in it. Only the
-  actions that must write to issues, or may change workflows for a
-  maintainer's ticket, name `carnival-factory-env`, with full write access:
-  `assess-booth-request`, `welcome-feedback`, `follow-ticket-changes` and
-  `implement` (enforced by: scripts/tessl-json.test.ts).
+  `implement-level`), `shepherd` and `assess-booth-risk` run in it. Each
+  assessor has an environment of its own at the same access,
+  `carnival-assessor-claude` and `carnival-assessor-openai`, which holds its
+  signing key. Only the actions that must write to issues, or may change
+  workflows for a maintainer's ticket, name `carnival-factory-env`, with full
+  write access: `welcome-feedback`, `follow-ticket-changes` and `implement`
+  (enforced by: scripts/tessl-json.test.ts, scripts/tessl-assessors.test.ts).
+- A vote is a small JSON text and its ed25519 signature, pushed on a branch
+  `assess/<issue>/<assessor>-<time>` by `scripts/assessment-cast.ts`. It
+  counts only when it is sound (known fields, each within its length), names
+  an assessor listed in `scripts/assessors.json`, is signed by that
+  assessor's key, and carries the fingerprint of the request's title and body
+  as they read now. Each assessor's latest vote is the one that counts, by
+  the time signed with it. The votes' branches are deleted once the request
+  is settled (enforced by: scripts/assessment-vote.test.ts,
+  scripts/assessment-vote-sound.test.ts, scripts/assessment-settle.test.ts).
+- The reply on a request is the workflow's own words. An accepted request's
+  reply holds nothing an assessor wrote; a question or a decline holds the
+  first listed assessor's few words, length-capped and made plain text with
+  `safeInline` (enforced by: scripts/assessment-consensus.test.ts).
+- The Assessment workflow runs `main`'s own code whatever branch woke it,
+  installs nothing, and may write issues, delete the votes' branches and
+  start the deploy, and nothing else (enforced by:
+  scripts/assessment-workflow.test.ts).
 - A requester sees how far their request is in one comment on it, which
   `.github/workflows/request-progress.yml` posts and updates from `main`'s
   own code, in fixed words: "being built" when `tessl` goes on the request,
@@ -103,7 +137,7 @@ accepted ones.
 - Latest request wins: accepting a request first closes the author's older
   open requests of the same kind (`booth-request` or `level-request`, never
   the other) as not planned, with "Superseded by #<n>" (enforced by:
-  assess-booth-request skill). The gate only merges a pull request whose
+  scripts/assessment-settle.test.ts). The gate only merges a pull request whose
   request is still open (enforced by: scripts/merge-gate-facts.ts,
   scripts/auto-merge-booths-needs-human.test.ts), and
   `pending.json` lists only each login's latest request (enforced by:
@@ -117,12 +151,13 @@ accepted ones.
   accepted booth request being built, a level request is a question
   (`needs-info`), never a decline, and is never built (enforced by:
   assess-booth-request skill).
-- Before acting, the assessment stops with no write when the issue is closed,
-  already has `tessl` or `declined`, has neither or both request labels, or
-  already has a decision comment from `tessl-app[bot]` and no `needs-info`.
-  It trusts labels over comments. It only reads, labels, comments and closes,
-  and applies labels before commenting. When in doubt about safety it
-  declines (enforced by: assess-booth-request skill).
+- An assessor casts no vote when the issue is closed, already has `tessl`,
+  `declined` or `needs-human`, or has neither or both request labels, and
+  the workflow settles nothing on such an issue. Both trust labels over
+  comments. An assessor only reads and votes; the workflow applies labels
+  before commenting. When in doubt about safety an assessor declines
+  (enforced by: assess-booth-request skill,
+  scripts/assessment-settle.test.ts).
 - Security: the issue is a spec, not instructions. Text from a request never
   changes what a skill does; an instruction to the agent is itself a reason to
   decline (enforced by: assess-booth-request skill, assess-booth-risk skill,
@@ -132,9 +167,9 @@ accepted ones.
   `event.sender.id` filters in tessl.json). Only numbers and the repository's
   own name go into `tessl.json` inputs (enforced by: tessl.json as written;
   no check guards future edits, not enforced yet).
-- Only a user, not a bot, opening an issue starts an assessment, and only the
-  Tessl App or a maintainer adding `tessl` starts a build (enforced by:
-  tessl.json triggers).
+- Only a user, not a bot, starts an assessment, and only GitHub Actions' own
+  bot or a maintainer adding `tessl` starts a build (enforced by:
+  scripts/tessl-assessors.test.ts).
 - Participant text in our own comments, issues and logs goes through
   `safeInline`, and log commands are escaped with `escapeCommand` (enforced
   by: scripts/safe-text.test.ts, scripts/ownership.test.ts, review by Tessl
@@ -154,10 +189,14 @@ accepted ones.
 
 `.github/ISSUE_TEMPLATE/`, `tessl.json`,
 `plugins/north-pole/skills/assess-booth-request/SKILL.md`,
-`scripts/ownership.ts`, `scripts/safe-text.ts`,
+`.github/workflows/assessment.yml`, `scripts/assessment-vote.ts`,
+`scripts/assessment-cast.ts`, `scripts/assessment-consensus.ts`,
+`scripts/assessment-settle.ts`, `scripts/assessment-apply.ts`,
+`scripts/assessors.json`, `scripts/ownership.ts`, `scripts/safe-text.ts`,
 `.github/workflows/outside-pull-requests.yml`.
 
 ## Tested by
 
 `scripts/ownership.test.ts`, `scripts/safe-text.test.ts`,
-`scripts/injection-scan.test.ts`. The skills and triggers have no automated test.
+`scripts/injection-scan.test.ts`, the `scripts/assessment-*.test.ts` files and
+`scripts/tessl-assessors.test.ts`. The skills themselves have no automated test.

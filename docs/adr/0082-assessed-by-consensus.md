@@ -1,0 +1,81 @@
+# 0082. A request is assessed by two models, and a workflow applies what they agree on
+
+- Status: Accepted
+- Date: 2026-12-03
+- Spec: [booth-requests.md](../specs/booth-requests.md)
+
+## Context
+
+The assessment is the first agent to read a stranger's request, and its
+decision starts a build. It ran as one model with full write access to GitHub,
+because Tessl has no access level that writes issues only
+([ADR 0080](0080-builders-with-less-access.md)). So one model, reading text
+anyone may write, both made the decision and held far more access than the
+decision needs.
+
+Two things can be separated here: who judges a request, and who writes the
+answer on the issue. Judging needs a model and no access. Writing the answer
+needs access to issues and no model.
+
+## Decision
+
+- **Two assessors.** Every request is read by two models from different
+  makers, under the same skill and rules: `assess-booth-request` on Claude and
+  `assess-booth-request-openai` on GPT. The same events start both.
+- **Assessors vote, and write nothing else.** Each runs in an environment of
+  its own, `carnival-assessor-claude` and `carnival-assessor-openai`, at
+  `pull-requests` access: it can't label, comment on or close an issue. It
+  hands in its decision with `scripts/assessment-cast.ts`, which pushes a
+  small vote on a branch of its own, `assess/<issue>/<assessor>-<time>`.
+- **A vote is signed.** Every agent acts on GitHub as the same bot, so a
+  branch alone doesn't say whose vote it is. Each assessor's environment holds
+  an ed25519 private key no other run has; the public keys are in
+  `scripts/assessors.json`. A vote names its issue, its assessor, the
+  fingerprint of the title and body it read, and the time, all under the
+  signature.
+- **A workflow applies the decision.** `.github/workflows/assessment.yml`
+  runs `scripts/assessment-apply.ts` from `main`'s own checkout, with GitHub
+  Actions' token. It checks each vote's signature and soundness, takes each
+  assessor's latest vote on the request as it reads now, and:
+  - when every assessor gives the same verdict, applies it: the labels, the
+    closing of older requests, and a reply in the factory's own fixed words.
+    The few words an assessor supplies (what can't be done, a proposal,
+    options, a reason) are length-capped and made plain text first;
+  - when the verdicts differ, when a vote is still missing twenty minutes
+    after the first, or when the agreed vote lacks the words its reply needs,
+    adds `needs-human` and says a maintainer will look. Nothing is built.
+- **The build starts on the workflow's label.** `implement-booth` and
+  `implement-level` start when GitHub Actions' own bot, by numeric id, adds
+  `tessl`. The Tessl App adding it no longer starts anything, so no agent can
+  start a build. A maintainer adding `tessl` to a booth request still does.
+- **Any edit of an open request is read again.** A vote counts only for the
+  text it fingerprinted, so an edit before the answer needs fresh votes.
+
+## Consequences
+
+- No agent that reads a request can write to an issue or start a build. To
+  get a request built by talking a model into it, both models must be talked
+  into the same verdict, each on its own.
+- An accepted request's reply holds nothing an agent wrote. A question or a
+  decline holds a few plain words from the first listed assessor, on the
+  requester's own issue.
+- When the author says yes to a proposal, both assessors judge the
+  proposal's text again as if it were the request: it was one assessor's
+  words.
+- A request costs two short runs, not one, and waits for the slower of the
+  two and the workflow: about two minutes in trials.
+- More requests reach a maintainer: every disagreement, and every run that
+  fails to vote. That is the intended direction of failure.
+- The workflow file of a pushed commit is the one a push runs, so
+  `assessment.yml` stays a thin shim that checks out `main` and runs `main`'s
+  script: an old copy of it can do nothing else.
+- A vote already cast can be pushed again by anything that may push a
+  branch. It can only repeat a decision both assessors signed for that
+  request as it still reads, and a request that has its answer is skipped.
+- Rotating a key means a new pair: the private half into the assessor's
+  Tessl environment, the public half into `scripts/assessors.json`.
+- `welcome-feedback`, `follow-ticket-changes` and `implement` still run with
+  full write access. They don't start builds from a stranger's request, but
+  they are the next to lower when Tessl has a level that writes issues only.
+- This replaces the part of [ADR 0080](0080-builders-with-less-access.md)
+  that left `assess-booth-request` in `carnival-factory-env`.
