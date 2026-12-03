@@ -276,6 +276,8 @@ scripts/
                             (plain functions)
   assessment-settle.ts      applying an agreed decision to the issue, or asking a
                             maintainer (plain functions)
+  assessment-branches.ts    reading the votes off the branches they are handed in on
+                            (plain functions)
   assessment-apply.ts       the Assessment workflow's command: settles every request
                             with votes waiting
   square-size.ts            the size budget for every square

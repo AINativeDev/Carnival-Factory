@@ -57,6 +57,21 @@ describe('settle, waiting', () => {
     expect(outcome(request(), [cast('claude'), other])).toBe('#5: waiting for openai');
   });
 
+  it('counts no vote dated ahead of its own clock, so one can’t hold a request back for good', () => {
+    const ahead = cast('claude', { at: minutesAgo(-6) });
+    expect(outcome(request(), [ahead, cast('openai')])).toBe('#5: waiting for claude');
+    expect(outcome(request({ updatedAt: minutesAgo(21) }), [ahead])).toBe(NONE);
+    // A little ahead is two clocks that differ, and counts.
+    expect(outcome(request(), [cast('claude', { at: minutesAgo(-5) }), cast('openai')])).toBe(
+      '#5: accept',
+    );
+    // Nor does a vote from the future outrank the same assessor's real one.
+    const real = cast('claude', { verdict: 'decline', reason: 'x' });
+    expect(outcome(request(), [ahead, real, cast('openai')])).toBe(
+      '#5: for a maintainer, the assessments differ',
+    );
+  });
+
   it('waits on the author for as long as they take to answer', () => {
     expect(outcome(asked({ updatedAt: minutesAgo(500) }), [])).toBe(WAITING);
   });

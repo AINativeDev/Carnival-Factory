@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { votedIssue } from './assessment-apply.ts';
+import { votedIssue } from './assessment-branches.ts';
 import { readVote, type Assessor } from './assessment-vote.ts';
 
 /**

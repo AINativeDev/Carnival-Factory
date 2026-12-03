@@ -41,8 +41,14 @@ export interface Vote {
 const LIMITS = { what: 160, proposal: 700, reason: 300, instead: 300, option: 200 } as const;
 const VERDICTS = ['accept', 'needs-info', 'decline'];
 const ASKS = ['proposal', 'question', 'booth-first'];
-/** A time as `Date.toISOString` writes it, so times sort as text. */
-const AT = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/;
+/**
+ * Whether a value is a moment as `Date.toISOString` writes it: a real one, in
+ * the one spelling, so times sort as text and settling can count from them.
+ */
+const isMoment = (value: unknown) =>
+  typeof value === 'string' &&
+  !Number.isNaN(Date.parse(value)) &&
+  new Date(value).toISOString() === value;
 const FIELDS = new Set([
   'issue',
   'assessor',
@@ -100,8 +106,7 @@ function parseVote(text: string): Vote | undefined {
     typeof vote.request === 'string' &&
     /^[0-9a-f]{64}$/.test(vote.request) &&
     (vote.kind === 'booth' || vote.kind === 'level') &&
-    typeof vote.at === 'string' &&
-    AT.test(vote.at) &&
+    isMoment(vote.at) &&
     VERDICTS.includes(vote.verdict as string) &&
     (vote.ask === undefined || ASKS.includes(vote.ask as string)) &&
     short(vote.what, LIMITS.what) &&

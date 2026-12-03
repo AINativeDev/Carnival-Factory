@@ -13,21 +13,9 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readRequest } from './assessment-request.ts';
-import { SETTLED, settle, type CastVote, type SettleCalls } from './assessment-settle.ts';
+import { SETTLED, settle, type SettleCalls } from './assessment-settle.ts';
+import { handedIn, notFound, votedIssue } from './assessment-branches.ts';
 import type { Assessor } from './assessment-vote.ts';
-
-/** A vote's branch: `assess/<issue>/<anything>`, as the assessors push them. */
-const VOTE_REF = /^refs\/heads\/assess\/(\d{1,9})\/[\w.-]+$/;
-/** The most branches read for one request: two assessors need two. */
-export const MOST_VOTES = 10;
-/** The longest a vote's file may be: its longest parts are a few hundred characters. */
-export const LONGEST_VOTE = 4000;
-
-/** The issue a vote's branch is for, or undefined for any other branch. */
-export const votedIssue = (ref: string): number | undefined => {
-  const number = VOTE_REF.exec(ref)?.[1];
-  return number === undefined ? undefined : Number(number);
-};
 
 /** An open issue as a list of them gives it, as much as choosing what to settle reads. */
 export interface OpenIssue {
@@ -47,12 +35,6 @@ export function requestsToSettle(refs: readonly string[], open: readonly OpenIss
     .map(({ number }) => number);
   const voted = refs.map(votedIssue).filter((number) => number !== undefined);
   return [...new Set([...voted, ...unanswered])].sort((a, b) => a - b);
-}
-
-/** Whether a failed `gh api` call failed because there is no such thing, and not for a passing reason. */
-export function notFound(error: unknown): boolean {
-  const said = (error as { stderr?: unknown } | null)?.stderr;
-  return typeof said === 'string' && said.includes('(HTTP 404)');
 }
 
 /* v8 ignore start -- the command line: GitHub, through gh */
@@ -114,16 +96,10 @@ if (process.argv[1]?.endsWith('assessment-apply.ts')) {
         '.[] | select(.pull_request | not) | .number',
       ),
     votes: (issue) =>
-      refsOf(`assess/${String(issue)}/`)
-        .slice(-MOST_VOTES)
-        .flatMap(({ sha }): CastVote[] => {
-          try {
-            const cast = { vote: file(sha, 'vote.json'), signature: file(sha, 'vote.sig').trim() };
-            return cast.vote.length <= LONGEST_VOTE ? [cast] : [];
-          } catch {
-            return [];
-          }
-        }),
+      handedIn(
+        refsOf(`assess/${String(issue)}/`).map(({ sha }) => sha),
+        file,
+      ),
     label: (issue, add, remove) => {
       for (const name of remove)
         attempt(`Removing ${name}`, () =>

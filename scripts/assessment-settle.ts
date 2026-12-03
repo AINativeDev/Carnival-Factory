@@ -39,24 +39,29 @@ export interface SettleCalls {
 
 /** How long an assessor may take before a maintainer is asked instead. */
 export const WAIT_MINUTES = 20;
+/** How far ahead of the workflow's clock a vote's time may be: clocks differ a little. */
+const AHEAD_MINUTES = 5;
 /** The labels that say a request already has its answer, or a person has it. */
 export const SETTLED = ['tessl', 'declined', 'needs-human'];
 
 /**
  * The sound votes on `issue` as it reads now (`request`, its fingerprint)
  * among those handed in, oldest first by the time each was signed with. A
- * vote on the request as it read before an edit or a reply is no vote on it.
+ * vote on the request as it read before an edit or a reply is no vote on it,
+ * and neither is one dated ahead of `now`: its time would outrank every later
+ * vote and hold back the clock that sends a stuck request to a maintainer.
  */
 function currentVotes(
   cast: readonly CastVote[],
   assessors: readonly Assessor[],
-  issue: number,
-  request: string,
+  { issue, request, now }: { issue: number; request: string; now: Date },
 ): Vote[] {
+  const latest = now.getTime() + AHEAD_MINUTES * 60_000;
   return cast
     .map(({ vote, signature }) => readVote(vote, signature, assessors))
     .filter((vote) => vote !== undefined)
     .filter((vote) => vote.issue === issue && vote.request === request)
+    .filter((vote) => Date.parse(vote.at) <= latest)
     .sort((a, b) => a.at.localeCompare(b.at));
 }
 
@@ -78,7 +83,7 @@ export function settle(
   const has = (label: string) => issue.labels.includes(label);
   if (!kind || SETTLED.some(has)) return dropped();
   const request = requestFingerprint(issue);
-  const votes = currentVotes(calls.votes(number), assessors, number, request);
+  const votes = currentVotes(calls.votes(number), assessors, { issue: number, request, now });
   // The latest of each assessor's votes is the one that counts.
   const latest = [...new Map(votes.map((vote) => [vote.assessor, vote])).values()];
   const outcome = consensus(latest, assessors, number, request);

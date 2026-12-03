@@ -92,8 +92,12 @@ needs access to issues and no model.
   branches.
 - A write that fails halfway (the label on, the reply not) fails the
   workflow's run, which is the signal: the next run sees the label and does
-  not finish the job. A failed read of an issue keeps its votes for the next
-  run.
+  not finish the job. A failed read of an issue, or of a vote's branch,
+  settles nothing and keeps the votes for the next run: only a branch GitHub
+  says holds no vote is skipped.
+- A vote's time must be a real moment, and one dated more than five minutes
+  ahead of the workflow's clock is not counted, so no vote can outrank later
+  ones or hold back the clock that sends a stuck request to a maintainer.
 - Rotating a key means a new pair: the private half into the assessor's
   Tessl environment, the public half into `scripts/assessors.json`.
 - `welcome-feedback`, `follow-ticket-changes` and `implement` still run with

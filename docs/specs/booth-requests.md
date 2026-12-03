@@ -49,9 +49,14 @@ they agree on, and the factory builds the accepted ones.
   a maintainer adds `tessl`. A request waiting on its author has no clock,
   and one whose author has answered does (enforced by:
   scripts/assessment-settle-clock.test.ts).
-- A read of an issue that fails for any reason but "not found" keeps its
-  votes for the next run, and a write that fails ends the workflow's run red
-  (enforced by: scripts/assessment-apply.test.ts).
+- A read of an issue or of a vote's branch that fails for any reason but
+  "not found" settles nothing and keeps the votes for the next run, and a
+  write that fails ends the workflow's run red (enforced by:
+  scripts/assessment-branches.test.ts).
+- A vote's time is a real moment as `Date.toISOString` writes it, and a vote
+  dated more than five minutes ahead of the workflow's clock is not counted
+  (enforced by: scripts/assessment-vote-sound.test.ts,
+  scripts/assessment-settle-clock.test.ts).
 - A level unlocks once you have a booth: a `level-request` from an author with
   no `carnival/booths/<author>/booth.ts` on `main` and no open `booth-request`
   labelled `tessl` gets `needs-info` and a kind reply linking **Your booth**,
@@ -204,7 +209,8 @@ they agree on, and the factory builds the accepted ones.
 `.github/workflows/assessment.yml`, `scripts/assessment-vote.ts`,
 `scripts/assessment-request.ts`, `scripts/assessment-read.ts`,
 `scripts/assessment-cast.ts`, `scripts/assessment-consensus.ts`,
-`scripts/assessment-settle.ts`, `scripts/assessment-apply.ts`,
+`scripts/assessment-settle.ts`, `scripts/assessment-branches.ts`,
+`scripts/assessment-apply.ts`,
 `scripts/assessors.json`, `scripts/ownership.ts`, `scripts/safe-text.ts`,
 `.github/workflows/outside-pull-requests.yml`.
 
