@@ -128,3 +128,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0080](0080-builders-with-less-access.md) | The agents that build get less access | Accepted |
 | [0081](0081-the-gate-waits-for-the-security-scan.md) | The gate waits for the security scan | Accepted |
 | [0082](0082-assessed-by-consensus.md) | A request is assessed by two models, and a workflow applies what they agree on | Accepted |
+| [0083](0083-pull-request-target-by-policy.md) | Five workflows may run on pull_request_target, by a recorded policy | Accepted |
