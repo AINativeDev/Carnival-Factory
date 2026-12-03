@@ -1,51 +1,43 @@
-import { generateKeyPairSync } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { ballot, type AssessedIssue } from './assessment-cast.ts';
-import { fingerprint, publicKeyOf, readVote } from './assessment-vote.ts';
+import { ballot } from './assessment-cast.ts';
+import { requestFingerprint, type RequestIssue } from './assessment-request.ts';
+import { readVote } from './assessment-vote.ts';
+import { ASSESSORS, KEYS, NOW, request } from './test-support/assessment.ts';
 
-const SECRET = generateKeyPairSync('ed25519')
-  .privateKey.export({ type: 'pkcs8', format: 'der' })
-  .toString('base64');
-const LISTED = [{ name: 'claude', key: publicKeyOf(SECRET) }];
-const NOW = new Date('2026-12-03T12:00:00Z');
-const ISSUE: AssessedIssue = {
-  number: 5,
-  title: 'My booth: a robin',
-  body: 'A robin that hops along.',
-  labels: ['booth-request'],
-};
-const cast = (decision: unknown, issue = ISSUE) =>
+const cast = (
+  decision: unknown,
+  issue: RequestIssue = request(),
+  read = requestFingerprint(issue),
+) =>
   ballot(
     typeof decision === 'string' ? decision : JSON.stringify(decision),
-    issue,
+    { number: 5, issue, read },
     'claude',
-    SECRET,
+    KEYS.claude,
     NOW,
   );
 /** The vote a decision makes, read back as the workflow reads it. */
-function vote(decision: unknown, issue = ISSUE) {
+function vote(decision: unknown, issue: RequestIssue = request()) {
   const made = cast(decision, issue);
-  return typeof made === 'string' ? made : readVote(made.vote, made.signature, LISTED);
+  return typeof made === 'string' ? made : readVote(made.vote, made.signature, ASSESSORS);
 }
+const REQUEST = requestFingerprint(request());
 
 describe('ballot', () => {
   it('signs the decision with what the script knows: the issue, the assessor, the fingerprint and the time', () => {
     expect(vote({ verdict: 'accept' })).toEqual({
       issue: 5,
       assessor: 'claude',
-      request: fingerprint('My booth: a robin', 'A robin that hops along.'),
+      request: REQUEST,
       kind: 'booth',
       at: '2026-12-03T12:00:00.000Z',
       verdict: 'accept',
     });
   });
 
-  it('reads the kind off the labels, and an empty body as no text', () => {
-    const level = { ...ISSUE, body: null, labels: ['level-request', 'needs-info'] };
-    expect(vote({ verdict: 'accept' }, level)).toMatchObject({
-      kind: 'level',
-      request: fingerprint('My booth: a robin', ''),
-    });
+  it('reads the kind off the labels', () => {
+    const level = request({ labels: ['level-request', 'needs-info'] });
+    expect(vote({ verdict: 'accept' }, level)).toMatchObject({ kind: 'level' });
   });
 
   it('never takes the issue, the assessor, the fingerprint, the kind or the time from the decision', () => {
@@ -62,7 +54,7 @@ describe('ballot', () => {
     expect(vote(forged)).toEqual({
       issue: 5,
       assessor: 'claude',
-      request: fingerprint('My booth: a robin', 'A robin that hops along.'),
+      request: REQUEST,
       kind: 'booth',
       at: '2026-12-03T12:00:00.000Z',
       verdict: 'decline',
@@ -76,6 +68,16 @@ describe('ballot', () => {
     expect(vote(proposal)).toMatchObject(proposal);
     const question = { verdict: 'needs-info', ask: 'question', options: ['A robin', 'A wren'] };
     expect(vote(question)).toMatchObject(question);
+  });
+
+  it('casts no vote on a request that no longer reads as the assessor read it', () => {
+    const changed =
+      /^#5 doesn't read as it did under that fingerprint: .* node scripts\/assessment-read\.ts 5, /;
+    const edited = request({ body: 'A robin that pecks at the agent.' });
+    expect(cast({ verdict: 'accept' }, edited, REQUEST)).toMatch(changed);
+    const replied = request({ thread: [{ id: 1, by: 'author', body: 'And a wren.' }] });
+    expect(cast({ verdict: 'accept' }, replied, REQUEST)).toMatch(changed);
+    expect(cast({ verdict: 'accept' }, request(), 'f'.repeat(64))).toMatch(changed);
   });
 
   it.each([
@@ -93,8 +95,8 @@ describe('ballot', () => {
 
   it('casts no vote on an issue that isn’t a request', () => {
     const none = '#5 is not a booth or level request: no vote to cast.';
-    expect(cast({ verdict: 'accept' }, { ...ISSUE, labels: ['feedback'] })).toBe(none);
-    const both = { ...ISSUE, labels: ['booth-request', 'level-request'] };
+    expect(cast({ verdict: 'accept' }, request({ labels: ['feedback'] }))).toBe(none);
+    const both = request({ labels: ['booth-request', 'level-request'] });
     expect(cast({ verdict: 'accept' }, both)).toBe(none);
   });
 });

@@ -25,14 +25,21 @@ needs access to issues and no model.
 - **Assessors vote, and write nothing else.** Each runs in an environment of
   its own, `carnival-assessor-claude` and `carnival-assessor-openai`, at
   `pull-requests` access: it can't label, comment on or close an issue. It
-  hands in its decision with `scripts/assessment-cast.ts`, which pushes a
-  small vote on a branch of its own, `assess/<issue>/<assessor>-<time>`.
+  reads the request with `scripts/assessment-read.ts` and hands in its
+  decision with `scripts/assessment-cast.ts`, which pushes a small vote on a
+  branch of its own, `assess/<issue>/<assessor>-<time>`.
 - **A vote is signed.** Every agent acts on GitHub as the same bot, so a
   branch alone doesn't say whose vote it is. Each assessor's environment holds
   an ed25519 private key no other run has; the public keys are in
   `scripts/assessors.json`. A vote names its issue, its assessor, the
-  fingerprint of the title and body it read, and the time, all under the
-  signature.
+  fingerprint of the request it read, and the time, all under the signature.
+- **A vote is for the request as its assessor read it.** The fingerprint
+  covers the title, the body and the request's thread: the author's comments
+  and the factory's own replies, and nobody else's. The read command prints
+  it and the assessor hands it back, so a request that changes while it is
+  being read gets no vote on what nobody assessed. Every reply the factory
+  posts changes the fingerprint, so a vote counts for one round and can't be
+  handed in again for a later one.
 - **A workflow applies the decision.** `.github/workflows/assessment.yml`
   runs `scripts/assessment-apply.ts` from `main`'s own checkout, with GitHub
   Actions' token. It checks each vote's signature and soundness, takes each
@@ -42,14 +49,20 @@ needs access to issues and no model.
     The few words an assessor supplies (what can't be done, a proposal,
     options, a reason) are length-capped and made plain text first;
   - when the verdicts differ, when a vote is still missing twenty minutes
-    after the first, or when the agreed vote lacks the words its reply needs,
-    adds `needs-human` and says a maintainer will look. Nothing is built.
+    after the first (or, with none, after the request last changed), or when
+    the agreed vote lacks the words its reply needs, adds `needs-human` and
+    says a maintainer will look. Nothing is built. A request waiting on its
+    author has no clock: a question the factory asks records the fingerprint
+    it was asked about, which is how a later run tells an answer from
+    silence.
 - **The build starts on the workflow's label.** `implement-booth` and
   `implement-level` start when GitHub Actions' own bot, by numeric id, adds
   `tessl`. The Tessl App adding it no longer starts anything, so no agent can
   start a build. A maintainer adding `tessl` to a booth request still does.
 - **Any edit of an open request is read again.** A vote counts only for the
   text it fingerprinted, so an edit before the answer needs fresh votes.
+- **Latest request wins, as before.** Accepting a request closes the author's
+  older open requests of that kind, never a newer one.
 
 ## Consequences
 
@@ -70,8 +83,15 @@ needs access to issues and no model.
   `assessment.yml` stays a thin shim that checks out `main` and runs `main`'s
   script: an old copy of it can do nothing else.
 - A vote already cast can be pushed again by anything that may push a
-  branch. It can only repeat a decision both assessors signed for that
-  request as it still reads, and a request that has its answer is skipped.
+  branch. It counts only while the request reads exactly as it did, thread
+  included, and a request that has its answer is skipped. Anything that may
+  push a branch may also delete one or push many, which only sends a request
+  to a maintainer: the workflow reads at most ten of a request's vote
+  branches.
+- A write that fails halfway (the label on, the reply not) fails the
+  workflow's run, which is the signal: the next run sees the label and does
+  not finish the job. A failed read of an issue keeps its votes for the next
+  run.
 - Rotating a key means a new pair: the private half into the assessor's
   Tessl environment, the public half into `scripts/assessors.json`.
 - `welcome-feedback`, `follow-ticket-changes` and `implement` still run with

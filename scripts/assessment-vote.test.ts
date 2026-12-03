@@ -17,7 +17,7 @@ function assessor(name: string): { secret: string; listed: Assessor } {
 }
 const claude = assessor('claude');
 const openai = assessor('openai');
-const REQUEST = fingerprint('My booth: a robin', 'A robin that hops along.');
+const REQUEST = fingerprint('My booth: a robin', 'A robin that hops along.', []);
 const accept: Vote = {
   issue: 5,
   assessor: 'claude',
@@ -28,11 +28,28 @@ const accept: Vote = {
 };
 
 describe('fingerprint', () => {
-  it('is the same for the same title and body, and changes with either', () => {
-    expect(fingerprint('a', 'b')).toBe(fingerprint('a', 'b'));
-    expect(fingerprint('a', 'b')).toMatch(/^[0-9a-f]{64}$/);
-    expect(fingerprint('a', 'c')).not.toBe(fingerprint('a', 'b'));
-    expect(fingerprint('ab', '')).not.toBe(fingerprint('a', 'b'));
+  it('is the same for the same title, body and thread, and changes with any of them', () => {
+    expect(fingerprint('a', 'b', [])).toBe(fingerprint('a', 'b', []));
+    expect(fingerprint('a', 'b', [])).toMatch(/^[0-9a-f]{64}$/);
+    expect(fingerprint('a', 'c', [])).not.toBe(fingerprint('a', 'b', []));
+    expect(fingerprint('ab', '', [])).not.toBe(fingerprint('a', 'b', []));
+  });
+
+  it('changes with a comment in the thread, its text, who wrote it, which one it is, and the order', () => {
+    const one = { id: 1, by: 'author', body: 'A wren.' } as const;
+    const two = { id: 2, by: 'factory', body: 'Which?' } as const;
+    const of = (...thread: Parameters<typeof fingerprint>[2]) => fingerprint('a', 'b', thread);
+    const all = [
+      of(),
+      of(one),
+      of({ ...one, body: 'A robin.' }),
+      of({ ...one, by: 'factory' }),
+      of({ ...one, id: 3 }),
+      of(one, two),
+      of(two, one),
+    ];
+    expect(new Set(all).size).toBe(all.length);
+    expect(of(one, two)).toBe(of({ ...one }, { ...two }));
   });
 });
 

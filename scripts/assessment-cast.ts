@@ -1,30 +1,28 @@
 /**
  * How an assessor hands in its vote on a request
  * (docs/adr/0082-assessed-by-consensus.md). The assessor decides; this script
- * does the rest, so the model never writes what must be exact: it reads the
- * request, fingerprints its title and body, signs the vote with the key only
+ * does the rest, so the model never writes what must be exact: it checks the
+ * request still reads as it did when the assessor read it, signs the vote with the key only
  * this assessor's environment holds, and pushes the two files on a branch of
  * their own, `assess/<issue>/<assessor>-<time>`, which wakes the workflow that
  * settles the request (scripts/assessment-apply.ts).
  *
- * Run as `node scripts/assessment-cast.ts <issue number> < decision.json`,
- * in an assessor's environment, which sets ASSESSOR and ASSESSOR_KEY. The
- * decision comes on standard input, never as a path, so the script opens no
- * file a caller names.
+ * Run as `node scripts/assessment-cast.ts <issue number> <request fingerprint>
+ * < decision.json`, in an assessor's environment, which sets ASSESSOR and
+ * ASSESSOR_KEY. The fingerprint is the one scripts/assessment-read.ts printed
+ * when the assessor read the request. The decision comes on standard input,
+ * never as a path, so the script opens no file a caller names.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { decisionReply } from './assessment-consensus.ts';
-import { kindOf } from './assessment-settle.ts';
-import { castVote, fingerprint, publicKeyOf, readVote, type Vote } from './assessment-vote.ts';
-
-/** The request an assessor read, as much of it as a vote carries. */
-export interface AssessedIssue {
-  number: number;
-  title: string;
-  body: string | null;
-  labels: readonly string[];
-}
+import {
+  kindOf,
+  readRequest,
+  requestFingerprint,
+  type RequestIssue,
+} from './assessment-request.ts';
+import { castVote, publicKeyOf, readVote, type Vote } from './assessment-vote.ts';
 
 /** The parts of a vote that are the assessor's to choose; the script fills in the rest. */
 const DECIDED = ['verdict', 'ask', 'what', 'proposal', 'options', 'reason', 'instead'] as const;
@@ -32,21 +30,32 @@ const DECIDED = ['verdict', 'ask', 'what', 'proposal', 'options', 'reason', 'ins
 const UNSOUND =
   'That decision is not one the factory can apply. Give {"verdict": "accept"}, or {"verdict": "decline", "reason"} with an optional "instead", or {"verdict": "needs-info"} with "ask": "proposal" and "what" and "proposal", "ask": "question" and two or three "options", or "ask": "booth-first". Keep "what" to 160 characters, "reason" and "instead" to 300, "proposal" to 700 and each option to 200.';
 
+/** What a vote is cast on: the issue as it reads now, and the fingerprint the assessor read it by. */
+export interface Assessed {
+  number: number;
+  issue: RequestIssue;
+  /** The `request` that scripts/assessment-read.ts printed when the assessor read the issue. */
+  read: string;
+}
+
 /**
- * The signed vote an assessor's decision makes on `issue`, or the words that
- * say why it makes none. Only what the assessor may choose is taken from the
- * decision: the issue, the assessor, the fingerprint and the time are this
- * script's.
+ * The signed vote an assessor's decision makes, or the words that say why it
+ * makes none. Only what the assessor may choose is taken from the decision:
+ * the issue, the assessor and the time are this script's, and the fingerprint
+ * is the one the assessor read the request by, so a request that changed
+ * while it was being read gets no vote on what nobody assessed.
  */
 export function ballot(
   decision: string,
-  issue: AssessedIssue,
+  { number, issue, read }: Assessed,
   assessor: string,
   secret: string,
   now: Date,
 ): { vote: string; signature: string } | string {
   const kind = kindOf(issue.labels);
-  if (!kind) return `#${String(issue.number)} is not a booth or level request: no vote to cast.`;
+  if (!kind) return `#${String(number)} is not a booth or level request: no vote to cast.`;
+  if (requestFingerprint(issue) !== read)
+    return `#${String(number)} doesn't read as it did under that fingerprint: it changed, or the fingerprint isn't the one you were given. Read it again with node scripts/assessment-read.ts ${String(number)}, assess what it says now, and vote with the fingerprint that prints.`;
   let chosen: unknown;
   try {
     chosen = JSON.parse(decision);
@@ -56,9 +65,9 @@ export function ballot(
   // Anything but an object has none of a decision's parts, so its vote is refused below.
   const given = Object(chosen) as Record<string, unknown>;
   const vote = {
-    issue: issue.number,
+    issue: number,
     assessor,
-    request: fingerprint(issue.title, issue.body ?? ''),
+    request: read,
     kind,
     at: now.toISOString(),
     ...Object.fromEntries(
@@ -74,33 +83,35 @@ export function ballot(
 
 /* v8 ignore start -- the command line: GitHub, through gh */
 if (process.argv[1]?.endsWith('assessment-cast.ts')) {
-  const number = process.argv[2] ?? '';
+  const [number = '', read = ''] = process.argv.slice(2);
   const { ASSESSOR: assessor = '', ASSESSOR_KEY: secret } = process.env;
-  if (!/^\d+$/.test(number) || !/^[a-z0-9-]+$/.test(assessor) || !secret)
+  if (
+    !/^\d+$/.test(number) ||
+    !/^[0-9a-f]{64}$/.test(read) ||
+    !/^[a-z0-9-]+$/.test(assessor) ||
+    !secret
+  )
     throw new Error(
-      'Usage: assessment-cast.ts <issue number> < decision.json, with ASSESSOR and ASSESSOR_KEY set',
+      'Usage: assessment-cast.ts <issue number> <request fingerprint> < decision.json, with ASSESSOR and ASSESSOR_KEY set',
     );
   // gh fills {owner} and {repo} from the checkout this runs in.
-  const repo = 'repos/{owner}/{repo}';
   const gh = (path: string, body?: unknown) =>
     JSON.parse(
       execFileSync(
         'gh',
-        ['api', `${repo}/${path}`, ...(body === undefined ? [] : ['--input', '-'])],
-        {
-          encoding: 'utf8',
-          ...(body === undefined ? {} : { input: JSON.stringify(body) }),
-        },
+        ['api', `repos/{owner}/{repo}/${path}`, ...(body === undefined ? [] : ['--input', '-'])],
+        { encoding: 'utf8', ...(body === undefined ? {} : { input: JSON.stringify(body) }) },
       ),
     ) as Record<string, unknown>;
-  const read = gh(`issues/${number}`) as unknown as {
-    title: string;
-    body: string | null;
-    labels: { name: string }[];
-  };
-  const issue = { ...read, number: Number(number), labels: read.labels.map(({ name }) => name) };
   const now = new Date();
-  const cast = ballot(readFileSync(0, 'utf8'), issue, assessor, secret, now);
+  const issue = readRequest((path) => gh(path), Number(number));
+  const cast = ballot(
+    readFileSync(0, 'utf8'),
+    { number: Number(number), issue, read },
+    assessor,
+    secret,
+    now,
+  );
   if (typeof cast === 'string') {
     console.error(cast);
     process.exit(1);

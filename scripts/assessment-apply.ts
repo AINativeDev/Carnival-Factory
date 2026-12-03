@@ -12,14 +12,8 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  requestIssue,
-  SETTLED,
-  settle,
-  type ApiIssue,
-  type CastVote,
-  type SettleCalls,
-} from './assessment-settle.ts';
+import { readRequest } from './assessment-request.ts';
+import { SETTLED, settle, type CastVote, type SettleCalls } from './assessment-settle.ts';
 import type { Assessor } from './assessment-vote.ts';
 
 /** A vote's branch: `assess/<issue>/<anything>`, as the assessors push them. */
@@ -35,21 +29,30 @@ export const votedIssue = (ref: string): number | undefined => {
   return number === undefined ? undefined : Number(number);
 };
 
+/** An open issue as a list of them gives it, as much as choosing what to settle reads. */
+export interface OpenIssue {
+  number: number;
+  labels: { name: string }[];
+}
+
 /**
  * The requests to look at, lowest first: each one with a vote's branch, and
- * each open request nobody has answered yet, which is how one whose assessors
- * never voted still reaches a maintainer.
+ * each open request that has no answer yet, which is how one whose assessors
+ * never voted still reaches a maintainer. One waiting on its author is looked
+ * at too: settling tells whether they have answered.
  */
-export function requestsToSettle(refs: readonly string[], open: readonly ApiIssue[]): number[] {
+export function requestsToSettle(refs: readonly string[], open: readonly OpenIssue[]): number[] {
   const unanswered = open
-    .map((issue) => ({ number: issue.number, ...requestIssue(issue) }))
-    .filter(
-      ({ isPull, labels }) =>
-        !isPull && ![...SETTLED, 'needs-info'].some((label) => labels.includes(label)),
-    )
+    .filter(({ labels }) => !labels.some(({ name }) => SETTLED.includes(name)))
     .map(({ number }) => number);
   const voted = refs.map(votedIssue).filter((number) => number !== undefined);
   return [...new Set([...voted, ...unanswered])].sort((a, b) => a - b);
+}
+
+/** Whether a failed `gh api` call failed because there is no such thing, and not for a passing reason. */
+export function notFound(error: unknown): boolean {
+  const said = (error as { stderr?: unknown } | null)?.stderr;
+  return typeof said === 'string' && said.includes('(HTTP 404)');
 }
 
 /* v8 ignore start -- the command line: GitHub, through gh */
@@ -72,11 +75,13 @@ if (process.argv[1]?.endsWith('assessment-apply.ts')) {
       .split('\n')
       .filter(Boolean)
       .map((line) => JSON.parse(line) as T);
-  /** A call that may fail without stopping the rest: what failed goes in the log. */
+  let failed = false;
+  /** A call that may fail without stopping the rest: what failed goes in the log, and the run ends red. */
   const attempt = (what: string, call: () => void) => {
     try {
       call();
     } catch (error) {
+      failed = true;
       console.error(`${what} failed: ${error instanceof Error ? error.message : String(error)}`);
     }
   };
@@ -93,11 +98,13 @@ if (process.argv[1]?.endsWith('assessment-apply.ts')) {
       `${repo}/contents/assessment/${name}?ref=${sha}`,
     );
   const calls: SettleCalls = {
+    // Only an issue GitHub says isn't there is missing. Any other failure throws, so its votes are kept for the next run.
     issue: (number) => {
       try {
-        return requestIssue(JSON.parse(gh(`${repo}/issues/${String(number)}`)) as ApiIssue);
-      } catch {
-        return undefined;
+        return readRequest((path) => JSON.parse(gh(`${repo}/${path}`)) as unknown, number);
+      } catch (error) {
+        if (notFound(error)) return undefined;
+        throw error;
       }
     },
     openRequests: (author, label) =>
@@ -164,10 +171,13 @@ if (process.argv[1]?.endsWith('assessment-apply.ts')) {
     readFileSync(join(import.meta.dirname, 'assessors.json'), 'utf8'),
   ) as Assessor[];
   const open = ['booth-request', 'level-request'].flatMap((label) =>
-    lines<ApiIssue>(`${repo}/issues?state=open&labels=${label}&per_page=100`, '--jq', '.[]'),
+    lines<OpenIssue>(
+      `${repo}/issues?state=open&labels=${label}&per_page=100`,
+      '--jq',
+      '.[] | select(.pull_request | not) | {number, labels: [.labels[] | {name}]}',
+    ),
   );
   const refs = refsOf('assess/').map(({ ref }) => ref);
-  let failed = false;
   for (const number of requestsToSettle(refs, open)) {
     try {
       console.log(settle(calls, number, assessors, `${server}/${repository}`, new Date()));

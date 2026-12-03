@@ -22,7 +22,7 @@ export interface Assessor {
 export interface Vote {
   issue: number;
   assessor: string;
-  /** The fingerprint of the title and body it assessed, so an edit since makes the vote stale. */
+  /** The fingerprint of the request as it assessed it, so an edit or a reply since makes the vote stale. */
   request: string;
   kind: 'booth' | 'level';
   /** When it was cast, signed with the rest so a vote can't be made to look newer or older. */
@@ -55,10 +55,24 @@ const FIELDS = new Set([
   'options',
 ]);
 
-/** A request's fingerprint: its title and body, as GitHub gives them. */
-export function fingerprint(title: string, body: string): string {
+/**
+ * A comment that is part of what an assessor reads: one of the author's, or
+ * one of the factory's own replies. Anyone else's is not part of the request.
+ */
+export interface ThreadEntry {
+  id: number;
+  by: 'author' | 'factory';
+  body: string;
+}
+
+/**
+ * A request's fingerprint: its title, its body, and its thread, as GitHub
+ * gives them. Every reply the factory posts changes it, so a vote counts for
+ * one round of an assessment and never for a later one.
+ */
+export function fingerprint(title: string, body: string, thread: readonly ThreadEntry[]): string {
   return createHash('sha256')
-    .update(JSON.stringify([title, body]))
+    .update(JSON.stringify([title, body, thread.map((entry) => [entry.id, entry.by, entry.body])]))
     .digest('hex');
 }
 

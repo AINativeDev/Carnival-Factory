@@ -43,10 +43,15 @@ they agree on, and the factory builds the accepted ones.
   - **Decline**: adds `declined`, comments a one-sentence reason and closes
     the issue as not planned.
 - When the verdicts differ, a vote is still missing twenty minutes after the
-  first (or, with none at all, after the request was opened), or the agreed
-  vote lacks the words its reply needs, the workflow adds `needs-human` and
-  says a maintainer will look. Nothing is built until a maintainer adds
-  `tessl`.
+  first on the request as it reads now (or, with none, after the request last
+  changed), or the agreed vote lacks the words its reply needs, the workflow
+  adds `needs-human` and says a maintainer will look. Nothing is built until
+  a maintainer adds `tessl`. A request waiting on its author has no clock,
+  and one whose author has answered does (enforced by:
+  scripts/assessment-settle-clock.test.ts).
+- A read of an issue that fails for any reason but "not found" keeps its
+  votes for the next run, and a write that fails ends the workflow's run red
+  (enforced by: scripts/assessment-apply.test.ts).
 - A level unlocks once you have a booth: a `level-request` from an author with
   no `carnival/booths/<author>/booth.ts` on `main` and no open `booth-request`
   labelled `tessl` gets `needs-info` and a kind reply linking **Your booth**,
@@ -102,13 +107,20 @@ they agree on, and the factory builds the accepted ones.
   workflows for a maintainer's ticket, name `carnival-factory-env`, with full
   write access: `welcome-feedback`, `follow-ticket-changes` and `implement`
   (enforced by: scripts/tessl-json.test.ts, scripts/tessl-assessors.test.ts).
+- An assessor reads a request with `scripts/assessment-read.ts`, which shows
+  it the issue and the request's thread (the author's comments and the
+  factory's own replies, told apart by numeric id, and nobody else's) with a
+  fingerprint of exactly that. `scripts/assessment-cast.ts` casts its vote
+  only while the request still reads as it did under that fingerprint
+  (enforced by: scripts/assessment-request.test.ts,
+  scripts/assessment-read.test.ts, scripts/assessment-cast.test.ts).
 - A vote is a small JSON text and its ed25519 signature, pushed on a branch
   `assess/<issue>/<assessor>-<time>` by `scripts/assessment-cast.ts`. It
   counts only when it is sound (known fields, each within its length), names
   an assessor listed in `scripts/assessors.json`, is signed by that
-  assessor's key, and carries the fingerprint of the request's title and body
-  as they read now. Each assessor's latest vote is the one that counts, by
-  the time signed with it. The votes' branches are deleted once the request
+  assessor's key, and carries the fingerprint of the request as it reads now:
+  title, body and thread. Each assessor's latest such vote is the one that
+  counts, by the time signed with it. The votes' branches are deleted once the request
   is settled (enforced by: scripts/assessment-vote.test.ts,
   scripts/assessment-vote-sound.test.ts, scripts/assessment-settle.test.ts).
 - The reply on a request is the workflow's own words. An accepted request's
@@ -190,6 +202,7 @@ they agree on, and the factory builds the accepted ones.
 `.github/ISSUE_TEMPLATE/`, `tessl.json`,
 `plugins/north-pole/skills/assess-booth-request/SKILL.md`,
 `.github/workflows/assessment.yml`, `scripts/assessment-vote.ts`,
+`scripts/assessment-request.ts`, `scripts/assessment-read.ts`,
 `scripts/assessment-cast.ts`, `scripts/assessment-consensus.ts`,
 `scripts/assessment-settle.ts`, `scripts/assessment-apply.ts`,
 `scripts/assessors.json`, `scripts/ownership.ts`, `scripts/safe-text.ts`,

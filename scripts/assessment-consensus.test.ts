@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { consensus, DECISION_MARKER, decisionReply, HELD_REPLY } from './assessment-consensus.ts';
+import {
+  askedAbout,
+  consensus,
+  DECISION_MARKER,
+  decisionReply,
+  HELD_REPLY,
+} from './assessment-consensus.ts';
 import type { Assessor, Vote } from './assessment-vote.ts';
 
 const ASSESSORS: Assessor[] = [
@@ -85,7 +91,7 @@ describe('decisionReply', () => {
       proposal: 'A bell that swings without ringing.',
     });
     expect(decisionReply(asked, 'holly', SITE)).toBe(
-      `${DECISION_MARKER}\nThanks, this is a lovely idea. One part isn't something a booth can do yet: playing a sound. Here's what the factory can build:\n\nA bell that swings without ringing.\n\nTo go ahead, reply here with "Yes, build the proposal", or edit your issue. It'll be looked at again as soon as you do.`,
+      `${DECISION_MARKER}\nThanks, this is a lovely idea. One part isn't something a booth can do yet: playing a sound. Here's what the factory can build:\n\nA bell that swings without ringing.\n\nTo go ahead, reply here with "Yes, build the proposal", or edit your issue. It'll be looked at again as soon as you do.\n<!-- asked:${REQUEST} -->`,
     );
   });
 
@@ -96,7 +102,7 @@ describe('decisionReply', () => {
       options: ['A robin', 'A wren'],
     });
     expect(decisionReply(asked, 'holly', SITE)).toBe(
-      `${DECISION_MARKER}\nThanks, this is a lovely idea. Before the factory can build this, which of these is closest?\n\n- A robin\n- A wren\n\nTo go ahead, reply here with your choice, or edit your issue. It'll be looked at again as soon as you do.`,
+      `${DECISION_MARKER}\nThanks, this is a lovely idea. Before the factory can build this, which of these is closest?\n\n- A robin\n- A wren\n\nTo go ahead, reply here with your choice, or edit your issue. It'll be looked at again as soon as you do.\n<!-- asked:${REQUEST} -->`,
     );
   });
 
@@ -113,6 +119,7 @@ describe('decisionReply', () => {
     const reply = decisionReply(asked, 'holly', SITE);
     expect(reply).toContain('Levels unlock once you have a booth');
     expect(reply).toContain(`Open [Your booth](${SITE}/issues/new?template=01-your-booth.yml) to`);
+    expect(askedAbout(reply ?? '')).toBe(REQUEST);
   });
 
   it('declines with its reason as one sentence, and what would work instead', () => {
@@ -161,6 +168,18 @@ describe('decisionReply', () => {
     ['a decline without a reason', { verdict: 'decline' }],
   ] as const)('has no reply for %s', (_why, change) => {
     expect(decisionReply(vote('claude', change as Partial<Vote>), 'holly', SITE)).toBeUndefined();
+  });
+
+  it('records what a question was asked about only on its own last line', () => {
+    const asked = `<!-- asked:${REQUEST} -->`;
+    expect(askedAbout(`${DECISION_MARKER}\nWhich?\n${asked}`)).toBe(REQUEST);
+    expect(askedAbout(`${DECISION_MARKER}\n${asked}\nWhich?`)).toBeUndefined();
+    expect(askedAbout(`${DECISION_MARKER} ${asked}`)).toBeUndefined();
+    expect(askedAbout(`Which?\n<!-- asked:${REQUEST}0 -->`)).toBeUndefined();
+    expect(askedAbout(`Which?\n<!-- asked:abc -->`)).toBeUndefined();
+    const accepted = decisionReply(vote('claude'), 'holly', SITE) ?? '';
+    expect(askedAbout(accepted)).toBeUndefined();
+    expect(accepted).not.toContain('asked:');
   });
 
   it('says a maintainer will look when there is no agreement', () => {

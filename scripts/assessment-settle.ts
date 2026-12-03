@@ -7,7 +7,14 @@
  * no words for, all go to a maintainer.
  */
 import { consensus, DECISION_MARKER, decisionReply, HELD_REPLY } from './assessment-consensus.ts';
-import { fingerprint, readVote, type Assessor, type Vote } from './assessment-vote.ts';
+import {
+  answered,
+  kindOf,
+  labelOf,
+  requestFingerprint,
+  type RequestIssue,
+} from './assessment-request.ts';
+import { readVote, type Assessor, type Vote } from './assessment-vote.ts';
 
 /** A vote as it was handed in: its text and its signature. */
 export interface CastVote {
@@ -15,47 +22,11 @@ export interface CastVote {
   signature: string;
 }
 
-/** A request, as much of the issue as settling needs. */
-export interface RequestIssue {
-  title: string;
-  body: string | null;
-  state: string;
-  author: string;
-  labels: readonly string[];
-  isPull: boolean;
-  createdAt: string;
-}
-
-/** An issue as the API gives it, as much as settling reads. */
-export interface ApiIssue {
-  number: number;
-  title: string;
-  body: string | null;
-  state: string;
-  user: { login: string };
-  labels: { name: string }[];
-  pull_request?: unknown;
-  created_at: string;
-}
-
-/** What settling reads of an issue the API gave. */
-export function requestIssue(issue: ApiIssue): RequestIssue {
-  return {
-    title: issue.title,
-    body: issue.body,
-    state: issue.state,
-    author: issue.user.login,
-    labels: issue.labels.map(({ name }) => name),
-    isPull: issue.pull_request !== undefined,
-    createdAt: issue.created_at,
-  };
-}
-
 /** What settling asks of GitHub, so it can be tested without it. */
 export interface SettleCalls {
   /** The issue, or undefined when there is none of that number. */
   issue(number: number): RequestIssue | undefined;
-  /** The author's open issues carrying `label`, this one included. */
+  /** The author's open issues carrying `label`, this one and any newer ones included. */
   openRequests(author: string, label: string): number[];
   votes(issue: number): CastVote[];
   label(issue: number, add: readonly string[], remove: readonly string[]): void;
@@ -70,25 +41,22 @@ export interface SettleCalls {
 export const WAIT_MINUTES = 20;
 /** The labels that say a request already has its answer, or a person has it. */
 export const SETTLED = ['tessl', 'declined', 'needs-human'];
-const LABEL = { booth: 'booth-request', level: 'level-request' } as const;
 
-/** Which kind of request an issue is: one of the two labels, never both. */
-export function kindOf(labels: readonly string[]): 'booth' | 'level' | undefined {
-  const booth = labels.includes(LABEL.booth);
-  if (booth === labels.includes(LABEL.level)) return undefined;
-  return booth ? 'booth' : 'level';
-}
-
-/** The sound votes on `issue` among those handed in, oldest first by the time each was signed with. */
-function soundVotes(
+/**
+ * The sound votes on `issue` as it reads now (`request`, its fingerprint)
+ * among those handed in, oldest first by the time each was signed with. A
+ * vote on the request as it read before an edit or a reply is no vote on it.
+ */
+function currentVotes(
   cast: readonly CastVote[],
   assessors: readonly Assessor[],
   issue: number,
+  request: string,
 ): Vote[] {
   return cast
     .map(({ vote, signature }) => readVote(vote, signature, assessors))
     .filter((vote) => vote !== undefined)
-    .filter((vote) => vote.issue === issue)
+    .filter((vote) => vote.issue === issue && vote.request === request)
     .sort((a, b) => a.at.localeCompare(b.at));
 }
 
@@ -109,10 +77,11 @@ export function settle(
   const kind = kindOf(issue.labels);
   const has = (label: string) => issue.labels.includes(label);
   if (!kind || SETTLED.some(has)) return dropped();
-  const votes = soundVotes(calls.votes(number), assessors, number);
+  const request = requestFingerprint(issue);
+  const votes = currentVotes(calls.votes(number), assessors, number, request);
   // The latest of each assessor's votes is the one that counts.
   const latest = [...new Map(votes.map((vote) => [vote.assessor, vote])).values()];
-  const outcome = consensus(latest, assessors, number, fingerprint(issue.title, issue.body ?? ''));
+  const outcome = consensus(latest, assessors, number, request);
   const hold = (why: string) => {
     calls.label(number, ['needs-human'], []);
     calls.comment(number, HELD_REPLY);
@@ -120,9 +89,10 @@ export function settle(
     return `#${String(number)}: for a maintainer, ${why}`;
   };
   if (outcome.state === 'waiting') {
-    // The clock starts at the first vote, or with none at the request's opening. A request its
-    // author has yet to answer has no clock: it waits for them.
-    const since = votes.at(0)?.at ?? (has('needs-info') ? now.toISOString() : issue.createdAt);
+    // The clock starts at the first vote on the request as it reads now, or with none at its
+    // last change. A request its author has yet to answer has no clock: it waits for them.
+    const forAuthor = has('needs-info') && !answered(issue);
+    const since = votes.at(0)?.at ?? (forAuthor ? now.toISOString() : issue.updatedAt);
     const overdue = now.getTime() - Date.parse(since) > WAIT_MINUTES * 60_000;
     return overdue
       ? hold(`no vote from ${outcome.missing.join(' and ')}`)
@@ -135,8 +105,8 @@ export function settle(
   const stale = has('needs-info') ? ['needs-info'] : [];
   if (vote.verdict === 'accept') {
     // The latest request wins: the author's older open ones close as superseded.
-    for (const older of calls.openRequests(issue.author, LABEL[kind])) {
-      if (older === number) continue;
+    for (const older of calls.openRequests(issue.author, labelOf(kind))) {
+      if (older >= number) continue;
       calls.comment(
         older,
         `${DECISION_MARKER}\nSuperseded by #${String(number)}: your latest request is the one the factory builds.`,

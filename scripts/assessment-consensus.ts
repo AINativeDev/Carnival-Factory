@@ -43,6 +43,15 @@ export function consensus(
 
 const AGAIN = "It'll be looked at again as soon as you do.";
 
+/**
+ * The fingerprint of the request a question of the factory's was asked about,
+ * read off the hidden last line of that reply. It is how a later run tells
+ * whether the author has changed anything since.
+ */
+export function askedAbout(reply: string): string | undefined {
+  return /\n<!-- asked:([0-9a-f]{64}) -->$/.exec(reply)?.[1];
+}
+
 /** The words for a request that needs something from its author, or undefined when the vote lacks them. */
 function asking(vote: Vote, site: string): string | undefined {
   if (vote.ask === 'booth-first')
@@ -68,7 +77,8 @@ export function decisionReply(vote: Vote, author: string, site: string): string 
       vote.kind === 'level' ? ' A maintainer merges a level once its checks pass.' : '';
     words = `Thanks. This fits your ${vote.kind}, \`carnival/${vote.kind}s/${author.toLowerCase()}/\`, so the factory is building it now. It'll open a pull request and link it here, where you can follow each check.${merges} ${how}`;
   } else if (vote.verdict === 'needs-info') {
-    words = asking(vote, site);
+    const question = asking(vote, site);
+    words = question === undefined ? undefined : `${question}\n<!-- asked:${vote.request} -->`;
   } else if (vote.reason) {
     const reason = safeInline(vote.reason, 300).replace(/[.\s]+$/, '');
     const instead = vote.instead ? ` ${safeInline(vote.instead, 300)}` : '';

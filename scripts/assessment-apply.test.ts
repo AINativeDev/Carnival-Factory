@@ -1,31 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { requestsToSettle, votedIssue } from './assessment-apply.ts';
-import { requestIssue, type ApiIssue } from './assessment-settle.ts';
+import { notFound, requestsToSettle, votedIssue } from './assessment-apply.ts';
 
-const issue = (number: number, labels: string[], change: Partial<ApiIssue> = {}): ApiIssue => ({
+const issue = (number: number, labels: string[]) => ({
   number,
-  title: 'My booth: a robin',
-  body: 'A robin that hops along.',
-  state: 'open',
-  user: { login: 'Holly' },
   labels: labels.map((name) => ({ name })),
-  created_at: '2026-12-03T12:00:00Z',
-  ...change,
-});
-
-describe('requestIssue', () => {
-  it('reads what settling needs off the API’s issue', () => {
-    expect(requestIssue(issue(5, ['booth-request', 'needs-info']))).toEqual({
-      title: 'My booth: a robin',
-      body: 'A robin that hops along.',
-      state: 'open',
-      author: 'Holly',
-      labels: ['booth-request', 'needs-info'],
-      isPull: false,
-      createdAt: '2026-12-03T12:00:00Z',
-    });
-    expect(requestIssue(issue(5, [], { pull_request: {} })).isPull).toBe(true);
-  });
 });
 
 describe('votedIssue', () => {
@@ -59,7 +37,7 @@ describe('requestsToSettle', () => {
     expect(requestsToSettle(refs, [])).toEqual([5, 12]);
   });
 
-  it('adds the open requests nobody has answered, so one without a vote isn’t forgotten', () => {
+  it('adds the open requests with no answer yet, so one without a vote isn’t forgotten', () => {
     const open = [
       issue(9, ['booth-request']),
       issue(8, ['level-request']),
@@ -67,8 +45,25 @@ describe('requestsToSettle', () => {
       issue(6, ['booth-request', 'tessl']),
       issue(4, ['booth-request', 'declined']),
       issue(3, ['booth-request', 'needs-human']),
-      issue(2, ['booth-request'], { pull_request: {} }),
     ];
-    expect(requestsToSettle(['refs/heads/assess/9/claude-1'], open)).toEqual([8, 9]);
+    expect(requestsToSettle(['refs/heads/assess/9/claude-1'], open)).toEqual([7, 8, 9]);
+  });
+});
+
+describe('notFound', () => {
+  it('is an issue GitHub says isn’t there', () => {
+    expect(notFound({ stderr: 'gh: Not Found (HTTP 404)\n' })).toBe(true);
+  });
+
+  it.each([
+    ['a server error', { stderr: 'gh: Server Error (HTTP 502)\n' }],
+    ['a rate limit', { stderr: 'gh: API rate limit exceeded (HTTP 403)\n' }],
+    ['a failure with nothing said', { stderr: undefined }],
+    ['a failure that said something else than text', { stderr: 404 }],
+    ['a plain error', new Error('connect ETIMEDOUT')],
+    ['nothing', null],
+    ['no failure at all', undefined],
+  ])('is not %s, so its votes are kept', (_what, error) => {
+    expect(notFound(error)).toBe(false);
   });
 });

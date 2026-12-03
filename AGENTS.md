@@ -268,6 +268,9 @@ scripts/
   check-booth-ownership.ts  the CI check that enforces it
   assessment-vote.ts        an assessor's signed vote on a request, and reading one
                             (plain functions); assessors.json lists their public keys
+  assessment-request.ts     a request as the assessment reads it: the issue and its
+                            thread, and whether its author has answered (plain functions)
+  assessment-read.ts        how an assessor reads a request, with its fingerprint
   assessment-cast.ts        how an assessor hands its vote in, on a branch of its own
   assessment-consensus.ts   whether the assessors agree, and the factory's reply
                             (plain functions)
