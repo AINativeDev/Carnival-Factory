@@ -1,0 +1,140 @@
+/**
+ * One assessor's vote on a booth or level request
+ * (docs/adr/0082-assessed-by-consensus.md). Each request is assessed by more
+ * than one model, each in its own Tessl environment with a signing key no
+ * other run has. An assessor can't write to the issue: it hands in a vote, a
+ * small JSON text and its signature, and a workflow applies the decision only
+ * when every assessor's vote agrees (scripts/assessment-consensus.ts).
+ *
+ * The signature is what makes a vote one assessor's: every agent acts on
+ * GitHub as the same bot, so nothing else tells whose vote a file is. Only the
+ * public keys are in the repository (scripts/assessors.json).
+ */
+import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
+
+/** An assessor as the repository lists it: its name, and its public key (SPKI DER, base64). */
+export interface Assessor {
+  name: string;
+  key: string;
+}
+
+/** What an assessor decided, and the few words of its reply that vary. */
+export interface Vote {
+  issue: number;
+  assessor: string;
+  /** The fingerprint of the title and body it assessed, so an edit since makes the vote stale. */
+  request: string;
+  kind: 'booth' | 'level';
+  /** When it was cast, signed with the rest so a vote can't be made to look newer or older. */
+  at: string;
+  verdict: 'accept' | 'needs-info' | 'decline';
+  /** For needs-info: a proposal, a question, or a level waiting for its author's booth. */
+  ask?: 'proposal' | 'question' | 'booth-first';
+  what?: string;
+  proposal?: string;
+  options?: string[];
+  reason?: string;
+  instead?: string;
+}
+
+/** The longest each varying part may be: a few words, a sentence, a short paragraph. */
+const LIMITS = { what: 160, proposal: 700, reason: 300, instead: 300, option: 200 } as const;
+const VERDICTS = ['accept', 'needs-info', 'decline'];
+const ASKS = ['proposal', 'question', 'booth-first'];
+/** A time as `Date.toISOString` writes it, so times sort as text. */
+const AT = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/;
+const FIELDS = new Set([
+  'issue',
+  'assessor',
+  'request',
+  'kind',
+  'at',
+  'verdict',
+  'ask',
+  ...Object.keys(LIMITS),
+  'options',
+]);
+
+/** A request's fingerprint: its title and body, as GitHub gives them. */
+export function fingerprint(title: string, body: string): string {
+  return createHash('sha256')
+    .update(JSON.stringify([title, body]))
+    .digest('hex');
+}
+
+const short = (value: unknown, max: number) =>
+  value === undefined || (typeof value === 'string' && value.length <= max);
+
+/** A vote's text as a vote, when it is exactly one: every field known, of its kind and within its limit. */
+function parseVote(text: string): Vote | undefined {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  const vote = value as Record<string, unknown>;
+  const options = vote.options;
+  const sound =
+    Object.keys(vote).every((key) => FIELDS.has(key)) &&
+    Number.isSafeInteger(vote.issue) &&
+    typeof vote.assessor === 'string' &&
+    typeof vote.request === 'string' &&
+    /^[0-9a-f]{64}$/.test(vote.request) &&
+    (vote.kind === 'booth' || vote.kind === 'level') &&
+    typeof vote.at === 'string' &&
+    AT.test(vote.at) &&
+    VERDICTS.includes(vote.verdict as string) &&
+    (vote.ask === undefined || ASKS.includes(vote.ask as string)) &&
+    short(vote.what, LIMITS.what) &&
+    short(vote.proposal, LIMITS.proposal) &&
+    short(vote.reason, LIMITS.reason) &&
+    short(vote.instead, LIMITS.instead) &&
+    (options === undefined ||
+      (Array.isArray(options) &&
+        options.length <= 3 &&
+        options.every((option) => typeof option === 'string' && option.length <= LIMITS.option)));
+  return sound ? (value as Vote) : undefined;
+}
+
+/** The public key that goes with an assessor's private key (PKCS8 DER, base64), as the repository lists it. */
+export function publicKeyOf(secret: string): string {
+  const key = createPrivateKey({
+    key: Buffer.from(secret, 'base64'),
+    format: 'der',
+    type: 'pkcs8',
+  });
+  return createPublicKey(key).export({ type: 'spki', format: 'der' }).toString('base64');
+}
+
+/** A vote as its assessor hands it in: its text, and that text signed with the assessor's own key. */
+export function castVote(vote: Vote, secret: string): { vote: string; signature: string } {
+  const text = `${JSON.stringify(vote, null, 2)}\n`;
+  const key = createPrivateKey({
+    key: Buffer.from(secret, 'base64'),
+    format: 'der',
+    type: 'pkcs8',
+  });
+  return { vote: text, signature: sign(null, Buffer.from(text), key).toString('base64') };
+}
+
+/**
+ * The vote a text and its signature are, or undefined: the text must be a
+ * sound vote, name a listed assessor, and be signed by that assessor's key.
+ */
+export function readVote(
+  text: string,
+  signature: string,
+  assessors: readonly Assessor[],
+): Vote | undefined {
+  const vote = parseVote(text);
+  const listed = assessors.find((assessor) => assessor.name === vote?.assessor);
+  if (!vote || !listed) return undefined;
+  const key = createPublicKey({
+    key: Buffer.from(listed.key, 'base64'),
+    format: 'der',
+    type: 'spki',
+  });
+  return verify(null, Buffer.from(text), key, Buffer.from(signature, 'base64')) ? vote : undefined;
+}
