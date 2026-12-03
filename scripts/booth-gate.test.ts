@@ -13,6 +13,7 @@ const green: GateFacts = {
     build: 'success',
     smoke: 'success',
   },
+  scan: 'success',
   review: 'approved',
   risk: 'low-risk',
   labels: ['tessl'],

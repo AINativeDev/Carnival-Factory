@@ -14,6 +14,7 @@ const green: GateFacts = {
   codeProblems: [],
   textFindings: [],
   checks: { check: 'success', ownership: 'success', build: 'success', smoke: 'success' },
+  scan: 'success',
   review: 'approved',
   risk: 'low-risk',
   labels: [],
@@ -52,6 +53,7 @@ describe('the gate’s steps', () => {
         'Lint, types, tests, the size budget, ownership, a build, and a smoke test that plays the booth in its sandbox.',
         false,
       ],
+      ['Security scan', 'Snyk scans the change’s code and finds no new issue in it.', true],
       [
         'Code review approves',
         'Tessl Code Review reviews the change, including a house-rules lens, and approves it with nothing left to fix.',
