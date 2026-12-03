@@ -70,101 +70,129 @@ describe('triggersOf', () => {
   });
 });
 
-/** A job with one checkout step, its inputs as given. */
-const checkout = (...inputs: string[]) =>
+const USES = '- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1';
+/** A job whose first step is a checkout with these lines under it, then a step that runs. */
+const job = (uses: string, ...below: string[]) =>
   [
     'jobs:',
     '  one:',
     '    steps:',
-    '      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1',
-    '        with:',
-    ...inputs.map((input) => `          ${input}`),
+    `      ${uses}`,
+    ...below.map((line) => `        ${line}`),
     '      - run: node scripts/check.ts',
   ].join('\n');
+/** That job with a checkout's inputs as given. */
+const checkout = (...inputs: string[]) =>
+  job(USES, 'with:', ...inputs.map((input) => `  ${input}`));
 const REF = 'ref: ${{ github.event.repository.default_branch }}';
 const NO_TOKEN = 'persist-credentials: false';
+const NO_REF = 'checkout 1 does not check out the default branch by name, once';
+const TOKEN = 'checkout 1 does not keep its token out, once';
+const unknown = (line: string) => `checkout 1 has a line the check doesn't know: ${line}`;
 
 describe('checkoutProblems', () => {
   it('finds nothing wrong with a checkout of the default branch that keeps no token', () => {
     expect(checkoutProblems(checkout('# Keep the token out.', NO_TOKEN, REF))).toEqual([]);
-    expect(checkoutProblems(checkout(REF, NO_TOKEN))).toEqual([]);
+    expect(checkoutProblems(checkout(REF, '', NO_TOKEN, 'path: main', 'fetch-depth: 0'))).toEqual(
+      [],
+    );
+    const bare = '- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1';
+    expect(checkoutProblems(job(bare, 'with:', `  ${REF}`, `  ${NO_TOKEN}`))).toEqual([]);
     expect(checkoutProblems('jobs:\n  one:\n    steps:\n      - run: echo no checkout')).toEqual(
       [],
     );
   });
 
+  it('wants the default branch by name, once', () => {
+    const head = 'ref: ${{ github.event.pull_request.head.sha }}';
+    expect(checkoutProblems(checkout(NO_TOKEN))).toEqual([NO_REF]);
+    expect(checkoutProblems(checkout(NO_TOKEN, head))).toEqual([unknown(head), NO_REF]);
+    expect(checkoutProblems(checkout(NO_TOKEN, `${REF}-x`))).toEqual([unknown(`${REF}-x`), NO_REF]);
+    expect(checkoutProblems(checkout(NO_TOKEN, REF, REF))).toEqual([NO_REF]);
+  });
+
+  it('wants the token kept out, once', () => {
+    const kept = 'persist-credentials: true';
+    expect(checkoutProblems(checkout(REF))).toEqual([TOKEN]);
+    expect(checkoutProblems(checkout(REF, kept))).toEqual([unknown(kept), TOKEN]);
+    expect(checkoutProblems(checkout(REF, `${NO_TOKEN}y`))).toEqual([
+      unknown(`${NO_TOKEN}y`),
+      TOKEN,
+    ]);
+    expect(checkoutProblems(checkout(REF, NO_TOKEN, NO_TOKEN))).toEqual([TOKEN]);
+  });
+
+  it('is not fooled by the right line somewhere else in the step', () => {
+    const head = 'ref: ${{ github.event.pull_request.head.sha }}';
+    const decoy = job(USES, 'env:', `  ${REF}`, 'with:', `  ${head}`, `  ${NO_TOKEN}`);
+    expect(checkoutProblems(decoy)).toEqual([unknown('env:'), unknown(head)]);
+    const scalar = job(
+      USES,
+      'env:',
+      '  NOTE: |',
+      `    ${REF}`,
+      `    ${NO_TOKEN}`,
+      'with:',
+      `  ${head}`,
+    );
+    expect(checkoutProblems(scalar)).toContain(unknown(head));
+    const aside = `x: ${REF}`;
+    expect(checkoutProblems(checkout(NO_TOKEN, aside))).toEqual([unknown(aside), NO_REF]);
+    const beside = `x: ${NO_TOKEN}`;
+    expect(checkoutProblems(checkout(REF, beside))).toEqual([unknown(beside), TOKEN]);
+  });
+
   it.each([
-    ['no ref at all', [NO_TOKEN], 'does not check out the default branch by name'],
-    [
-      'the pull request’s commit',
-      [NO_TOKEN, 'ref: ${{ github.event.pull_request.head.sha }}'],
-      'does not check out the default branch by name',
-    ],
-    [
-      'more after the default branch’s name',
-      [NO_TOKEN, `${REF}-x`],
-      'does not check out the default branch by name',
-    ],
-    [
-      'another repository’s default branch',
-      [NO_TOKEN, REF, 'repository: ${{ github.event.pull_request.head.repo.full_name }}'],
-      'names a repository to check out',
-    ],
-    ['a token left in the checkout', [REF], 'keeps its token'],
-    ['a token kept on purpose', [REF, 'persist-credentials: true'], 'keeps its token'],
-    ['a token kept by a value that only starts as false', [REF, `${NO_TOKEN}y`], 'keeps its token'],
-    [
-      'a token kept, whatever a comment beside it says',
-      [REF, `x: 1 ${NO_TOKEN}`],
-      'keeps its token',
-    ],
-    [
-      'the unsafe checkout switched on',
-      [REF, NO_TOKEN, 'allow-unsafe-pr-checkout: true'],
-      'allows an unsafe checkout',
-    ],
-  ])('finds %s', (_what, inputs, problem) => {
-    expect(checkoutProblems(checkout(...inputs))).toEqual([`checkout 1 ${problem}`]);
+    'repository: ${{ github.event.pull_request.head.repo.full_name }}',
+    'allow-unsafe-pr-checkout: true',
+    'path: ../elsewhere',
+    'path: main other',
+    'x: path: main',
+    'fetch-depth: all',
+    'fetch-depth: 0 1',
+    'x: fetch-depth: 0',
+    'token: ${{ secrets.OTHER }}',
+  ])('refuses the input %j', (input) => {
+    expect(checkoutProblems(checkout(REF, NO_TOKEN, input))).toEqual([unknown(input)]);
   });
 
-  it('takes a step’s name for no input of its checkout', () => {
-    const named = [
-      'jobs:',
-      '  one:',
-      '    steps:',
-      '      - name: Check out the repository: main’s own',
-      '        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
-      '        with:',
-      `          ${NO_TOKEN}`,
-      `          ${REF}`,
-    ].join('\n');
-    expect(checkoutProblems(named)).toEqual([]);
+  it.each([
+    ['inputs on one line', job(USES, `with: {${NO_TOKEN}, ${REF}}`), `with: {${NO_TOKEN}, ${REF}}`],
+    [
+      'more after `with:`',
+      job(USES, 'with: &inputs', `  ${REF}`, `  ${NO_TOKEN}`),
+      'with: &inputs',
+    ],
+    ['a key that ends in with', job(USES, 'forthwith:', `  ${REF}`, `  ${NO_TOKEN}`), 'forthwith:'],
+    [
+      'a name',
+      job('- name: Check out', USES.slice(2), 'with:', `  ${REF}`, `  ${NO_TOKEN}`),
+      '- name: Check out',
+    ],
+  ])('refuses %s', (_what, workflow, line) => {
+    expect(checkoutProblems(workflow)).toContain(unknown(line));
   });
 
-  it('refuses inputs hard against `with:` too', () => {
-    const tight = `jobs:\n  one:\n    steps:\n      - uses: actions/checkout@abc\n        with:{${NO_TOKEN}}`;
-    expect(checkoutProblems(tight)[0]).toBe('checkout 1 writes its inputs on one line');
-  });
-
-  it('refuses inputs written on one line, where the other checks can’t read them', () => {
-    const inline = [
-      'jobs:',
-      '  one:',
-      '    steps:',
-      '      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
-      "        with: {persist-credentials: false, ref: '${{ github.event.pull_request.head.sha }}'}",
-    ].join('\n');
-    expect(checkoutProblems(inline)).toEqual([
-      'checkout 1 writes its inputs on one line',
-      'checkout 1 does not check out the default branch by name',
-      'checkout 1 keeps its token',
+  it.each([
+    '- uses: actions/checkout@v7',
+    '- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # latest',
+    '- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 and more',
+    '- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1ff',
+    '- uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"',
+    '- uses: someone/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+    '- if: always() # - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+  ])('refuses the step %j', (uses) => {
+    expect(checkoutProblems(job(uses, 'with:', `  ${REF}`, `  ${NO_TOKEN}`))).toEqual([
+      unknown(uses),
     ]);
   });
 
   it('checks every checkout, each by its place, and takes a step’s inputs for no other step', () => {
-    const two = `${checkout(NO_TOKEN, REF)}\n      - name: Again\n        uses: actions/checkout@abc\n        with:\n          ${NO_TOKEN}\n      - run: echo ${REF}`;
+    const second = ['      - uses: actions/checkout@abc', '        with:', `          ${NO_TOKEN}`];
+    const two = [checkout(NO_TOKEN, REF), ...second, `      - run: echo ${REF}`].join('\n');
     expect(checkoutProblems(two)).toEqual([
-      'checkout 2 does not check out the default branch by name',
+      "checkout 2 has a line the check doesn't know: - uses: actions/checkout@abc",
+      'checkout 2 does not check out the default branch by name, once',
     ]);
   });
 });

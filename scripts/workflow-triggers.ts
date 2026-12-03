@@ -36,25 +36,39 @@ export function triggersOf(workflow: string): string[] {
   return events;
 }
 
-const DEFAULT_BRANCH = /^\s+ref: \$\{\{ github\.event\.repository\.default_branch \}\}$/m;
+const REF = /^\s+ref: \$\{\{ github\.event\.repository\.default_branch \}\}$/;
+const NO_TOKEN = /^\s+persist-credentials: false$/;
+/** Every line a checkout step may have. Anything else is a line this check can't vouch for. */
+const KNOWN = [
+  /^\s+- uses: actions\/checkout@[0-9a-f]{40}(?: # v[\d.]+)?$/,
+  /^\s+with:$/,
+  REF,
+  NO_TOKEN,
+  /^\s+path: [\w-]+$/,
+  /^\s+fetch-depth: \d+$/,
+];
 
 /**
  * What is wrong with the checkouts of a workflow that runs with a pull
- * request's event and the repository's token: each must take this
- * repository's default branch, by name, and keep the token out of the
- * checkout. A checkout of anything else could run a pull request's code.
+ * request's event and the repository's token. Each must be exactly the lines
+ * this repository writes one in: the pinned action, the default branch by
+ * name, no token kept, and at most where it lands and how deep. A line it
+ * doesn't know, such as another ref, a repository or inputs on one line,
+ * could be the one that checks out a pull request's code.
  */
 export function checkoutProblems(workflow: string): string[] {
   const steps = code(workflow)
     .split(/\n(?=\s+- )/)
-    .filter((step) => step.includes('uses: actions/checkout@'));
+    .filter((step) => step.includes('actions/checkout'));
   return steps.flatMap((step, n) => {
-    const problems = [];
-    if (/with:[ \t]*\S/.test(step)) problems.push('writes its inputs on one line');
-    if (!DEFAULT_BRANCH.test(step)) problems.push('does not check out the default branch by name');
-    if (/^\s+repository:/m.test(step)) problems.push('names a repository to check out');
-    if (!/^\s+persist-credentials: false$/m.test(step)) problems.push('keeps its token');
-    if (step.includes('allow-unsafe-pr-checkout')) problems.push('allows an unsafe checkout');
-    return problems.map((problem) => `checkout ${String(n + 1)} ${problem}`);
+    const lines = step.split('\n').filter((line) => line.trim() !== '');
+    const once = (shape: RegExp) => lines.filter((line) => shape.test(line)).length === 1;
+    return [
+      ...lines
+        .filter((line) => !KNOWN.some((shape) => shape.test(line)))
+        .map((line) => `has a line the check doesn't know: ${line.trim()}`),
+      ...(once(REF) ? [] : ['does not check out the default branch by name, once']),
+      ...(once(NO_TOKEN) ? [] : ['does not keep its token out, once']),
+    ].map((problem) => `checkout ${String(n + 1)} ${problem}`);
   });
 }
