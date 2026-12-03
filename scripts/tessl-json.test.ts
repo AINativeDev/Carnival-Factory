@@ -86,18 +86,16 @@ describe('tessl.json', () => {
     for (const [name, action] of Object.entries(file.actions))
       (byEnvironment[action.environment ?? file.environment] ??= []).push(name);
     expect(byEnvironment).toEqual({
+      // docs/adr/0082-assessed-by-consensus.md: each assessor alone holds its signing key.
+      'carnival-assessor-claude': ['assess-booth-request'],
+      'carnival-assessor-openai': ['assess-booth-request-openai'],
       'carnival-factory-builders': [
         'implement-booth',
         'assess-booth-risk',
         'implement-level',
         'shepherd',
       ],
-      'carnival-factory-env': [
-        'assess-booth-request',
-        'follow-ticket-changes',
-        'implement',
-        'welcome-feedback',
-      ],
+      'carnival-factory-env': ['follow-ticket-changes', 'implement', 'welcome-feedback'],
       'carnival-factory-merge-conflict-sweep': ['merge-conflict-sweep'],
     });
   });

@@ -1,0 +1,51 @@
+name: Assessment
+
+# Settles a booth or level request once its assessors have voted
+# (docs/adr/0082-assessed-by-consensus.md). Each assessor pushes its signed
+# vote on a branch of its own, assess/<issue>/<assessor>-<time>; this workflow
+# checks the signatures against the keys in scripts/assessors.json and applies
+# the decision only when every assessor agrees, in main's own words. Anything
+# else goes to a maintainer. So no agent that reads a request can label,
+# answer or close it.
+#
+# Keep this file a thin shim. A push runs the workflow file of the commit that
+# was pushed, so an old copy of this file can always be made to run: all it may
+# ever do is check out main and run main's script.
+on:
+  push:
+    branches: ['assess/**']
+  # A request whose assessors never voted reaches a maintainer from here.
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  settle:
+    # One at a time: two votes for one request arrive within seconds of each other.
+    concurrency:
+      group: assessment
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      # Deleting the votes' branches once a request is settled.
+      contents: write
+      issues: write
+      # Starting the deploy, so the map shows the booth being built.
+      actions: write
+    steps:
+      # main's own code, never the pushed branch's.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.repository.default_branch }}
+      # The script needs only Node, so nothing is installed.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Settle the requests with votes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/assessment-apply.ts
