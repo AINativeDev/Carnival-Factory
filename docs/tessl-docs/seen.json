@@ -185,8 +185,8 @@
     "https://docs.tessl.io/automations/factory-on-public-repositories.md": "6a6f4be11e53eda6356428ff250fe25ece42743ca454fd75ce7ea309b8c330a0",
     "https://docs.tessl.io/codifying-and-enforcing/verifiers-overview.md": "0011372dc6673dbae817bf6984191378227d59893d661b7b32643cf0e92e07ce",
     "https://docs.tessl.io/reference/actions-triggers-schedules.md": "18c7f436a301f23ee2e3f7b2fbd747fc1f34f8a92e4c5e565e7b06db6f3e5205",
-    "https://docs.tessl.io/reference/configuration.md": "ff21b644198385fb7f07c66b9c9d1c6301b0d5c6330288c0b27fd4f3f002530c",
-    "https://docs.tessl.io/schedules/validate-in-ci.md": "1ef2e3507d39323ccc1709e9f94838d04dcbcdd4e55d7d3942ec63dec6217cf3",
-    "https://docs.tessl.io/tutorials/setting-up-agentic-code-review.md": "608b5518f212fb8ce537dc0a33869f8e29f278bb0afe5a1ccb2ebd34d5b20fc6"
+    "https://docs.tessl.io/reference/configuration.md": "2c4fca050b583d6a8d11d93c0a5171c73bc9624b1006a68bac45d42c4465fef3",
+    "https://docs.tessl.io/schedules/validate-in-ci.md": "802159f311da4f9f9747d6152640cb1b3b6401d8bb30e3bc854a9b1f4e817ca7",
+    "https://docs.tessl.io/tutorials/setting-up-agentic-code-review.md": "978ed67305a036eb462c2d6dcc2c075e6161c06017b155686dcc622c66fb0b16"
   }
 }
