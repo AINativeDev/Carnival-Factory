@@ -76,7 +76,7 @@ export const SCAN = { context: 'code/snyk (Tessl)', by: 11242848 } as const;
 
 type Status = {
   context: string;
-  state: string;
+  state: 'success' | 'failure' | 'error' | 'pending';
   created_at: string;
   creator: { id: number } | null;
 };
@@ -88,11 +88,8 @@ async function scanState(github: GitHub, sha: string): Promise<ScanState> {
     .filter((status) => status.context === SCAN.context && status.creator?.id === SCAN.by)
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
     .at(0);
-  if (!latest) return 'missing';
-  if (latest.state === 'success' || latest.state === 'pending' || latest.state === 'failure')
-    return latest.state;
-  // GitHub's fourth state, `error`: the scanner could not finish, which is not a finding.
-  return 'error';
+  // GitHub's fourth state, `error`, is the scanner failing to finish, which is not a finding.
+  return latest?.state ?? 'missing';
 }
 
 async function reviewState(github: GitHub, pull: Pull): Promise<GateFacts['review']> {
