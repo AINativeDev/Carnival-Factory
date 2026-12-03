@@ -21,9 +21,9 @@ const code = (workflow: string) =>
  */
 export function triggersOf(workflow: string): string[] {
   const lines = code(workflow).split('\n');
-  const starts = lines.flatMap((line, n) => (/^["']?(on|true)["']?\s*:/.test(line) ? [n] : []));
-  const start = starts.at(0);
-  if (starts.length !== 1 || start === undefined || lines[start] !== 'on:')
+  const start = lines.indexOf('on:');
+  const spelled = lines.filter((line) => /^["']?(on|true)["']?\s*:/.test(line));
+  if (start === -1 || spelled.length !== 1)
     throw new Error('A workflow has one `on:` line, with its events on the lines below it');
   const events: string[] = [];
   for (const line of lines.slice(start + 1)) {

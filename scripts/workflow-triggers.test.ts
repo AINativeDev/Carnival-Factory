@@ -16,7 +16,8 @@ describe('triggersOf', () => {
       '',
       '  schedule:',
       "    - cron: '7 * * * *'",
-      '  workflow_dispatch: {}',
+      '  ',
+      '  workflow_dispatch:    {}',
     ].join('\n');
     expect(triggersOf(workflow(on))).toEqual([
       'pull_request_target',
@@ -38,9 +39,17 @@ describe('triggersOf', () => {
     ['an event with a hyphen or a capital', 'on:\n  Pull-Request:'],
     ['an event one space in', 'on:\n push:'],
     ['an event after a tab', 'on:\n\tpush:'],
+    ['an event after a tab and two spaces', 'on:\n\t  push:'],
     ['a key with no colon', 'on:\n  push'],
+    ['a value hard against its colon', 'on:\n  push:x'],
   ])('refuses %s', (_what, on) => {
     expect(() => triggersOf(workflow(on))).toThrow(/^Not an event this check can read: /);
+  });
+
+  it('says which line it could not read, without its indent', () => {
+    expect(() => triggersOf(workflow("on:\n  'release':"))).toThrow(
+      new Error("Not an event this check can read: 'release':"),
+    );
   });
 
   it.each([
@@ -51,6 +60,10 @@ describe('triggersOf', () => {
     ['a double-quoted `on`', '"on":\n  push:'],
     ['`true` for `on`', 'true:\n  push:'],
     ['two `on:` blocks', 'on:\n  push:\non:\n  pull_request_target:'],
+    ['a second block under a quoted `on`', "on:\n  push:\n'on':\n  pull_request_target:"],
+    ['a second block under a double-quoted `on`', 'on:\n  push:\n"on":\n  pull_request_target:'],
+    ['a second block under `on` and a space', 'on:\n  push:\non :\n  pull_request_target:'],
+    ['a second block under `true`', 'on:\n  push:\ntrue:\n  pull_request_target:'],
     ['no `on:` at all', 'name: nothing'],
   ])('refuses %s', (_what, on) => {
     expect(() => triggersOf(workflow(on))).toThrow(/^A workflow has one `on:` line/);
@@ -99,6 +112,12 @@ describe('checkoutProblems', () => {
     ],
     ['a token left in the checkout', [REF], 'keeps its token'],
     ['a token kept on purpose', [REF, 'persist-credentials: true'], 'keeps its token'],
+    ['a token kept by a value that only starts as false', [REF, `${NO_TOKEN}y`], 'keeps its token'],
+    [
+      'a token kept, whatever a comment beside it says',
+      [REF, `x: 1 ${NO_TOKEN}`],
+      'keeps its token',
+    ],
     [
       'the unsafe checkout switched on',
       [REF, NO_TOKEN, 'allow-unsafe-pr-checkout: true'],
@@ -106,6 +125,25 @@ describe('checkoutProblems', () => {
     ],
   ])('finds %s', (_what, inputs, problem) => {
     expect(checkoutProblems(checkout(...inputs))).toEqual([`checkout 1 ${problem}`]);
+  });
+
+  it('takes a step’s name for no input of its checkout', () => {
+    const named = [
+      'jobs:',
+      '  one:',
+      '    steps:',
+      '      - name: Check out the repository: main’s own',
+      '        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+      '        with:',
+      `          ${NO_TOKEN}`,
+      `          ${REF}`,
+    ].join('\n');
+    expect(checkoutProblems(named)).toEqual([]);
+  });
+
+  it('refuses inputs hard against `with:` too', () => {
+    const tight = `jobs:\n  one:\n    steps:\n      - uses: actions/checkout@abc\n        with:{${NO_TOKEN}}`;
+    expect(checkoutProblems(tight)[0]).toBe('checkout 1 writes its inputs on one line');
   });
 
   it('refuses inputs written on one line, where the other checks can’t read them', () => {
