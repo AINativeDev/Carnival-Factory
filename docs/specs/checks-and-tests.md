@@ -169,6 +169,16 @@ What runs on every pull request, and what each check guarantees.
 
 ## Rules
 
+- GitHub blocks `pull_request_target` on a public repository without an
+  Actions policy that allows it. The repository's one policy names the five
+  workflows that start on that event and the events they may start on, and
+  `.github/actions-policy.json` records it. Exactly the workflows that start
+  on `pull_request_target` are named there, every event one of them starts on
+  is listed, and none of them checks out anything but the default branch or
+  keeps its token in a checkout
+  ([ADR 0083](../adr/0083-pull-request-target-by-policy.md); enforced by:
+  scripts/actions-policy.test.ts, and by GitHub, which only a repository
+  administrator can tell otherwise).
 - Flashing (after WCAG's three flashes rule): a flash is a pair of opposite
   changes in relative brightness of at least 0.1. The square is sampled as an
   8 by 8 grid, and at most a quarter of its cells may flash more than 3 times
@@ -239,11 +249,13 @@ What runs on every pull request, and what each check guarantees.
 `lint/`, `knip.json`, `.markdownlint-cli2.jsonc`, `tsconfig.strict.json`,
 `vitest.config.ts`, `scripts/diff-coverage.ts`, `scripts/strict-types.ts`,
 `scripts/check-json.ts`, `scripts/docs-paths.ts`, `scripts/hooks/`,
-`.claude/settings.json`, `plugins/north-pole/skills/review-craft/`.
+`.claude/settings.json`, `plugins/north-pole/skills/review-craft/`,
+`.github/actions-policy.json`.
 
 ## Tested by
 
 `scripts/smoke-scope.test.ts`, `scripts/flashing.test.ts`,
+`scripts/actions-policy.test.ts`,
 `scripts/square-lint.test.ts`, `scripts/square-lint-reach.test.ts`,
 `scripts/square-size.test.ts`, `src/northpole/level.test.ts`,
 `scripts/file-size.test.ts`, `scripts/diff-coverage.test.ts`,
