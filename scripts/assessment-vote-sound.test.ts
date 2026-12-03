@@ -100,6 +100,8 @@ describe('a signed text that is no vote', () => {
     ['a time at an hour there isn’t', { at: '2026-12-03T25:00:00.000Z' }],
     ['a time without its thousandths', { at: '2026-12-03T12:00:00Z' }],
     ['a time in another zone', { at: '2026-12-03T13:00:00.000+01:00' }],
+    ['a time before year nought', { at: '-000001-12-03T12:00:00.000Z' }],
+    ['a time in a year of six digits', { at: '+010000-12-03T12:00:00.000Z' }],
     ['no time', { at: undefined }],
     ['an unknown verdict', { verdict: 'approve' }],
     ['no verdict', { verdict: undefined }],

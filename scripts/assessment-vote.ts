@@ -43,10 +43,12 @@ const VERDICTS = ['accept', 'needs-info', 'decline'];
 const ASKS = ['proposal', 'question', 'booth-first'];
 /**
  * Whether a value is a moment as `Date.toISOString` writes it: a real one, in
- * the one spelling, so times sort as text and settling can count from them.
+ * the one spelling, in a year of four digits, so times sort as text and
+ * settling can count from them.
  */
 const isMoment = (value: unknown) =>
   typeof value === 'string' &&
+  /^\d{4}-/.test(value) &&
   !Number.isNaN(Date.parse(value)) &&
   new Date(value).toISOString() === value;
 const FIELDS = new Set([
