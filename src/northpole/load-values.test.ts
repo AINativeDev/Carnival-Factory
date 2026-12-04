@@ -22,6 +22,7 @@ describe("the forms' addresses, as they load", () => {
       '01-your-booth.yml': links.BOOTH_REQUEST_URL,
       '02-your-level.yml': links.LEVEL_REQUEST_URL,
       '05-feedback.yml': links.FEEDBACK_URL,
+      '07-report-a-booth.yml': links.REPORT_BOOTH_URL,
     };
     for (const [file, url] of Object.entries(forms)) {
       expect(url).toBe(`${REPO_URL}/issues/new?template=${file}`);

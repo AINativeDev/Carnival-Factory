@@ -20,6 +20,18 @@ export const LEVEL_REQUEST_URL = `${REPO_URL}/issues/new?template=02-your-level.
  */
 export const FEEDBACK_URL = `${REPO_URL}/issues/new?template=05-feedback.yml`;
 
+/**
+ * The form for telling the maintainers something is wrong with a booth: a
+ * public issue they read (docs/adr/0085-report-a-booth.md).
+ */
+export const REPORT_BOOTH_URL = `${REPO_URL}/issues/new?template=07-report-a-booth.yml`;
+
+/** The report form with `login`'s booth filled in, and its title begun. */
+export function reportBoothUrl(login: string): string {
+  const booth = encodeURIComponent(`@${login}`);
+  return `${REPORT_BOOTH_URL}&booth=${booth}&title=${encodeURIComponent('Report: ')}${booth}`;
+}
+
 /** Where "claim a booth" links go: the same form, for someone without a booth.
  * @alias the same form under the name its links use
  */

@@ -68,6 +68,11 @@ one ask ([ADR 0057](../adr/0057-a-visit-is-the-booth-not-a-room.md)). A level sh
   "This is me" or "Share it as yours") gets "Next: get a level of your own"
   (the level form) in its place instead, since a level unlocks once you have
   a booth ([ADR 0048](../adr/0048-a-level-unlocks-after-a-booth.md)).
+- A booth's panel has **Report this booth** under More, which opens the
+  **Report a booth** issue form in a new tab with that booth's `@login` filled
+  in and the title begun ([ADR 0085](../adr/0085-report-a-booth.md); enforced
+  by: src/visit-help.test.ts, src/northpole/links.test.ts,
+  smoke/sharing.spec.ts).
 - Everything else folds under **More**: the message Share copies and **See it
   on the map**, the factory's numbers, the owner's links and keep me posted.
 - A preview build has no history baked in, so the deploy puts the live site's
