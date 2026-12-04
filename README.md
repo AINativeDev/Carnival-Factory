@@ -2,7 +2,8 @@
 
 <p align="center">
   <strong>A winter carnival that a software factory builds, one booth at a time.</strong><br />
-  Ask for a booth in a GitHub issue. A software factory builds it, tests it, reviews it and puts it on the map, with no one merging it.
+  Ask for a booth in a GitHub issue. A software factory builds it, tests it, reviews it and puts it on the map, with no one merging it.<br />
+  Powered by <a href="https://tessl.io">Tessl</a>. <a href="https://tessl.io/signup?utm_source=carnival_factory&utm_medium=referral&utm_campaign=winter_wonderland&utm_content=product_signup">Sign up</a> to build your own.
 </p>
 
 <h3 align="center">
@@ -12,7 +13,7 @@
 <p align="center">
   <a href="https://ainativedev.github.io/Carnival-Factory/"><img alt="Play the map" src="https://img.shields.io/badge/Play-the%20North%20Pole-d7263d" /></a>
   <a href="https://github.com/AINativeDev/Carnival-Factory/issues/new?template=01-your-booth.yml"><img alt="Ask for your booth" src="https://img.shields.io/badge/Ask%20for-your%20booth-1f6b45" /></a>
-  <a href="https://tessl.io"><img alt="Built with Tessl" src="https://img.shields.io/badge/Built%20with-Tessl-0f1b33" /></a>
+  <a href="https://tessl.io/signup?utm_source=carnival_factory&utm_medium=referral&utm_campaign=winter_wonderland&utm_content=product_signup"><img alt="Powered by Tessl" src="https://img.shields.io/badge/Powered%20by-Tessl-0f1b33" /></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-a98bff" /></a>
 </p>
 
@@ -84,10 +85,11 @@ or **An idea**: they stay open, and the maintainers read every one.
 - **The attractions belong to the North Pole**, and only maintainers change
   them.
 
-## Run your own
+## Powered by Tessl
 
-Want a Carnival Factory of your own, with you as the maintainer?
-[RUN-YOUR-OWN.md](RUN-YOUR-OWN.md) has the steps to fork and set it up.
+Carnival Factory runs on [Tessl](https://tessl.io), the software factory that
+builds, tests and reviews every booth on the map. Want agents that ship work
+like this on your own code? [Sign up for Tessl](https://tessl.io/signup?utm_source=carnival_factory&utm_medium=referral&utm_campaign=winter_wonderland&utm_content=product_signup).
 
 It's based on [Tessl Carnival](https://github.com/tesslio/tessl-carnival), the
 starter repo for the "Build your own software factory with context" workshop.

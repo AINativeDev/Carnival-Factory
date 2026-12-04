@@ -22,6 +22,7 @@ describe("the forms' addresses, as they load", () => {
       '01-your-booth.yml': links.BOOTH_REQUEST_URL,
       '02-your-level.yml': links.LEVEL_REQUEST_URL,
       '05-feedback.yml': links.FEEDBACK_URL,
+      '07-report-a-booth.yml': links.REPORT_BOOTH_URL,
     };
     for (const [file, url] of Object.entries(forms)) {
       expect(url).toBe(`${REPO_URL}/issues/new?template=${file}`);
@@ -32,12 +33,10 @@ describe("the forms' addresses, as they load", () => {
     }
   });
 
-  it('links to how it works and how to run your own, and has no form to keep posted or offer yet', async () => {
+  it('links to how it works, and has no form to keep posted or offer yet', async () => {
     const links = await import('./links');
     expect(links.HOW_IT_WORKS_URL).toBe(`${REPO_URL}/blob/main/docs/how-it-works.md`);
-    expect(links.OWN_REPO_URL).toBe(`${REPO_URL}/blob/main/RUN-YOUR-OWN.md`);
     expect(existsSync(join(root, 'docs/how-it-works.md'))).toBe(true);
-    expect(existsSync(join(root, 'RUN-YOUR-OWN.md'))).toBe(true);
     expect(links.KEEP_POSTED_URL).toBe('');
     expect(links.keepPostedHref()).toBe('#/keep-posted');
     expect(links.signupOffer()).toBeUndefined();

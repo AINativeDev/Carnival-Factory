@@ -20,6 +20,18 @@ export const LEVEL_REQUEST_URL = `${REPO_URL}/issues/new?template=02-your-level.
  */
 export const FEEDBACK_URL = `${REPO_URL}/issues/new?template=05-feedback.yml`;
 
+/**
+ * The form for telling the maintainers something is wrong with a booth: a
+ * public issue they read (docs/adr/0085-report-a-booth.md).
+ */
+export const REPORT_BOOTH_URL = `${REPO_URL}/issues/new?template=07-report-a-booth.yml`;
+
+/** The report form with `login`'s booth filled in, and its title begun. */
+export function reportBoothUrl(login: string): string {
+  const booth = encodeURIComponent(`@${login}`);
+  return `${REPORT_BOOTH_URL}&booth=${booth}&title=${encodeURIComponent('Report: ')}${booth}`;
+}
+
 /** Where "claim a booth" links go: the same form, for someone without a booth.
  * @alias the same form under the name its links use
  */
@@ -56,12 +68,9 @@ export const keepPostedHref = (url: string = KEEP_POSTED_URL) => url || '#/keep-
 /** How a booth request becomes a booth on the map, for visitors who wonder. */
 export const HOW_IT_WORKS_URL = `${REPO_URL}/blob/main/docs/how-it-works.md`;
 
-/** "Run this on your own repo": how to set up a Tessl factory on a repository of your own. */
-export const OWN_REPO_URL = `${REPO_URL}/blob/main/RUN-YOUR-OWN.md`;
-
 /**
  * The free credits offer for people who sign up for Tessl: where it goes, and
- * its one short line beside the "own repo" link. The site shows the offer only
+ * its one short line under a panel's links. The site shows the offer only
  * once both are set; the issue's "Your booth is on the map" comment needs only
  * the link (`signupNote`).
  */

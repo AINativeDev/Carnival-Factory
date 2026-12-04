@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { contentOf, keepPostedHref, profileUrl, signupNote, signupOffer, withUtm } from './links';
+import {
+  contentOf,
+  keepPostedHref,
+  profileUrl,
+  REPORT_BOOTH_URL,
+  reportBoothUrl,
+  signupNote,
+  signupOffer,
+  withUtm,
+} from './links';
 
 describe('keepPostedHref', () => {
   it('goes to the placeholder page while there is no form yet', () => {
@@ -40,6 +49,20 @@ describe('profileUrl', () => {
 });
 
 const TAG = 'utm_source=carnival_factory&utm_medium=referral&utm_campaign=winter_wonderland';
+
+describe('reportBoothUrl', () => {
+  it('opens the report form with the booth filled in and the title begun', () => {
+    expect(reportBoothUrl('ana-b')).toBe(
+      `${REPORT_BOOTH_URL}&booth=%40ana-b&title=Report%3A%20%40ana-b`,
+    );
+  });
+
+  it('keeps a login from adding anything of its own to the address', () => {
+    expect(reportBoothUrl('a&b=c#d')).toBe(
+      `${REPORT_BOOTH_URL}&booth=%40a%26b%3Dc%23d&title=Report%3A%20%40a%26b%3Dc%23d`,
+    );
+  });
+});
 
 describe('withUtm', () => {
   it('tags a link with where the visit came from: this carnival, a referral, its edition and which link', () => {

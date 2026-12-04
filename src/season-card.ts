@@ -1,11 +1,5 @@
 import { boothRegistry } from './northpole/booths';
-import {
-  CLAIM_URL,
-  KEEP_POSTED_URL,
-  keepPostedHref,
-  OWN_REPO_URL,
-  signupOffer,
-} from './northpole/links';
+import { CLAIM_URL, KEEP_POSTED_URL, keepPostedHref, signupOffer } from './northpole/links';
 import type { SandboxedSquare } from './northpole/sandbox';
 import type { NorthPoleSquare } from './northpole/square';
 import { seasonStats } from '../scripts/season';
@@ -52,7 +46,6 @@ const seasonPage = () => `
       <div class="season-last">
         <p>
           <strong>Keep your factory running.</strong>
-          <a href="${OWN_REPO_URL}" target="_blank" rel="noopener">Set up Tessl on your own repository</a>.
           <a class="season-keep-posted" href="${keepPostedHref()}">Keep me posted</a>.
         </p>
         <p class="season-offer" hidden>

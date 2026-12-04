@@ -94,9 +94,3 @@ hand before it goes on the map, and a booth can change or be removed at any
 time. A booth speaks for its maker, not for the organisers, who don't endorse
 what it shows. If you see one that's wrong, open **Report a booth** under
 **Issues → New issue**, and a maintainer will look.
-
-## Run a factory on your own repository
-
-Every loop above is a skill you can read in this repository. To build your own
-factory, start with [RUN-YOUR-OWN.md](../RUN-YOUR-OWN.md) and the
-[Tessl docs](https://docs.tessl.io).
