@@ -10,6 +10,7 @@ import { autopilotTarget } from './autopilot';
 import { advance, newRun, restart, type Run } from './game';
 import { drawSky, drawSkyline } from './sky';
 import { drawRobin, robinAt, robinLook } from './robin';
+import { drawScarfSnow, scarfSnow } from './scarf-snow';
 import { snowmen } from './snowman';
 import { drawPuff, drawSnowfall, drawSparkles } from './snow';
 import { drawRoad, drawTrails, roadside, type Roadside } from './street';
@@ -153,6 +154,7 @@ const booth: NorthPoleSquare = {
     // The robin hops along the dashboard's rim on its own clock, apart from the run.
     const robin = robinAt(size, time / 1000);
     if (robin) drawRobin(ctx, size, robin, robinLook(robin, size, pointer));
+    drawScarfSnow(ctx, scarfSnow(size, time / 1000));
   },
 };
 
