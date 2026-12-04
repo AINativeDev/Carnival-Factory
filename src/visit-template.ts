@@ -11,7 +11,6 @@ import {
   BUILD_YOUR_OWN_URL,
   KEEP_POSTED_URL,
   LEVEL_REQUEST_URL,
-  OWN_REPO_URL,
   keepPostedHref,
 } from './northpole/links';
 import { SIGNUP_OFFER } from './offer';
@@ -53,7 +52,7 @@ export const VISIT_PANEL = `
         <textarea id="visit-share-text" class="visit-share-text" rows="4"></textarea>
         <a class="visit-map">See it on the map</a>
       </div>
-      <p><a class="history-factory-link" href="#/factory">See the factory's numbers</a> · <a class="history-own-link" href="${OWN_REPO_URL}" target="_blank" rel="noopener">Run a factory on your own repo</a></p>
+      <p><a class="history-factory-link" href="#/factory">See the factory's numbers</a></p>
       ${SIGNUP_OFFER}
       <div class="visit-help"></div>
       <p class="visit-foot">Next edition of ${SITE_NAME}? ${KEEP_POSTED_LINK}</p>
