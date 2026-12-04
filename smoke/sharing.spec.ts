@@ -79,6 +79,7 @@ test('a booth links to its season card, which downloads as a PNG and copies its 
     /^My season at Carnival Factory as @jedi4ever: .+ Come visit: http:\/\/localhost:4173\/#\/\?booth=jedi4ever$/,
   );
   await expect(page.getByRole('link', { name: 'Keep me posted' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /your own repo/ })).toHaveCount(0);
   expect(problems).toEqual([]);
 
   await page.goto('#/season/nobody-here-yet');
