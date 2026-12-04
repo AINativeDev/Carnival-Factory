@@ -52,6 +52,13 @@ test('a booth links to its season card, which downloads as a PNG and copies its 
   const problems = watch(page);
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('#/booth/jedi4ever').then(() => page.locator('.visit-more summary').click());
+  // Anyone can tell the maintainers about a booth: the report form opens with this one filled in.
+  await expect(
+    page.locator('.visit').getByRole('link', { name: 'Report this booth' }),
+  ).toHaveAttribute(
+    'href',
+    /\/issues\/new\?template=07-report-a-booth\.yml&booth=%40jedi4ever&title=Report%3A%20%40jedi4ever$/,
+  );
   await page.locator('.visit').getByRole('link', { name: 'Your season' }).click();
   await expect(page).toHaveURL(/#\/season\/jedi4ever$/);
   await expect(page.getByRole('heading', { name: 'Your season' })).toBeVisible();

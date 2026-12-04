@@ -1,6 +1,12 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
-import { BOOTH_REQUEST_URL, CHANGE_URL, CLAIM_URL, LEVEL_REQUEST_URL } from './northpole/links';
+import {
+  BOOTH_REQUEST_URL,
+  CHANGE_URL,
+  CLAIM_URL,
+  LEVEL_REQUEST_URL,
+  reportBoothUrl,
+} from './northpole/links';
 import { fillVisitHelp } from './visit-help';
 import { switchFlags } from './test-support/feature-flags';
 
@@ -22,6 +28,13 @@ describe('fillVisitHelp', () => {
     expect(box.innerHTML).toContain(CHANGE_URL);
     expect(box.innerHTML).toContain('Share it as yours');
     expect(season.href).toBe('#/season/ana');
+    const report = box.querySelector<HTMLAnchorElement>('.visit-report');
+    expect([
+      report?.textContent,
+      report?.getAttribute('href'),
+      report?.target,
+      report?.rel,
+    ]).toEqual(['Report this booth', reportBoothUrl('ana'), '_blank', 'noopener']);
   });
 
   it('offers a booth of your own beside an attraction, and from a level', () => {

@@ -1,14 +1,14 @@
 /**
  * The help at the foot of a square's panel: what someone can do next, which
  * depends on whose square it is. A booth's owner can ask for a change or share
- * it as theirs, and a level's owner can ask for a change to it; anyone can get a booth of their own beside an attraction or
+ * it as theirs, anyone can report a booth, and a level's owner can ask for a change to it; anyone can get a booth of their own beside an attraction or
  * from a level, and a stall of The Factory tells its step of the tour. Only fixed text and the repository's own links go in as HTML;
  * the season link's login is set as a property.
  */
 import { the } from './dom';
 import { isOn } from './feature-flags';
 import { fillTourStop } from './factory-tour';
-import { CHANGE_URL, CLAIM_URL, LEVEL_REQUEST_URL } from './northpole/links';
+import { CHANGE_URL, CLAIM_URL, LEVEL_REQUEST_URL, reportBoothUrl } from './northpole/links';
 import type { SquareKind } from './northpole/map-options';
 import { isNorthPoleLevel, landmarkLevel } from './northpole/north-pole-levels';
 import { levelLink, seasonLink } from './route';
@@ -43,8 +43,10 @@ export function fillVisitHelp(
     help.innerHTML = `<p>This square belongs to a participant's own level. ${GET_A_BOOTH} at the North Pole.</p>`;
   } else if (kind === 'booth') {
     help.innerHTML = `<p><span class="visit-ask">Is this yours?</span> <a href="${CHANGE_URL}" target="_blank" rel="noopener">Ask for a change</a> <span aria-hidden="true">·</span> <button class="visit-mine" type="button">Share it as yours</button></p>
-      <p><a class="visit-season">Your season</a></p>`;
+      <p><a class="visit-season">Your season</a></p>
+      <p><a class="visit-report" target="_blank" rel="noopener">Report this booth</a></p>`;
     the(help, '.visit-season', HTMLAnchorElement).href = seasonLink(id);
+    the(help, '.visit-report', HTMLAnchorElement).href = reportBoothUrl(id);
   } else if (landmarkLevel(kind, id) && isOn('levels')) {
     help.innerHTML = `<p>This landmark is the way into a level of the North Pole's own. <a href="${levelLink(id)}">Take the sleigh inside</a> <span aria-hidden="true">·</span> ${GET_A_BOOTH}.</p>`;
   } else {

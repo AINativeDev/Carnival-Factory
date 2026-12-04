@@ -1,0 +1,41 @@
+name: Report a booth
+description: Tell the maintainers about a booth that is unkind, copied, pretends to be someone, flashes or is broken.
+title: 'Report: '
+labels: [booth-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us. A maintainer reads every report and can close a
+        booth for repairs while it's looked at.
+
+        This report is **public**. Please don't put personal details in it,
+        yours or anyone else's.
+  - type: input
+    id: booth
+    attributes:
+      label: Which booth?
+      description: The name on its sign, such as @login, or a link to it on the map.
+      placeholder: '@login'
+    validations:
+      required: true
+  - type: dropdown
+    id: reason
+    attributes:
+      label: What's wrong with it?
+      options:
+        - Unkind or offensive
+        - Copied, or someone else's work
+        - Pretends to be someone
+        - Flashing, or hard to look at
+        - Broken or not working
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What did you see?
+      description: 'A sentence or two is plenty: what it shows or does, and when you saw it.'
+    validations:
+      required: true

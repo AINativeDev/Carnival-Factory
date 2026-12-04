@@ -8,8 +8,13 @@ they agree on, and the factory builds the accepted ones.
 
 - Issue forms (blank issues are off): **Your booth** (`booth-request`, title
   "My booth: "), **Your level** (`level-request`, "My level: "),
-  **Feedback on the factory** (`feedback`, "Feedback: ") and **An idea**
-  (`idea`, "Idea: ").
+  **Feedback on the factory** (`feedback`, "Feedback: "), **An idea**
+  (`idea`, "Idea: ") and **Report a booth** (`booth-report`, "Report: ").
+- A report names the booth, picks what's wrong (unkind or offensive, copied,
+  pretends to be someone, flashing, broken, something else) and says what was
+  seen. It is public, starts no factory loop, and stays open for a
+  maintainer, who can close the booth with the kill switch
+  ([ADR 0085](../adr/0085-report-a-booth.md)).
 - The `welcome-feedback` skill thanks the author of a `feedback` or `idea`
   issue, adds `kudos` to praise, and leaves it open for the maintainers. It
   closes one, as not planned with `declined`, only when it's spam, abuse,
