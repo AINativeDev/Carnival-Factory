@@ -49,7 +49,7 @@ describe('share pages', () => {
     expect(bare).not.toContain('by the North Pole');
     expect(bare).toContain('Visit X at Carnival Factory, and get a booth too.');
     expect(bare).toContain(
-      '<meta property="og:site_name" content="Carnival Factory – Christmas edition" />',
+      '<meta property="og:site_name" content="Carnival Factory – Winter Wonderland" />',
     );
   });
 
@@ -62,7 +62,7 @@ describe('share pages', () => {
     expect(factory).toContain('<meta http-equiv="refresh" content="0; url=../#/factory" />');
     expect(factory).not.toMatch(/<script/i);
     expect(factory).toContain(
-      '<meta name="description" content="How many booths a software factory has built for Carnival Factory – Christmas edition, and how busy it is." />',
+      '<meta name="description" content="How many booths a software factory has built for Carnival Factory – Winter Wonderland, and how busy it is." />',
     );
     expect(factory).toContain('<a href="../#/factory">See the factory&#39;s numbers</a>');
   });

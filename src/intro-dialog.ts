@@ -48,18 +48,22 @@ export function buildDialog() {
   dialog.setAttribute('aria-labelledby', 'intro-title');
   const title = make('h2', 'intro-title', `Welcome to ${SITE_TITLE}`);
   title.id = 'intro-title';
-  const lead = make('p', 'intro-lead', 'Every stall here was asked for by someone. Here is how.');
+  const lead = make(
+    'p',
+    'intro-lead',
+    'Get your spot on the carnival map and bring your ideas to life with Tessl.',
+  );
   const beats = INTRO_BEATS.map(beat);
   const list = make('ol', 'intro-beats');
   list.append(...beats.map(({ item }) => item));
-  const explore = make('button', 'intro-explore', 'Explore the North Pole');
-  const build = make('a', 'intro-build', 'Get a booth');
+  const explore = make('button', 'intro-explore', 'Explore the carnival');
+  const build = make('a', 'intro-build', 'Build a booth');
   Object.assign(build, { href: BOOTH_REQUEST_URL, target: '_blank', rel: 'noopener' });
   const actions = make('div', 'intro-actions');
   actions.append(explore, build);
   dialog.append(title, lead, list, actions);
   backdrop.append(dialog);
-  // The first step's link: it asks for a booth, as Get a booth does.
+  // The first step's link: it asks for a booth, as Build a booth does.
   const write = beats[0]?.item.firstElementChild as HTMLAnchorElement;
   return { backdrop, dialog, explore, build, write, scenes: beats.map(({ ctx }) => ctx) };
 }

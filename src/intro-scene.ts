@@ -12,14 +12,14 @@ const { colors } = theme;
 
 /** Each beat's line under its scene. The copy is plain on purpose: no hype, no emoji. */
 export const INTRO_BEATS = [
-  { title: 'Write an issue.', line: 'Describe the booth you want in a GitHub issue.' },
+  { title: 'Build a booth.', line: 'Describe what you want to build in a GitHub issue.' },
   {
     title: 'The factory builds it.',
-    line: "A software factory builds it, tests it and checks it's safe.",
+    line: 'Powered by Tessl, the software factory builds, tests and reviews your creation.',
   },
   {
     title: 'It lands on the map.',
-    line: "Minutes later, it's on the map for everyone to visit.",
+    line: 'Your booth joins the carnival for everyone to enjoy.',
   },
 ];
 

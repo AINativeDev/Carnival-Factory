@@ -1,6 +1,6 @@
 # Specs
 
-These specs record what Carnival Factory – Christmas edition does today: its behaviour, its
+These specs record what Carnival Factory – Winter Wonderland does today: its behaviour, its
 rules and the invariants a change must keep. They are for maintainers and
 agents checking a change, not a guide for participants. For those, see
 [How your request is built](../how-it-works.md), [booth ideas](../booth-ideas.md),

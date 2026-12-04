@@ -8,18 +8,18 @@
  */
 export const SETTINGS = {
   /** The product's name, the same every edition, and this edition's. */
-  site: { name: 'Carnival Factory', edition: 'Christmas edition' },
+  site: { name: 'Carnival Factory', edition: 'Winter Wonderland' },
   /** The repository the factory runs on, where every booth starts as an issue. */
   repo: 'AINativeDev/Carnival-Factory',
-  /** How a link out is tagged, so Tessl can tell the carnival sent the visit; the medium is the link's place. */
-  utm: { source: 'carnival-factory', campaign: 'christmas-edition' },
+  /** How a link out is tagged, so Tessl can tell the carnival sent the visit, and this edition of it. */
+  utm: { source: 'carnival_factory', medium: 'referral', campaign: 'winter_wonderland' },
   /** Tessl's own places: its site, signing up, the Academy, the podcast, the blog and its channel. */
   tessl: {
     home: 'https://tessl.io',
-    signup: 'https://tessl.io/login',
-    academy: 'https://tessl.io/academy',
+    signup: 'https://tessl.io/signup',
+    academy: 'https://tessl.io/academy/',
     podcast: 'https://tessl.io/podcast/',
-    blog: 'https://tessl.io/blog',
+    blog: 'https://tessl.io/blog/',
     youtube: 'https://www.youtube.com/@tessl-ai',
   },
   /** What's on next, as the billboard says it, and where its tickets are. */

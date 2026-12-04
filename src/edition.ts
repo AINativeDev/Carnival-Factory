@@ -1,7 +1,7 @@
 /**
  * The site's name and this edition's, read from the settings (src/settings.ts),
- * so a future edition changes one setting. "Carnival Factory" is the product; "Christmas
- * edition" is this year's. The North Pole stays the place inside this
+ * so a future edition changes one setting. "Carnival Factory" is the product; "Winter
+ * Wonderland" is this edition's. The North Pole stays the place inside this
  * edition: only the site's own name lives here. The banner and the document
  * title in index.html take them through `fillEdition`, at build time.
  */

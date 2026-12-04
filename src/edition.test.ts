@@ -4,8 +4,8 @@ import { EDITION, SITE_NAME, SITE_TITLE, fillEdition } from './edition';
 describe('the edition', () => {
   it('names the product, and this edition beside it', () => {
     expect(SITE_NAME).toBe('Carnival Factory');
-    expect(EDITION).toBe('Christmas edition');
-    expect(SITE_TITLE).toBe('Carnival Factory – Christmas edition');
+    expect(EDITION).toBe('Winter Wonderland');
+    expect(SITE_TITLE).toBe('Carnival Factory – Winter Wonderland');
   });
 
   it("fills a page's placeholders, every one of them", () => {
@@ -14,7 +14,7 @@ describe('the edition', () => {
         '<title>%SITE_TITLE%</title><a href="%REPO_URL%">%SITE_NAME% <span>%EDITION%</span></a>%SITE_NAME%',
       ),
     ).toBe(
-      '<title>Carnival Factory – Christmas edition</title><a href="https://github.com/AINativeDev/Carnival-Factory">Carnival Factory <span>Christmas edition</span></a>Carnival Factory',
+      '<title>Carnival Factory – Winter Wonderland</title><a href="https://github.com/AINativeDev/Carnival-Factory">Carnival Factory <span>Winter Wonderland</span></a>Carnival Factory',
     );
   });
 });

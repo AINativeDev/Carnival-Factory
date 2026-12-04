@@ -48,12 +48,11 @@ export const NORTH_POLE_LINKS: Readonly<Record<string, readonly OutboundLink[]>>
 };
 
 /**
- * A link out of a North Pole place, tagged with the place it sat in, so Tessl
- * can tell the carnival sent the visit. The booth form is this repository's
- * own, on GitHub, so it stays as it is.
+ * A link out of a North Pole place, tagged so Tessl can tell the carnival
+ * sent the visit. The booth form is this repository's own, on GitHub, so it
+ * stays as it is.
  */
-const tagged = (href: string, place: string) =>
-  new URL(href).hostname === 'github.com' ? href : withUtm(href, place);
+const tagged = (href: string) => (new URL(href).hostname === 'github.com' ? href : withUtm(href));
 
 /** Whether a link is an https address: anything else, such as `javascript:`, never reaches the page. */
 function isHttps(href: string): boolean {
@@ -72,7 +71,7 @@ export const httpsOnly = (links: readonly OutboundLink[]) =>
 export function northPoleLinks(level: string): readonly OutboundLink[] {
   // Only the list's own keys are looked up, so a name like "constructor" never reaches the object.
   const links = Object.hasOwn(NORTH_POLE_LINKS, level) ? NORTH_POLE_LINKS[level] : undefined;
-  return links ? httpsOnly(links).map((link) => ({ ...link, href: tagged(link.href, level) })) : [];
+  return links ? httpsOnly(links).map((link) => ({ ...link, href: tagged(link.href) })) : [];
 }
 
 /** The links a place's panel shows: all of them but those only its game opens, such as the Academy's pretend booths. */

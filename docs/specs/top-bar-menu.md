@@ -5,7 +5,7 @@ one click away from anywhere, on a laptop and on a phone.
 
 ## Behaviour
 
-- The bar has the brand ("Carnival Factory · Christmas edition") at its left,
+- The bar has the brand ("Carnival Factory · Winter Wonderland") at its left,
   then the menu, then the GitHub link at its right.
 - The browser tab shows the brand's icon, `public/favicon.svg`: a red and
   cream striped carnival tent with a gold pennant on snow, against the map's

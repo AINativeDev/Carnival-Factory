@@ -5,14 +5,14 @@ import { buildDialog } from './intro-dialog';
 import { BOOTH_REQUEST_URL } from './northpole/links';
 
 describe("the intro's steps", () => {
-  it('opens the booth form from "Write an issue", in a new tab, as Get a booth does', () => {
+  it('opens the booth form from the first step, in a new tab, as Build a booth does', () => {
     const { dialog } = buildDialog();
     const steps = [...dialog.querySelectorAll('.intro-beat')];
     const link = dialog.querySelector<HTMLAnchorElement>('.intro-beat:first-child > a');
     expect(link?.getAttribute('href')).toBe(BOOTH_REQUEST_URL);
     expect(link?.target).toBe('_blank');
     expect(link?.rel).toBe('noopener');
-    expect(link?.textContent).toContain('Write an issue.');
+    expect(link?.textContent).toContain('Build a booth.');
     expect(link?.querySelector('canvas')).not.toBeNull();
     // The factory building it, and it landing on the map, are nothing to click.
     expect(steps.slice(1).map((step) => step.querySelector('a'))).toEqual([null, null]);
@@ -27,12 +27,12 @@ describe("the intro's dialog", () => {
         .replaceAll(BOOTH_REQUEST_URL, 'BOOTH_FORM')
         .replace(SITE_TITLE, 'SITE_TITLE'),
     ).toMatchInlineSnapshot(
-      `"<div class="intro-backdrop"><section class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title"><h2 class="intro-title" id="intro-title">Welcome to SITE_TITLE</h2><p class="intro-lead">Every stall here was asked for by someone. Here is how.</p><ol class="intro-beats"><li class="intro-beat"><a class="intro-beat-link" href="BOOTH_FORM" target="_blank" rel="noopener"><canvas class="intro-scene" height="240" width="240" aria-hidden="true"></canvas><p class="intro-line"><strong class="">Write an issue.</strong> Describe the booth you want in a GitHub issue.</p></a></li><li class="intro-beat"><canvas class="intro-scene" height="240" width="240" aria-hidden="true"></canvas><p class="intro-line"><strong class="">The factory builds it.</strong> A software factory builds it, tests it and checks it's safe.</p></li><li class="intro-beat"><canvas class="intro-scene" height="240" width="240" aria-hidden="true"></canvas><p class="intro-line"><strong class="">It lands on the map.</strong> Minutes later, it's on the map for everyone to visit.</p></li></ol><div class="intro-actions"><button class="intro-explore">Explore the North Pole</button><a class="intro-build" href="BOOTH_FORM" target="_blank" rel="noopener">Get a booth</a></div></section></div>"`,
+      `"<div class="intro-backdrop"><section class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title"><h2 class="intro-title" id="intro-title">Welcome to SITE_TITLE</h2><p class="intro-lead">Get your spot on the carnival map and bring your ideas to life with Tessl.</p><ol class="intro-beats"><li class="intro-beat"><a class="intro-beat-link" href="BOOTH_FORM" target="_blank" rel="noopener"><canvas class="intro-scene" height="240" width="240" aria-hidden="true"></canvas><p class="intro-line"><strong class="">Build a booth.</strong> Describe what you want to build in a GitHub issue.</p></a></li><li class="intro-beat"><canvas class="intro-scene" height="240" width="240" aria-hidden="true"></canvas><p class="intro-line"><strong class="">The factory builds it.</strong> Powered by Tessl, the software factory builds, tests and reviews your creation.</p></li><li class="intro-beat"><canvas class="intro-scene" height="240" width="240" aria-hidden="true"></canvas><p class="intro-line"><strong class="">It lands on the map.</strong> Your booth joins the carnival for everyone to enjoy.</p></li></ol><div class="intro-actions"><button class="intro-explore">Explore the carnival</button><a class="intro-build" href="BOOTH_FORM" target="_blank" rel="noopener">Build a booth</a></div></section></div>"`,
     );
     expect(dialog.parentElement).toBe(backdrop);
-    expect(explore.textContent).toBe('Explore the North Pole');
+    expect(explore.textContent).toBe('Explore the carnival');
     expect([build.textContent, build.getAttribute('href'), build.target, build.rel]).toEqual([
-      'Get a booth',
+      'Build a booth',
       BOOTH_REQUEST_URL,
       '_blank',
       'noopener',

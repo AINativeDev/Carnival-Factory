@@ -5,7 +5,7 @@ visitors don't speak English as a first language, so what they read on the
 page keeps to these plain words, one word for one thing, with no idioms.
 
 - **Carnival Factory**: the site's name, the same every edition.
-  **Christmas edition** is this edition's. Both live in `src/edition.ts`, so
+  **Winter Wonderland** is this edition's. Both live in `src/edition.ts`, so
   a future edition changes one constant.
 - **The North Pole**: the place inside this edition: the island on the map,
   its attractions and its own levels. It is not the site's name.

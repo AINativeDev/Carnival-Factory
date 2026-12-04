@@ -6,8 +6,8 @@ square stands on a numbered spot, and the page's hash decides what is shown.
 ## Behaviour
 
 - The banner names the site, "Carnival Factory", with this edition's tag,
-  "Christmas edition", beside it (left out on a screen under 480 pixels), and
-  the page's title is "Carnival Factory – Christmas edition". Both come from
+  "Winter Wonderland", beside it (left out on a screen under 480 pixels), and
+  the page's title is "Carnival Factory – Winter Wonderland". Both come from
   `src/edition.ts`, which the build writes into `index.html`, so a future
   edition changes one constant (enforced by: src/edition.test.ts). The North
   Pole is the place inside this edition, not the site's name. The words

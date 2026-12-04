@@ -82,7 +82,7 @@ describe("a level's panel", () => {
     const start = the(academy, '.level-links a.level-link') as HTMLAnchorElement;
     expect(start.textContent).toBe('Start the Academy');
     expect(start.href).toBe(
-      'https://tessl.io/academy?utm_source=carnival-factory&utm_medium=the-academy&utm_campaign=christmas-edition',
+      'https://tessl.io/academy/?utm_source=carnival_factory&utm_medium=referral&utm_campaign=winter_wonderland&utm_content=academy',
     );
     expect(start.target).toBe('_blank');
     expect(start.rel).toBe('noopener');

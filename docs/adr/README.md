@@ -129,3 +129,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0081](0081-the-gate-waits-for-the-security-scan.md) | The gate waits for the security scan | Accepted |
 | [0082](0082-assessed-by-consensus.md) | A request is assessed by two models, and a workflow applies what they agree on | Accepted |
 | [0083](0083-pull-request-target-by-policy.md) | Five workflows may run on pull_request_target, by a recorded policy | Accepted |
+| [0084](0084-winter-wonderland.md) | This edition is Winter Wonderland, and the intro says so in the launch's words | Accepted |
