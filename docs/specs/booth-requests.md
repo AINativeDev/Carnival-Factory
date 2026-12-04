@@ -20,6 +20,9 @@ they agree on, and the factory builds the accepted ones.
 - One form serves a new booth and a change alike: the factory builds the
   booth if `carnival/booths/<author>/` doesn't exist, and changes it if it does.
   The same holds for levels.
+- The booth and level forms end with one required box to tick: "This is my
+  own idea, it's friendly for everyone, and I'm fine with it being public and
+  changed or removed." ([ADR 0086](../adr/0086-community-made.md)).
 - The booth and level forms ask two things: what it should show or be, with a
   list of hints of what to mention (the scene, what moves, the look, the stall
   or the squares, landmarks, little details), and its name. Style, stall

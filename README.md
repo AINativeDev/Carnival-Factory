@@ -54,6 +54,18 @@ something people play with, not just watch.
 [Booth ideas](docs/booth-ideas.md) help you write the request, and
 [how your request is built](docs/how-it-works.md) explains every step.
 
+## About the booths
+
+- **Booths are community-made.** Participants describe them, and the factory
+  builds them automatically.
+- **Checks run on every booth, but nobody reviews each one by hand** before it
+  goes on the map.
+- **A booth can change or be removed at any time.**
+- **A booth speaks for its maker**, not for the organisers, who don't endorse
+  what it shows.
+- **Seen one that's wrong?** Open **Issues → New issue → Report a booth**, and
+  a maintainer will look.
+
 ## Feedback and ideas
 
 We love kudos and ideas. Open **Issues → New issue → Feedback on the factory**

@@ -130,3 +130,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0082](0082-assessed-by-consensus.md) | A request is assessed by two models, and a workflow applies what they agree on | Accepted |
 | [0083](0083-pull-request-target-by-policy.md) | Five workflows may run on pull_request_target, by a recorded policy | Accepted |
 | [0084](0084-winter-wonderland.md) | This edition is Winter Wonderland, and the intro says so in the launch's words | Accepted |
+| [0086](0086-community-made.md) | The map says booths are community-made, and not endorsed by the organisers | Accepted |

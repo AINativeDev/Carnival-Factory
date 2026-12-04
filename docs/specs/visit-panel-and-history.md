@@ -61,6 +61,12 @@ one ask ([ADR 0057](../adr/0057-a-visit-is-the-booth-not-a-room.md)). A level sh
   (`src/visit-sheet.ts`, `isPhoneUpright` and `wideBox` in
   `src/northpole/visit-stage.ts`; enforced by: src/visit-sheet.test.ts,
   src/northpole/visit-stage.test.ts, src/northpole/map-inside.test.ts).
+- Under the story, a small line says who stands behind the square: a
+  participant's reads "Community-made and built by the factory. Not reviewed
+  by hand, and not endorsed by the organisers.", and the North Pole's own
+  "Made for the North Pole by its maintainers."
+  ([ADR 0086](../adr/0086-community-made.md); enforced by:
+  src/visit-hud.test.ts, src/visit-hud-edges.test.ts).
 - Under the story, one ask: "Want one too? Get a booth". Someone
   who arrived by a shared link to a booth gets **Get the spot next door** in
   its place, until they leave or take it. The ask stays in a footer stuck to
