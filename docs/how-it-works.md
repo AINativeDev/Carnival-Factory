@@ -85,9 +85,3 @@ The site rebuilds and your booth appears on the map. Your booth runs
 **sandboxed**: in a frame and a worker of its own, with no access to the page,
 the network or anyone else's booth. The worst a booth can do is break itself,
 and a maintainer can switch it off with the kill switch.
-
-## Run a factory on your own repository
-
-Every loop above is a skill you can read in this repository. To build your own
-factory, start with [RUN-YOUR-OWN.md](../RUN-YOUR-OWN.md) and the
-[Tessl docs](https://docs.tessl.io).

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SITE_NAME } from './edition';
 import { openFactoryHud } from './factory';
-import { HOW_IT_WORKS_URL, OWN_REPO_URL } from './northpole/links';
+import { HOW_IT_WORKS_URL } from './northpole/links';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -25,7 +25,6 @@ describe("the factory's numbers page, as marked up", () => {
     expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
     const html = (card?.innerHTML ?? '')
       .replaceAll(HOW_IT_WORKS_URL, 'HOW')
-      .replaceAll(OWN_REPO_URL, 'OWN')
       .replace(SITE_NAME, 'SITE')
       .replace(/\s*<div class="history-offer"[\s\S]*$/, '')
       .trim();
@@ -35,7 +34,7 @@ describe("the factory's numbers page, as marked up", () => {
           <p class="factory-intro">Every booth here began as an issue. A software factory built it, checked it and put it on the map.</p>
           <ul class="factory-figures"><li class="factory-figure"><span class="factory-value">1</span> <span class="factory-label">booth on the map</span></li><li class="factory-figure"><span class="factory-value">2</span> <span class="factory-label">attractions</span></li><li class="factory-figure"><span class="factory-value">1</span> <span class="factory-label">person with a booth</span></li></ul>
           <p class="factory-note">The factory's builds, requests and review findings appear on the live map.</p>
-          <p class="factory-how"><a href="HOW" target="_blank" rel="noopener">How it works</a> <span aria-hidden="true">·</span> <a href="OWN" target="_blank" rel="noopener">Run this on your own repo</a></p>"
+          <p class="factory-how"><a href="HOW" target="_blank" rel="noopener">How it works</a></p>"
     `);
   });
 

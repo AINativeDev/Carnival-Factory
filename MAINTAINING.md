@@ -2,8 +2,7 @@
 
 For this project's maintainers: the settings and rules that live outside the
 code, how the factory is steered, and how it's built. People using the map
-start at the [README](README.md); people forking it to run their own start at
-[RUN-YOUR-OWN.md](RUN-YOUR-OWN.md); agents start at [`AGENTS.md`](AGENTS.md).
+start at the [README](README.md); agents start at [`AGENTS.md`](AGENTS.md).
 
 ## Settings and rules
 

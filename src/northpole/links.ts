@@ -68,12 +68,9 @@ export const keepPostedHref = (url: string = KEEP_POSTED_URL) => url || '#/keep-
 /** How a booth request becomes a booth on the map, for visitors who wonder. */
 export const HOW_IT_WORKS_URL = `${REPO_URL}/blob/main/docs/how-it-works.md`;
 
-/** "Run this on your own repo": how to set up a Tessl factory on a repository of your own. */
-export const OWN_REPO_URL = `${REPO_URL}/blob/main/RUN-YOUR-OWN.md`;
-
 /**
  * The free credits offer for people who sign up for Tessl: where it goes, and
- * its one short line beside the "own repo" link. The site shows the offer only
+ * its one short line under a panel's links. The site shows the offer only
  * once both are set; the issue's "Your booth is on the map" comment needs only
  * the link (`signupNote`).
  */
