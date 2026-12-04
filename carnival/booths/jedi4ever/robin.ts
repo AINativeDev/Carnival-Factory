@@ -14,9 +14,9 @@ export const ROBIN_CYCLE = 9;
 /** Seconds of each cycle the robin spends crossing; the rest it is out of sight. */
 const CROSSING = 6;
 /** Seconds each hop takes, in the air and then a moment on the ground. */
-const HOP = 0.5;
+export const HOP = 0.5;
 /** The share of each hop spent in the air. */
-const AIRBORNE = 0.6;
+export const AIRBORNE = 0.6;
 /** Where the robin stands: the dashboard's top edge, as a share of the square. */
 const RIM = 0.885;
 /** How far beyond each side the robin starts and ends, so it hops in and out of frame. */
