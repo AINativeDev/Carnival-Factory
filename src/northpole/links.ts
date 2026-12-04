@@ -78,7 +78,7 @@ const placeOf = (url: URL) => `${url.origin}${url.pathname.replace(/\/$/, '')}`;
  */
 export function contentOf(
   url: URL,
-  tessl: Record<string, string> = SETTINGS.tessl,
+  tessl: Partial<Record<string, string>> = SETTINGS.tessl,
 ): string | undefined {
   const names: [string, string][] = [
     [tessl.signup ?? '', 'product_signup'],
