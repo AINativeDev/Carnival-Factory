@@ -68,16 +68,45 @@ export const OWN_REPO_URL = `${REPO_URL}/blob/main/RUN-YOUR-OWN.md`;
 const TESSL_SIGNUP_URL: string = SETTINGS.tessl.signup;
 const TESSL_SIGNUP_OFFER = '';
 
+/** A page's address without its query or a closing slash, so one place is one place however it's written. */
+const placeOf = (url: URL) => `${url.origin}${url.pathname.replace(/\/$/, '')}`;
+
+/**
+ * What a place we link to is called in its tag, `utm_content`, as Tessl's
+ * reports read it, or undefined for a place the settings don't name. A
+ * setting left empty names no place, and never stops the others' links.
+ */
+export function contentOf(
+  url: URL,
+  tessl: Partial<Record<string, string>> = SETTINGS.tessl,
+): string | undefined {
+  const names: [string, string][] = [
+    [tessl.signup ?? '', 'product_signup'],
+    [SETTINGS.aiDevcon.tickets, 'event_registration'],
+    [tessl.academy ?? '', 'academy'],
+    [tessl.podcast ?? '', 'podcast'],
+    [tessl.blog ?? '', 'blog'],
+    [tessl.youtube ?? '', 'youtube'],
+    [tessl.home ?? '', 'home'],
+  ];
+  return names.find(
+    ([place]) => URL.canParse(place) && placeOf(new URL(place)) === placeOf(url),
+  )?.[1];
+}
+
 /**
  * A link out, tagged with where the visit came from, so Tessl and the events
- * we link to can tell this carnival sent it: this site, its edition, and the
- * spot the link sat in (`medium`, such as `billboard`).
+ * we link to can tell this carnival sent it: this site, a referral, this
+ * edition, and which of our links it was (`utm_content`), when it is one of
+ * the places in the settings.
  */
-export function withUtm(url: string, medium: string): string {
+export function withUtm(url: string): string {
   const tagged = new URL(url);
   tagged.searchParams.set('utm_source', SETTINGS.utm.source);
-  tagged.searchParams.set('utm_medium', medium);
+  tagged.searchParams.set('utm_medium', SETTINGS.utm.medium);
   tagged.searchParams.set('utm_campaign', SETTINGS.utm.campaign);
+  const content = contentOf(tagged);
+  if (content) tagged.searchParams.set('utm_content', content);
   return tagged.toString();
 }
 
@@ -88,7 +117,7 @@ export function withUtm(url: string, medium: string): string {
  */
 export function signupNote(url: string = TESSL_SIGNUP_URL): string {
   if (!/^https:\/\//i.test(url)) return '';
-  const href = withUtm(url, 'github-comment');
+  const href = withUtm(url);
   return `\n\n_Built with Tessl. Want a factory like this on your own repository? [Tessl gives you free credits to start](${href})._`;
 }
 

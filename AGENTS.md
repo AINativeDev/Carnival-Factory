@@ -1,7 +1,7 @@
-# Carnival Factory – Christmas edition: agent guide
+# Carnival Factory – Winter Wonderland: agent guide
 
 Carnival Factory is a shared map laid out as a carnival midway. This edition,
-the Christmas edition, is set at the North Pole; the site's name and edition
+Winter Wonderland, is set at the North Pole; the site's name and edition
 live in `src/edition.ts` alone. It has two kinds of square, and every square
 is one folder:
 

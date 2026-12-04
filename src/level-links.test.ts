@@ -17,11 +17,11 @@ describe('showLevelLinks', () => {
     expect(links.map((link) => [link.textContent, link.href])).toEqual([
       [
         'Listen to the podcast',
-        'https://tessl.io/podcast/?utm_source=carnival-factory&utm_medium=the-studio&utm_campaign=christmas-edition',
+        'https://tessl.io/podcast/?utm_source=carnival_factory&utm_medium=referral&utm_campaign=winter_wonderland&utm_content=podcast',
       ],
       [
         'Watch on YouTube',
-        'https://www.youtube.com/@tessl-ai?utm_source=carnival-factory&utm_medium=the-studio&utm_campaign=christmas-edition',
+        'https://www.youtube.com/@tessl-ai?utm_source=carnival_factory&utm_medium=referral&utm_campaign=winter_wonderland&utm_content=youtube',
       ],
     ]);
     for (const link of links) {

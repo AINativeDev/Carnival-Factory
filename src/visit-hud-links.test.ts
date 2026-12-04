@@ -30,7 +30,7 @@ describe("a square's panel, for the North Pole's own levels (ADR 0038)", () => {
   it("links out of a landmark's room", () => {
     const academy = linksOf('the-academy');
     expect(academy[0]).toBe(
-      'https://tessl.io/academy?utm_source=carnival-factory&utm_medium=the-academy&utm_campaign=christmas-edition',
+      'https://tessl.io/academy/?utm_source=carnival_factory&utm_medium=referral&utm_campaign=winter_wonderland&utm_content=academy',
     );
     // Then the ways on: a booth of your own, AI DevCon, the blog and the podcast (ADR 0063).
     expect(academy).toHaveLength(5);
@@ -39,8 +39,8 @@ describe("a square's panel, for the North Pole's own levels (ADR 0038)", () => {
 
   it("links out of a North Pole level's stalls", () => {
     expect(linksOf('camera', 'the-studio')).toEqual([
-      'https://tessl.io/podcast/?utm_source=carnival-factory&utm_medium=the-studio&utm_campaign=christmas-edition',
-      'https://www.youtube.com/@tessl-ai?utm_source=carnival-factory&utm_medium=the-studio&utm_campaign=christmas-edition',
+      'https://tessl.io/podcast/?utm_source=carnival_factory&utm_medium=referral&utm_campaign=winter_wonderland&utm_content=podcast',
+      'https://www.youtube.com/@tessl-ai?utm_source=carnival_factory&utm_medium=referral&utm_campaign=winter_wonderland&utm_content=youtube',
     ]);
   });
 

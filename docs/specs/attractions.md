@@ -115,9 +115,12 @@ the ferris wheel. Nobody owns them, and only maintainers change them.
   studio with a glowing ON AIR sign. None has a platform at the sleigh
   station: the landmark is the way in. Their rooms
   show their level's links out as buttons ([ADR 0038](../adr/0038-north-pole-links.md)).
-  Each link out to another site is tagged `utm_source=carnival-factory`,
-  `utm_campaign=christmas-edition` and `utm_medium=<the place's id>`, such as
-  `the-studio`; the booth form, on GitHub, is left as it is
+  Each link out to another site is tagged `utm_source=carnival_factory`,
+  `utm_medium=referral`, `utm_campaign=winter_wonderland` and, for a place
+  the settings name, `utm_content` (`product_signup`, `event_registration`,
+  `academy`, `podcast`, `blog`, `youtube`, `home`:
+  [ADR 0084](../adr/0084-winter-wonderland.md)); the booth form, on GitHub,
+  is left as it is
   (`northPoleLinks` in `src/northpole/north-pole-links.ts`). The Factory's
   panel has "Sign up for Tessl" and the Academy's "Start the Academy", each
   followed by the same ways on: "Ask for a booth", "Get AI DevCon tickets",

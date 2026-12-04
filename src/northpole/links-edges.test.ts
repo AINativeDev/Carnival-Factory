@@ -28,8 +28,8 @@ describe('the signup links, by their scheme', () => {
       text: 'Free',
     });
     expect(signupOffer('see https://tessl.io/signup', 'Free')).toBeUndefined();
-    expect(signupNote('HTTPS://tessl.io/login')).toContain('(https://tessl.io/login?utm_source=');
-    expect(signupNote('see https://tessl.io/login')).toBe('');
+    expect(signupNote('HTTPS://tessl.io/signup')).toContain('(https://tessl.io/signup?utm_source=');
+    expect(signupNote('see https://tessl.io/signup')).toBe('');
   });
 
   it('stays hidden while its wording is only spaces', () => {

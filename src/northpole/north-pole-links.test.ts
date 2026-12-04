@@ -12,16 +12,14 @@ import { isNorthPoleLevel } from './north-pole-levels';
 import { BOOTH_REQUEST_URL, withUtm } from './links';
 import { SETTINGS } from '../settings';
 
-/** The ways on after an explainer, tagged with its place, except the booth form, which is this repository's own. */
-const waysOn = (place: string) => {
-  const tag = `utm_source=carnival-factory&utm_medium=${place}&utm_campaign=christmas-edition`;
-  return [
-    { label: 'Ask for a booth', href: BOOTH_REQUEST_URL },
-    { label: 'Get AI DevCon tickets', href: withUtm(SETTINGS.aiDevcon.tickets, place) },
-    { label: 'Read the Tessl blog', href: `https://tessl.io/blog?${tag}` },
-    { label: 'Listen to the podcast', href: `https://tessl.io/podcast/?${tag}` },
-  ];
-};
+const TAG = 'utm_source=carnival_factory&utm_medium=referral&utm_campaign=winter_wonderland';
+/** The ways on after an explainer, each tagged, except the booth form, which is this repository's own. */
+const waysOn = () => [
+  { label: 'Ask for a booth', href: BOOTH_REQUEST_URL },
+  { label: 'Get AI DevCon tickets', href: withUtm(SETTINGS.aiDevcon.tickets) },
+  { label: 'Read the Tessl blog', href: `https://tessl.io/blog/?${TAG}&utm_content=blog` },
+  { label: 'Listen to the podcast', href: `https://tessl.io/podcast/?${TAG}&utm_content=podcast` },
+];
 
 const levelFolders = Object.keys(import.meta.glob('../../carnival/levels/*/level.ts')).map(
   (path) => path.split('/').at(-2) ?? '',
@@ -32,9 +30,9 @@ describe("the North Pole's own links out", () => {
     const academy = northPoleLinks('the-academy');
     expect(academy[0]).toEqual({
       label: 'Start the Academy',
-      href: 'https://tessl.io/academy?utm_source=carnival-factory&utm_medium=the-academy&utm_campaign=christmas-edition',
+      href: 'https://tessl.io/academy/?utm_source=carnival_factory&utm_medium=referral&utm_campaign=winter_wonderland&utm_content=academy',
     });
-    expect(academy.slice(1, 5)).toEqual(waysOn('the-academy'));
+    expect(academy.slice(1, 5)).toEqual(waysOn());
   });
 
   it("keeps the order the explainers' games ask by", () => {
@@ -55,11 +53,11 @@ describe("the North Pole's own links out", () => {
     expect(northPoleLinks('the-studio')).toEqual([
       {
         label: 'Listen to the podcast',
-        href: 'https://tessl.io/podcast/?utm_source=carnival-factory&utm_medium=the-studio&utm_campaign=christmas-edition',
+        href: 'https://tessl.io/podcast/?utm_source=carnival_factory&utm_medium=referral&utm_campaign=winter_wonderland&utm_content=podcast',
       },
       {
         label: 'Watch on YouTube',
-        href: 'https://www.youtube.com/@tessl-ai?utm_source=carnival-factory&utm_medium=the-studio&utm_campaign=christmas-edition',
+        href: 'https://www.youtube.com/@tessl-ai?utm_source=carnival_factory&utm_medium=referral&utm_campaign=winter_wonderland&utm_content=youtube',
       },
     ]);
   });
@@ -101,9 +99,9 @@ describe('links of their own', () => {
     expect(northPoleLinks('the-factory')).toEqual([
       {
         label: 'Sign up for Tessl',
-        href: 'https://tessl.io/login?utm_source=carnival-factory&utm_medium=the-factory&utm_campaign=christmas-edition',
+        href: 'https://tessl.io/signup?utm_source=carnival_factory&utm_medium=referral&utm_campaign=winter_wonderland&utm_content=product_signup',
       },
-      ...waysOn('the-factory'),
+      ...waysOn(),
     ]);
     expect(linksHome('attraction', 'ai-devcon')).toBe('ai-devcon');
     expect(northPoleLinks('ai-devcon')[0]?.label).toBe('Get tickets');
@@ -117,7 +115,7 @@ describe('the addresses a link out may open', () => {
   it("are the North Pole's own, tagged, and nothing else, not even the same site untagged", () => {
     const signup = northPoleLinks('the-factory')[0]?.href ?? '';
     expect(allowedLinkOut(signup)).toBe(signup);
-    expect(allowedLinkOut('https://tessl.io/login')).toBeUndefined();
+    expect(allowedLinkOut('https://tessl.io/signup')).toBeUndefined();
     expect(allowedLinkOut('https://evil.example/')).toBeUndefined();
     expect(allowedLinkOut('')).toBeUndefined();
   });

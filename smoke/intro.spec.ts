@@ -10,7 +10,7 @@ import { BOOTH_REQUEST_URL } from '../src/northpole/links';
 test.use({ storageState: { cookies: [], origins: [] } });
 
 const dialog = (page: Page) =>
-  page.getByRole('dialog', { name: 'Welcome to Carnival Factory – Christmas edition' });
+  page.getByRole('dialog', { name: 'Welcome to Carnival Factory – Winter Wonderland' });
 
 const seen = (page: Page) => page.evaluate((key) => localStorage.getItem(key), INTRO_SEEN_KEY);
 
@@ -22,9 +22,9 @@ test('a first visit to the map shows the intro, and a reload does not', async ({
   await page.goto('#/');
   await expect(dialog(page)).toBeVisible();
   await expect(dialog(page).locator('.intro-beat')).toHaveCount(3);
-  await expect(page.getByRole('button', { name: 'Explore the North Pole' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Explore the carnival' })).toBeFocused();
   await expect(page.getByRole('button', { name: 'Skip' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Explore the North Pole' }).click();
+  await page.getByRole('button', { name: 'Explore the carnival' }).click();
   await expect(dialog(page)).toHaveCount(0);
   expect(await seen(page)).toBe('1');
   await page.reload();
@@ -32,7 +32,7 @@ test('a first visit to the map shows the intro, and a reload does not', async ({
   await expect(dialog(page)).toHaveCount(0);
 });
 
-for (const way of ['Escape', 'Explore the North Pole']) {
+for (const way of ['Escape', 'Explore the carnival']) {
   test(`${way} closes the intro, and focus comes back`, async ({ page }) => {
     await page.goto('#/');
     await expect(dialog(page)).toBeVisible();
@@ -54,7 +54,7 @@ test('a click outside the intro closes it, marks it seen and gives focus back', 
   expect(await seen(page)).toBe('1');
 });
 
-test('"Get a booth" opens the booth form in a new tab and closes the intro', async ({
+test('"Build a booth" opens the booth form in a new tab and closes the intro', async ({
   page,
   context,
 }) => {
@@ -64,7 +64,7 @@ test('"Get a booth" opens the booth form in a new tab and closes the intro', asy
   await expect(dialog(page)).toBeVisible();
   const [form] = await Promise.all([
     page.waitForEvent('popup'),
-    dialog(page).getByRole('link', { name: 'Get a booth' }).click(),
+    dialog(page).getByRole('link', { name: 'Build a booth', exact: true }).click(),
   ]);
   await form.waitForLoadState();
   expect(form.url()).toBe(BOOTH_REQUEST_URL);
@@ -156,7 +156,7 @@ test('with reduced motion, the intro shows its beats still', async ({ page }) =>
   expect(animating).toBe(0);
 });
 
-test('"Write an issue" opens the booth form in a new tab and closes the intro', async ({
+test('The first step opens the booth form in a new tab and closes the intro', async ({
   page,
   context,
 }) => {
@@ -164,7 +164,7 @@ test('"Write an issue" opens the booth form in a new tab and closes the intro', 
   await page.goto('#/');
   const form = context.waitForEvent('page');
   await dialog(page)
-    .getByRole('link', { name: /Write an issue/ })
+    .getByRole('link', { name: /Build a booth\. Describe/ })
     .click();
   expect((await form).url()).toBe(BOOTH_REQUEST_URL);
   await expect(dialog(page)).toBeHidden();

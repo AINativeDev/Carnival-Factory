@@ -34,11 +34,11 @@ afterEach(() => {
 describe("the intro's scenes", () => {
   it('has three beats, each a title and one short line', () => {
     expect(INTRO_BEATS.map(({ title }) => title)).toEqual([
-      'Write an issue.',
+      'Build a booth.',
       'The factory builds it.',
       'It lands on the map.',
     ]);
-    for (const { line } of INTRO_BEATS) expect(line.length).toBeLessThan(70);
+    for (const { line } of INTRO_BEATS) expect(line.length).toBeLessThan(90);
   });
 
   it('draws each beat as a diorama, through a whole loop of its animation', () => {

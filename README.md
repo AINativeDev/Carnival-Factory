@@ -1,7 +1,7 @@
-<h1 align="center">Carnival Factory – Christmas edition</h1>
+<h1 align="center">Carnival Factory – Winter Wonderland</h1>
 
 <p align="center">
-  <strong>A Christmas carnival that a software factory builds, one booth at a time.</strong><br />
+  <strong>A winter carnival that a software factory builds, one booth at a time.</strong><br />
   Ask for a booth in a GitHub issue. A software factory builds it, tests it, reviews it and puts it on the map, with no one merging it.
 </p>
 

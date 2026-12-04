@@ -104,7 +104,7 @@ describe('the intro as a dialog', () => {
     expect(dialog.getAttribute('role')).toBe('dialog');
     expect(dialog.getAttribute('aria-modal')).toBe('true');
     const title = document.getElementById(dialog.getAttribute('aria-labelledby') ?? '');
-    expect(title?.textContent).toBe('Welcome to Carnival Factory – Christmas edition');
+    expect(title?.textContent).toBe('Welcome to Carnival Factory – Winter Wonderland');
     expect(document.querySelectorAll('.intro-beat')).toHaveLength(3);
     expect(document.querySelectorAll('.intro-beat canvas')).toHaveLength(3);
     const build = the('.intro-build') as HTMLAnchorElement;
@@ -160,7 +160,7 @@ describe('the intro as a dialog', () => {
     expect(key(write, 'Tab').defaultPrevented).toBe(false);
   });
 
-  it('closes as Get a booth does when "Write an issue" opens the form', () => {
+  it('closes as Build a booth does when the first step opens the form', () => {
     page();
     the('.intro-beat-link').click();
     expect(told).toEqual(['opened', 'build']);

@@ -297,7 +297,7 @@ jobs:
             cat > "$dir/index.html" <<'HTML'
           <!doctype html>
           <meta charset="utf-8" />
-          <title>Carnival Factory – Christmas edition</title>
+          <title>Carnival Factory – Winter Wonderland</title>
           <meta name="robots" content="noindex" />
           <script>location.replace('../../' + location.hash);</script>
           <p>This preview has closed. <a href="../../">Go to Carnival Factory</a>.</p>

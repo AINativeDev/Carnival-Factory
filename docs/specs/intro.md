@@ -19,8 +19,8 @@ easy to skip.
   again at any time, on any page. On a phone it sits in the list behind
   **Menu**, and the intro gives focus back to **Menu** when it closes.
 - It is a dialog (`role="dialog"`, `aria-modal`, labelled by its title,
-  "Welcome to Carnival Factory – Christmas edition", from `src/edition.ts`).
-  Focus moves to **Explore the North Pole** as it opens, Tab and Shift+Tab go
+  "Welcome to Carnival Factory – Winter Wonderland", from `src/edition.ts`).
+  Focus moves to **Explore the carnival** as it opens, Tab and Shift+Tab go
   round its buttons and links, and when it closes focus goes back where it
   was, or to the map's canvas when that was nowhere. While it is open the map
   behind hears no keys, and as it opens the map lets go of any key it was
@@ -31,13 +31,13 @@ easy to skip.
   them, and a scene that can't draw leaves them blank and the intro working.
 - Three beats, each a small diorama drawn on a canvas in the dusk palette
   from `theme`, nothing loaded from the network, with one short line:
-  **Write an issue** (an elf holds up a letter that writes itself),
+  **Build a booth** (an elf holds up a letter that writes itself),
   **The factory builds it** (a workshop with a lit window, a turning gear and
   smoke), and **It lands on the map** (a stall pops up on a free spot).
-- **Write an issue**, its scene and its line, is a link: like **Get a booth**
+- **Build a booth**, its scene and its line, is a link: like the **Build a booth** button
   it opens the booth form in a new tab and closes the intro, since it's the
   step people reach for. The other two beats are nothing to click.
-- Then **Explore the North Pole**, which closes it, and **Get a booth**,
+- Then **Explore the carnival**, which closes it, and **Build a booth**,
   which opens the booth form (`BOOTH_REQUEST_URL`) in a new tab and
   closes it too.
 - It closes with Esc, a click outside it, or either button; "Explore the North

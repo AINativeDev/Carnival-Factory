@@ -20,7 +20,7 @@ every check passes on its head commit. Any doubt sends it to a person.
 - On merge it labels the pull request `auto-merged`, merges pinned to the head
   sha, comments on the request and closes it as completed. The comment ends
   with one quiet line offering free Tessl credits for a factory of your own,
-  linking to `TESSL_SIGNUP_URL` tagged `utm_medium=github-comment`
+  linking to `TESSL_SIGNUP_URL` tagged `utm_content=product_signup`
   (`signupNote` in `src/northpole/links.ts`), and leaves it out while that
   link is empty. It's part of the one comment, so it starts no Loop or
   workflow of its own.
