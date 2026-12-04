@@ -85,7 +85,9 @@ scripts/auto-merge-booths-needs-human.test.ts):
    reviewed only when someone requests a review, and the gate waits until
    then: a requested review of the head counts like any other. A **Required
    label**, if one is set, must be `tessl`, which every factory pull request
-   carries. Pushes close together get one review, of the latest head.
+   carries. Pushes close together get one review, of the latest head. A
+   draft is reviewed only on request unless **Review draft pull requests** is
+   on; the factory opens none, so that setting can stay off.
 8. **Risk and taste check** (hard): the verdict comment by `tessl-app[bot]`
    for this exact sha says `low-risk` (enforced by: assess-booth-risk skill,
    tessl.json).
