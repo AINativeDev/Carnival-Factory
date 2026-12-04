@@ -188,6 +188,6 @@ export function gateComment(result: GateDecision, guideUrl: string): string {
     '',
     next,
     '',
-    `Each step is a loop in a [Tessl](${SETTINGS.tessl.home}) software factory. [How your request is built](${guideUrl}) explains them, and how to run one on your own repository.`,
+    `Each step is a loop in a [Tessl](${SETTINGS.tessl.home}) software factory. [How your request is built](${guideUrl}) explains them.`,
   ].join('\n');
 }

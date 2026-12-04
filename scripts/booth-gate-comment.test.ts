@@ -45,7 +45,7 @@ describe('the checklist comment', () => {
       '',
       'Some checks are still running. This updates as they finish.',
       '',
-      `Each step is a loop in a [Tessl](https://tessl.io) software factory. [How your request is built](${guide}) explains them, and how to run one on your own repository.`,
+      `Each step is a loop in a [Tessl](https://tessl.io) software factory. [How your request is built](${guide}) explains them.`,
     ]);
   });
 

@@ -78,9 +78,6 @@ test('a booth links to its season card, which downloads as a PNG and copies its 
   await expect(page.getByLabel('Share text')).toHaveValue(
     /^My season at Carnival Factory as @jedi4ever: .+ Come visit: http:\/\/localhost:4173\/#\/\?booth=jedi4ever$/,
   );
-  await expect(
-    page.getByRole('link', { name: 'Set up Tessl on your own repository' }),
-  ).toBeVisible();
   await expect(page.getByRole('link', { name: 'Keep me posted' })).toBeVisible();
   expect(problems).toEqual([]);
 

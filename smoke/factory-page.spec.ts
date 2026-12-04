@@ -25,7 +25,7 @@ for (const viewport of [
     await expect(panel.getByRole('heading')).toHaveText('The factory behind Carnival Factory');
     await expect(panel.getByRole('heading')).toBeFocused();
     await expect(panel.locator('.factory-figure').first()).toContainText(`${booths.length} booth`);
-    await expect(panel.getByRole('link', { name: 'Run this on your own repo' })).toBeVisible();
+    await expect(panel.getByRole('link', { name: 'How it works' })).toBeVisible();
     // A build without the deploy's numbers says where they appear.
     await expect(panel.locator('.factory-note')).toContainText('appear on the live map');
     // The numbers wrap: nothing scrolls sideways.

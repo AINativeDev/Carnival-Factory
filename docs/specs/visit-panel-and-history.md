@@ -69,8 +69,7 @@ one ask ([ADR 0057](../adr/0057-a-visit-is-the-booth-not-a-room.md)). A level sh
   (the level form) in its place instead, since a level unlocks once you have
   a booth ([ADR 0048](../adr/0048-a-level-unlocks-after-a-booth.md)).
 - Everything else folds under **More**: the message Share copies and **See it
-  on the map**, the factory's numbers, running a
-  factory on your own repo, the owner's links and keep me posted.
+  on the map**, the factory's numbers, the owner's links and keep me posted.
 - A preview build has no history baked in, so the deploy puts the live site's
   `square-history.json` beside each preview, and the panel reads it from its
   own site and tells the story from it.
