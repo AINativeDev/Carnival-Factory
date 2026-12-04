@@ -85,3 +85,12 @@ The site rebuilds and your booth appears on the map. Your booth runs
 **sandboxed**: in a frame and a worker of its own, with no access to the page,
 the network or anyone else's booth. The worst a booth can do is break itself,
 and a maintainer can switch it off with the kill switch.
+
+## About the booths
+
+Booths are community-made: participants describe them and the factory builds
+them automatically. Checks run on every one, but nobody reviews each booth by
+hand before it goes on the map, and a booth can change or be removed at any
+time. A booth speaks for its maker, not for the organisers, who don't endorse
+what it shows. If you see one that's wrong, open **Report a booth** under
+**Issues → New issue**, and a maintainer will look.

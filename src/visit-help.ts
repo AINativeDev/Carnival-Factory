@@ -16,6 +16,16 @@ import { levelLink, seasonLink } from './route';
 const GET_A_BOOTH = `<a href="${CLAIM_URL}" target="_blank" rel="noopener">Get a booth</a>`;
 
 /**
+ * Who stands behind a square, under how it was built: a participant's is
+ * community-made and nobody's word but theirs, and the North Pole's own are
+ * its maintainers' (docs/adr/0086-community-made.md).
+ */
+export const madeNote = (owned: boolean) =>
+  owned
+    ? 'Community-made and built by the factory. Not reviewed by hand, and not endorsed by the organisers.'
+    : 'Made for the North Pole by its maintainers.';
+
+/**
  * A booth's owner already has their booth, so what unlocks next is a level of
  * their own (ADR 0048): the panel asks for that instead of "Get a booth".
  */

@@ -1355,6 +1355,14 @@ kbd {
   display: none;
 }
 
+/* Who stands behind the square, under how it was built (src/visit-help.ts). */
+.visit-made {
+  margin: 8px 0 0;
+  color: var(--color-cocoa);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .visit-tools {
   display: flex;
   flex: none;

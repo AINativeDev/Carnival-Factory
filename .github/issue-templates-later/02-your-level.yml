@@ -40,3 +40,10 @@ body:
       label: Your level's name
       description: Shown on its platform at the sleigh station, up to about 24 characters. Leave it empty to keep the name it has.
       placeholder: Frozen Lake Fair
+  - type: checkboxes
+    id: agree
+    attributes:
+      label: Before you send it
+      options:
+        - label: This is my own idea, it's friendly for everyone, and I'm fine with it being public and changed or removed.
+          required: true

@@ -17,7 +17,7 @@ import { showSignupOffer } from './offer';
 import { VISIT_PANEL } from './visit-template';
 import { deepLink, levelLink } from './route';
 import { SQUARE_CRAFT, craftKey, earnedBadges, renderCraft } from './craft-badges';
-import { fillVisitHelp, offerLevelNext } from './visit-help';
+import { fillVisitHelp, madeNote, offerLevelNext } from './visit-help';
 import { squareOwner } from './northpole/north-pole-levels';
 import { linksHome } from './northpole/north-pole-links';
 import { showLevelLinks } from './level-links';
@@ -115,6 +115,7 @@ export function openVisitHud(frame: HTMLElement, options: VisitHudOptions): Visi
       ? new URL(level ? levelLink(level, square.id) : levelLink(square.id), document.baseURI).href
       : shareLink(kind, square.id, document.baseURI);
   $('.visit-by').textContent = owner && `by ${owner}`;
+  $('.visit-made').textContent = madeNote(owner !== '');
   // Full screen is a square's: a level's own panel stands beside its map, which has none.
   const tools = $<HTMLElement>('.visit-tools');
   const full = walking ? undefined : fullScreenPill(frame, tools);

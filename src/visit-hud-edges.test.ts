@@ -57,10 +57,20 @@ afterEach(() => {
 });
 
 describe("a square's panel, by whose it is", () => {
+  it('says a participant’s booth is community-made, under how it was built', () => {
+    const { card } = open({ kind: 'booth', square: square('ana', "Ana's booth") });
+    expect(the(card, '.visit-story .visit-made').textContent).toBe(
+      'Community-made and built by the factory. Not reviewed by hand, and not endorsed by the organisers.',
+    );
+  });
+
   it('is described by its description, and names no maker for an attraction', () => {
     const { card } = open({ kind: 'attraction', square: square('made-up', 'Made up') });
     expect(card.getAttribute('aria-describedby')).toBe('visit-description');
     expect(the(card, '.visit-by').textContent).toBe('');
+    expect(the(card, '.visit-made').textContent).toBe(
+      'Made for the North Pole by its maintainers.',
+    );
     expect(the(card, '.visit-map').textContent).toBe('See it on the map');
   });
 

@@ -37,6 +37,7 @@ export const VISIT_PANEL = `
       <h3 id="visit-story-title" class="visit-eyebrow">How it was built</h3>
       <ol class="story-list"></ol>
       <p class="history-empty" hidden></p>
+      <p class="visit-made"></p>
       <p class="visit-craft" hidden></p>
     </section>
     <div class="visit-footer">
