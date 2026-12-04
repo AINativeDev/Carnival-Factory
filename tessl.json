@@ -4,19 +4,38 @@
   "environment": "carnival-factory-builders",
   "actions": {
     "assess-booth-request": {
-      "description": "Reads a booth or level request and accepts it with the tessl label, asks its author one question with needs-info, or declines it. Never builds anything itself.",
+      "description": "Reads a booth or level request and votes on it: accept, ask its author one question, or decline. It never writes to the issue or builds anything: it hands in a signed vote, and the Assessment workflow applies the decision only when this vote and the second assessor's agree.",
       "tags": [
         "Ticket to PR",
         "booth-requests"
       ],
       "agent": "claude",
-      "environment": "carnival-factory-env",
+      "environment": "carnival-assessor-claude",
       "model": "claude-opus-5-5",
       "skill": "file:plugins/north-pole#assess-booth-request",
       "concurrency": {
         "keys": [
           {
             "key": "assess-booth-request:github-issue:{{ inputs.GITHUB_ISSUE_NUMBER }}",
+            "limit": 1
+          }
+        ]
+      }
+    },
+    "assess-booth-request-openai": {
+      "description": "The second assessor of a booth or level request: the same skill and rules on a model from another maker, in an environment with a signing key of its own. A request is accepted, asked about or declined only when its vote and the first assessor's agree; otherwise a maintainer decides.",
+      "tags": [
+        "Ticket to PR",
+        "booth-requests"
+      ],
+      "agent": "codex",
+      "environment": "carnival-assessor-openai",
+      "model": "gpt-6.2-sol",
+      "skill": "file:plugins/north-pole#assess-booth-request",
+      "concurrency": {
+        "keys": [
+          {
+            "key": "assess-booth-request-openai:github-issue:{{ inputs.GITHUB_ISSUE_NUMBER }}",
             "limit": 1
           }
         ]
@@ -193,6 +212,26 @@
         }
       }
     },
+    "assess-booth-request-opened-openai": {
+      "description": "A person opens a booth request (labelled booth-request): the assessment reads it, for the second assessor.",
+      "on": [
+        "github:issues.opened"
+      ],
+      "when": {
+        "event.issue.labels.*.name": {
+          "any": {
+            "equals": "booth-request"
+          }
+        },
+        "event.sender.type": "User"
+      },
+      "action": {
+        "use": "assess-booth-request-openai",
+        "inputs": {
+          "GITHUB_ISSUE_NUMBER": "{{ event.issue.number }}"
+        }
+      }
+    },
     "assess-level-request-opened": {
       "description": "A person opens a level request (labelled level-request): the same assessment reads it, with the level rules.",
       "on": [
@@ -213,8 +252,28 @@
         }
       }
     },
+    "assess-level-request-opened-openai": {
+      "description": "A person opens a level request (labelled level-request): the same assessment reads it, with the level rules, for the second assessor.",
+      "on": [
+        "github:issues.opened"
+      ],
+      "when": {
+        "event.issue.labels.*.name": {
+          "any": {
+            "equals": "level-request"
+          }
+        },
+        "event.sender.type": "User"
+      },
+      "action": {
+        "use": "assess-booth-request-openai",
+        "inputs": {
+          "GITHUB_ISSUE_NUMBER": "{{ event.issue.number }}"
+        }
+      }
+    },
     "assess-booth-request-edited": {
-      "description": "A person edits an open request the assessment asked about (labelled needs-info): it reads it again.",
+      "description": "A person edits an open booth request: it is read again. A vote counts only for the request as it reads now, so an edit before the answer needs a fresh one; a request that already has its answer is left alone.",
       "on": [
         "github:issues.edited"
       ],
@@ -222,13 +281,76 @@
         "event.issue.state": "open",
         "event.issue.labels.*.name": {
           "any": {
-            "equals": "needs-info"
+            "equals": "booth-request"
           }
         },
         "event.sender.type": "User"
       },
       "action": {
         "use": "assess-booth-request",
+        "inputs": {
+          "GITHUB_ISSUE_NUMBER": "{{ event.issue.number }}"
+        }
+      }
+    },
+    "assess-level-request-edited": {
+      "description": "A person edits an open level request: it is read again. A vote counts only for the request as it reads now, so an edit before the answer needs a fresh one; a request that already has its answer is left alone.",
+      "on": [
+        "github:issues.edited"
+      ],
+      "when": {
+        "event.issue.state": "open",
+        "event.issue.labels.*.name": {
+          "any": {
+            "equals": "level-request"
+          }
+        },
+        "event.sender.type": "User"
+      },
+      "action": {
+        "use": "assess-booth-request",
+        "inputs": {
+          "GITHUB_ISSUE_NUMBER": "{{ event.issue.number }}"
+        }
+      }
+    },
+    "assess-booth-request-edited-openai": {
+      "description": "A person edits an open booth request: it is read again, for the second assessor. A vote counts only for the request as it reads now, so an edit before the answer needs a fresh one; a request that already has its answer is left alone.",
+      "on": [
+        "github:issues.edited"
+      ],
+      "when": {
+        "event.issue.state": "open",
+        "event.issue.labels.*.name": {
+          "any": {
+            "equals": "booth-request"
+          }
+        },
+        "event.sender.type": "User"
+      },
+      "action": {
+        "use": "assess-booth-request-openai",
+        "inputs": {
+          "GITHUB_ISSUE_NUMBER": "{{ event.issue.number }}"
+        }
+      }
+    },
+    "assess-level-request-edited-openai": {
+      "description": "A person edits an open level request: it is read again, for the second assessor. A vote counts only for the request as it reads now, so an edit before the answer needs a fresh one; a request that already has its answer is left alone.",
+      "on": [
+        "github:issues.edited"
+      ],
+      "when": {
+        "event.issue.state": "open",
+        "event.issue.labels.*.name": {
+          "any": {
+            "equals": "level-request"
+          }
+        },
+        "event.sender.type": "User"
+      },
+      "action": {
+        "use": "assess-booth-request-openai",
         "inputs": {
           "GITHUB_ISSUE_NUMBER": "{{ event.issue.number }}"
         }
@@ -256,14 +378,40 @@
         }
       }
     },
+    "assess-booth-request-replied-openai": {
+      "description": "A person comments on an open request the assessment asked about (labelled needs-info): it reads the answer, for the second assessor.",
+      "on": [
+        "github:issue_comment.created"
+      ],
+      "when": {
+        "isPullRequest": "false",
+        "event.issue.state": "open",
+        "event.sender.type": "User",
+        "event.issue.labels.*.name": {
+          "any": {
+            "equals": "needs-info"
+          }
+        }
+      },
+      "action": {
+        "use": "assess-booth-request-openai",
+        "inputs": {
+          "GITHUB_ISSUE_NUMBER": "{{ event.issue.number }}"
+        }
+      }
+    },
     "implement-after-assessment": {
-      "description": "The Tessl App adds the tessl label after accepting a booth request (labelled booth-request): the booth is built. Only booth requests reach the booth builder, so a ticket the Tessl App files for anything else never does.",
+      "description": "GitHub Actions' own bot, by numeric id, adds the tessl label once both assessors accepted a booth request (labelled booth-request): the booth is built. Only the Assessment workflow adds it that way, so no agent can start a build, and only booth requests reach the booth builder.",
       "on": [
         "github:issues.labeled"
       ],
       "when": {
         "event.label.name": "tessl",
-        "event.sender.id": "{{ github.tesslApp.userId }}",
+        "event.sender.id": {
+          "in": [
+            41898282
+          ]
+        },
         "event.issue.labels.*.name": {
           "any": {
             "equals": "booth-request"
@@ -352,13 +500,17 @@
       }
     },
     "implement-level-after-assessment": {
-      "description": "The Tessl App adds the tessl label after accepting a level request: the level is built.",
+      "description": "GitHub Actions' own bot, by numeric id, adds the tessl label once both assessors accepted a level request: the level is built.",
       "on": [
         "github:issues.labeled"
       ],
       "when": {
         "event.label.name": "tessl",
-        "event.sender.id": "{{ github.tesslApp.userId }}",
+        "event.sender.id": {
+          "in": [
+            41898282
+          ]
+        },
         "event.issue.labels.*.name": {
           "any": {
             "equals": "level-request"

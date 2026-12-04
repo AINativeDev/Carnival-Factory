@@ -7,6 +7,7 @@
  */
 import type { SquarePointer } from '../../../src/northpole/square';
 import { circle, colors, polygon, type Ctx } from './brushes';
+import { drawScarfKnot, drawScarfTail } from './scarf';
 
 /** Seconds between one robin's visit and the next. */
 export const ROBIN_CYCLE = 9;
@@ -23,12 +24,16 @@ const MARGIN = 0.06;
 /** How near, as a share of the square, the pointer comes before the robin looks at it. */
 export const LOOK_REACH = 0.25;
 
-/** The robin on the rim: where its feet are, how high it hops and which way it is going. */
+/**
+ * The robin on the rim: where its feet are, how high it hops, which way it is
+ * going, and how many seconds into its crossing it is, which its scarf flutters by.
+ */
 export interface Robin {
   x: number;
   y: number;
   lift: number;
   heading: 1 | -1;
+  seconds: number;
 }
 
 /** Which way the robin's head points: its side, and how far it is cocked up, in radians. */
@@ -55,6 +60,7 @@ export function robinAt(size: number, seconds: number): Robin | undefined {
     y: RIM * size,
     lift: air < 1 ? Math.sin(Math.PI * air) * 0.035 * size : 0,
     heading,
+    seconds: into,
   };
 }
 
@@ -68,7 +74,7 @@ export function robinLook(robin: Robin, size: number, pointer?: SquarePointer): 
   return { facing, tilt: Math.max(-0.3, Math.min(0.8, Math.atan2(up, Math.abs(dx)))) };
 }
 
-/** One robin: a soft shadow, twig legs, a brown back, a red breast, a cocked head and a beak. */
+/** One robin: a soft shadow, twig legs, a brown back, a red breast, its scarf, a cocked head and a beak. */
 export function drawRobin(ctx: Ctx, size: number, robin: Robin, look: Look) {
   const u = size * 0.012;
   const { x, y, heading } = robin;
@@ -103,6 +109,7 @@ export function drawRobin(ctx: Ctx, size: number, robin: Robin, look: Look) {
     ],
     colors.cocoa,
   );
+  drawScarfTail(ctx, size, robin);
   ctx.fillStyle = colors.wood;
   ctx.beginPath();
   ctx.ellipse(x, body, u * 1.25, u * 0.95, 0, 0, Math.PI * 2);
@@ -129,6 +136,7 @@ export function drawRobin(ctx: Ctx, size: number, robin: Robin, look: Look) {
   circle(ctx, headX, headY, u * 0.6);
   ctx.fillStyle = colors.berry;
   circle(ctx, headX + look.facing * u * 0.25, headY + u * 0.25, u * 0.38);
+  drawScarfKnot(ctx, size, robin);
   const cos = Math.cos(look.tilt);
   const sin = Math.sin(look.tilt);
   const tip = (reach: number, side: number): [number, number] => [

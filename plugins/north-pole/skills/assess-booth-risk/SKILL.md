@@ -49,7 +49,9 @@ Stop with no write when any of these holds:
 
 - **The owner** is the request issue's author, in lower case. The booth is
   `carnival/booths/<owner>/`.
-- **The request**: the issue's title and body, and the assessment's comment on it.
+- **The request**: the issue's title and body, and the factory's reply to it:
+  the comment starting with `<!-- assess-booth-request -->`, written by GitHub
+  Actions (`github-actions[bot]`), or by the Tessl App on an older request.
 - **The change**: the pull request's diff, and every file in `carnival/booths/<owner>/`
   at the head commit, including the `README.md`.
 - **The screenshot, for this commit only.** The smoke test saves one for every

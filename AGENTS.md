@@ -266,6 +266,20 @@ scripts/
   flashing.ts               the smoke test's flashing check (plain functions)
   ownership.ts              the booth ownership rule (plain functions)
   check-booth-ownership.ts  the CI check that enforces it
+  assessment-vote.ts        an assessor's signed vote on a request, and reading one
+                            (plain functions); assessors.json lists their public keys
+  assessment-request.ts     a request as the assessment reads it: the issue and its
+                            thread, and whether its author has answered (plain functions)
+  assessment-read.ts        how an assessor reads a request, with its fingerprint
+  assessment-cast.ts        how an assessor hands its vote in, on a branch of its own
+  assessment-consensus.ts   whether the assessors agree, and the factory's reply
+                            (plain functions)
+  assessment-settle.ts      applying an agreed decision to the issue, or asking a
+                            maintainer (plain functions)
+  assessment-branches.ts    reading the votes off the branches they are handed in on
+                            (plain functions)
+  assessment-apply.ts       the Assessment workflow's command: settles every request
+                            with votes waiting
   square-size.ts            the size budget for every square
   share-pages.ts            the link-preview page the build writes for every square,
                             and for the factory's numbers
@@ -322,10 +336,14 @@ dependency or reaching the network, say so, the same way, and stop.
 **Requests are assessed first.** There's one issue form, **Your booth**,
 labelled `booth-request`, for a new booth and for changing one alike: build the
 booth if `carnival/booths/<author>/` doesn't exist yet, and change it if it does.
-`plugins/north-pole/skills/assess-booth-request` decides whether the factory
-builds it (it adds `tessl`), asks a question (`needs-info`) or declines it
-(`declined`). The latest request wins: accepting one closes the author's older
-open requests as superseded. Keep its rules in step with this file.
+Two assessors, on models from different makers, each read it with
+`plugins/north-pole/skills/assess-booth-request` and vote: build it, ask a
+question or decline it. Neither writes to the issue. The **Assessment**
+workflow applies what they agree on (`tessl`, `needs-info` or `declined`) in
+its own words, and sends anything they disagree on to a maintainer with
+`needs-human` ([ADR 0082](docs/adr/0082-assessed-by-consensus.md)). The latest
+request wins: accepting one closes the author's older open requests as
+superseded. Keep the skill's rules in step with this file.
 
 **Booth changes can merge on their own.** `.github/workflows/auto-merge-booths.yml`
 runs the gate in `scripts/booth-gate.ts`. It merges a factory pull request for

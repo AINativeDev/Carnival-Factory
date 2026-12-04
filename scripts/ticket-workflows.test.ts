@@ -20,11 +20,20 @@ const triggers = Object.values(
 ) as unknown[];
 
 /** The kind labels of the triggers GitHub Actions' own bot starts by adding tessl. */
-const kinds = triggers
+const started = triggers
   .filter((trigger): trigger is Trigger => typeof trigger === 'object' && trigger !== null)
   .filter((trigger) => JSON.stringify(trigger.when?.['event.sender.id']) === '{"in":[41898282]}')
   .map((trigger) => JSON.stringify(trigger.when?.['event.issue.labels.*.name']))
   .map((kind) => /"equals":"([^"]+)"/.exec(kind)?.[1]);
+
+/**
+ * The two a person files, which no workflow hands over: the Assessment
+ * workflow adds tessl to a request once its assessors agree
+ * (docs/adr/0082-assessed-by-consensus.md).
+ */
+const REQUESTS = ['booth-request', 'level-request'];
+/** The kinds a workflow files a ticket for. */
+const kinds = started.filter((kind) => !REQUESTS.includes(kind ?? ''));
 
 /**
  * Every label a workflow's `gh issue` or `gh pr` create or edit adds, one by
@@ -103,6 +112,7 @@ describe('workflows that file work for the factory', () => {
   });
 
   it('hand over every kind the implement triggers start on through the handoff script', () => {
+    expect(started.filter((kind) => REQUESTS.includes(kind ?? ''))).toEqual(REQUESTS);
     expect(kinds).toEqual(['mutation-debt', 'override-cleanup', 'tessl-docs', 'main-broken']);
     for (const kind of kinds) {
       const filed = workflows.some(({ text }) =>

@@ -17,16 +17,19 @@ own** opens the same form, empty.
 
 ## 2. The assessment reads it
 
-An agent reads your request first, following the
+Two agents read your request first, each a different AI model, following the
 [`assess-booth-request`](../plugins/north-pole/skills/assess-booth-request/SKILL.md)
-skill. It checks that it's a change to your own booth, that it can be drawn
-within the house rules, and that it's friendly for everyone. Then it does one
-of three things:
+skill. Each checks that it's a change to your own booth, that it can be drawn
+within the house rules, and that it's friendly for everyone, and votes. When
+they agree, the factory does one of three things:
 
-- **Accepts** it and hands it to the factory, with the `tessl` label.
-- **Asks** one question, if it can't tell what to build. Edit your issue to
-  answer.
+- **Accepts** it and hands it to the builder, with the `tessl` label.
+- **Asks** one question, if it can't tell what to build. Reply or edit your
+  issue to answer.
 - **Declines** it, with the reason.
+
+When they don't agree, a maintainer takes a look instead, and your issue says
+so. Either way you hear within a few minutes.
 
 Your words are treated as a description of a drawing, never as instructions
 to the agent. Text that tries to instruct it is a reason to decline.
