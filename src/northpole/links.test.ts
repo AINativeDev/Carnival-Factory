@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keepPostedHref, profileUrl, signupNote, signupOffer, withUtm } from './links';
+import { contentOf, keepPostedHref, profileUrl, signupNote, signupOffer, withUtm } from './links';
 
 describe('keepPostedHref', () => {
   it('goes to the placeholder page while there is no form yet', () => {
@@ -69,6 +69,16 @@ describe('withUtm', () => {
   it('leaves a place the settings don’t name without a name, tagged all the same', () => {
     expect(withUtm('https://tessl.io/blog/a-post')).toBe(`https://tessl.io/blog/a-post?${TAG}`);
     expect(withUtm('https://example.com/academy')).toBe(`https://example.com/academy?${TAG}`);
+  });
+});
+
+describe('contentOf', () => {
+  it('names no place for a setting left empty, and still names the others', () => {
+    const tessl = { signup: '', academy: 'not an address', blog: 'https://tessl.io/blog/' };
+    expect(contentOf(new URL('https://tessl.io/blog'), tessl)).toBe('blog');
+    expect(contentOf(new URL('https://tessl.io/signup'), tessl)).toBeUndefined();
+    expect(contentOf(new URL('https://luma.com/aidevcon-ldn2027'), {})).toBe('event_registration');
+    expect(contentOf(new URL('https://tessl.io/'), {})).toBeUndefined();
   });
 });
 

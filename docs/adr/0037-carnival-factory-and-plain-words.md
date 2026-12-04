@@ -1,6 +1,6 @@
 # 0037. Name the site Carnival Factory, and use plain words for spots
 
-- Status: Accepted. Its code-names part is Superseded by [0049](0049-spots-in-the-code.md)
+- Status: Accepted. Its code-names part is Superseded by [0049](0049-spots-in-the-code.md) Its name for the edition is Superseded by [0084](0084-winter-wonderland.md).
 - Date: 2026-11-25
 - Spec: [map-and-world.md](../specs/map-and-world.md), [glossary](../glossary.md)
 

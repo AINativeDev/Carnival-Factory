@@ -68,19 +68,31 @@ export const OWN_REPO_URL = `${REPO_URL}/blob/main/RUN-YOUR-OWN.md`;
 const TESSL_SIGNUP_URL: string = SETTINGS.tessl.signup;
 const TESSL_SIGNUP_OFFER = '';
 
-/** What each place we link to is called in its tag: `utm_content`, as Tessl's reports read it. */
-const CONTENT: readonly (readonly [string, string])[] = [
-  [SETTINGS.tessl.signup, 'product_signup'],
-  [SETTINGS.aiDevcon.tickets, 'event_registration'],
-  [SETTINGS.tessl.academy, 'academy'],
-  [SETTINGS.tessl.podcast, 'podcast'],
-  [SETTINGS.tessl.blog, 'blog'],
-  [SETTINGS.tessl.youtube, 'youtube'],
-  [SETTINGS.tessl.home, 'home'],
-];
-
 /** A page's address without its query or a closing slash, so one place is one place however it's written. */
 const placeOf = (url: URL) => `${url.origin}${url.pathname.replace(/\/$/, '')}`;
+
+/**
+ * What a place we link to is called in its tag, `utm_content`, as Tessl's
+ * reports read it, or undefined for a place the settings don't name. A
+ * setting left empty names no place, and never stops the others' links.
+ */
+export function contentOf(
+  url: URL,
+  tessl: Record<string, string> = SETTINGS.tessl,
+): string | undefined {
+  const names: [string, string][] = [
+    [tessl.signup ?? '', 'product_signup'],
+    [SETTINGS.aiDevcon.tickets, 'event_registration'],
+    [tessl.academy ?? '', 'academy'],
+    [tessl.podcast ?? '', 'podcast'],
+    [tessl.blog ?? '', 'blog'],
+    [tessl.youtube ?? '', 'youtube'],
+    [tessl.home ?? '', 'home'],
+  ];
+  return names.find(
+    ([place]) => URL.canParse(place) && placeOf(new URL(place)) === placeOf(url),
+  )?.[1];
+}
 
 /**
  * A link out, tagged with where the visit came from, so Tessl and the events
@@ -93,7 +105,7 @@ export function withUtm(url: string): string {
   tagged.searchParams.set('utm_source', SETTINGS.utm.source);
   tagged.searchParams.set('utm_medium', SETTINGS.utm.medium);
   tagged.searchParams.set('utm_campaign', SETTINGS.utm.campaign);
-  const content = CONTENT.find(([place]) => placeOf(new URL(place)) === placeOf(tagged))?.[1];
+  const content = contentOf(tagged);
   if (content) tagged.searchParams.set('utm_content', content);
   return tagged.toString();
 }
