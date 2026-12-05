@@ -98,7 +98,12 @@ they agree on, and the factory builds the accepted ones.
     `tessl/` pull requests, and posts once that they're ready when their smoke
     test passes; `follow-ticket-changes` follows issues
     and pull requests closing or `tessl` coming off; `merge-conflict-sweep`
-    runs on every push to the default branch.
+    runs on every push to the default branch. A review, review comment or
+    comment starts `shepherd` only while its pull request is open, and a
+    review, or a pull request closing, counts only from a branch in this
+    repository (`event.pull_request.head.repo.id`), never a fork's, as Tessl's
+    guide for the factory on a public repository says (enforced by:
+    scripts/factory-triggers.test.ts).
   - `assess-booth-risk` runs when a `tessl/` pull request's `smoke` job, in
     the Preview build, passes, because it judges the drawing from that run's
     screenshot; and again when a maintainer takes `needs-human` off. Started
