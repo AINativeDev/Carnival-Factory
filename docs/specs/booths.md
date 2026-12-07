@@ -37,7 +37,10 @@ A booth is one participant's square on the map: the folder
   account, matched by numeric id (`DEPENDABOT`), passes when it changes only
   `package.json`, `package-lock.json` and `.github/workflows/*.yml`, for a
   maintainer to review ([ADR 0060](../adr/0060-dependabot.md),
-  `.github/dependabot.yml`). Any other bot's pull request has no owner and
+  `.github/dependabot.yml`). It never offers a new major version of
+  `@types/node`: Node's types stay on the major version of Node in `.nvmrc`
+  ([ADR 0087](../adr/0087-node-types-follow-node.md); enforced by:
+  `scripts/node-types.test.ts`). Any other bot's pull request has no owner and
   fails (enforced by: scripts/check-booth-ownership.ts,
   scripts/ownership.test.ts, .github/workflows/booth-ownership.yml).
 - Maintainers, matched by numeric user id in `MAINTAINERS`, may change any
