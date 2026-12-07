@@ -132,3 +132,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0084](0084-winter-wonderland.md) | This edition is Winter Wonderland, and the intro says so in the launch's words | Accepted |
 | [0085](0085-report-a-booth.md) | A problem with a booth is reported in an issue form, to a maintainer | Accepted |
 | [0086](0086-community-made.md) | The map says booths are community-made, and not endorsed by the organisers | Accepted |
+| [0087](0087-node-types-follow-node.md) | Node's types follow the Node we run, and Dependabot never offers them a major version ahead | Accepted |

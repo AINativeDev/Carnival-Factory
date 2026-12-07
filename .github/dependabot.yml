@@ -13,6 +13,11 @@ updates:
     cooldown:
       default-days: 5
     open-pull-requests-limit: 5
+    # Node's types follow the Node in .nvmrc, never ahead of it: a maintainer
+    # moves both together (ADR 0087).
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       # Minor and patch updates come together, in one pull request at a time.
       minor-and-patch:
