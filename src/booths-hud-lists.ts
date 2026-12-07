@@ -57,7 +57,8 @@ const entryOf = (entries: readonly HudEntry[], kind: SquareKind, id: string) =>
 
 /** Near you: the closest squares, updated every second as the player walks. Returns how to stop. */
 function startNear(parts: ListParts) {
-  let nearIds = '';
+  // Undefined until the first look, so the heading shows its count even when nothing starts near.
+  let nearIds: string | undefined;
   const showNear = () => {
     const near = parts.map.nearest(NEAR_COUNT);
     const ids = near.map((n) => `${n.kind}:${n.id}`).join(' ');

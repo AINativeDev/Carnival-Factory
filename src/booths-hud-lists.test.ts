@@ -107,10 +107,10 @@ describe('Near you', () => {
     running.stop();
   });
 
-  it('leaves its heading alone while nothing is near', () => {
+  it('counts nothing near in its heading when nothing is near as the panel opens', () => {
     const { panel, running } = lists();
     expect(the(panel, '.hud-section[data-section="near"] > summary', HTMLElement).textContent).toBe(
-      '',
+      'Near you (0)',
     );
     running.stop();
   });
