@@ -544,7 +544,8 @@
             "equals": "tessl"
           }
         },
-        "event.pull_request.head.repo.id": 1469850421
+        "event.pull_request.head.repo.id": 1469850421,
+        "event.pull_request.state": "open"
       },
       "action": {
         "use": "shepherd",
@@ -569,7 +570,8 @@
             "equals": "tessl"
           }
         },
-        "event.pull_request.head.repo.id": 1469850421
+        "event.pull_request.head.repo.id": 1469850421,
+        "event.pull_request.state": "open"
       },
       "action": {
         "use": "shepherd",
@@ -598,7 +600,8 @@
             70908
           ]
         },
-        "event.pull_request.head.repo.id": 1469850421
+        "event.pull_request.head.repo.id": 1469850421,
+        "event.pull_request.state": "open"
       },
       "action": {
         "use": "shepherd",
@@ -624,7 +627,8 @@
           "in": [
             70908
           ]
-        }
+        },
+        "event.issue.state": "open"
       },
       "action": {
         "use": "shepherd",
@@ -814,7 +818,8 @@
           "any": {
             "equals": "tessl"
           }
-        }
+        },
+        "event.pull_request.head.repo.id": 1469850421
       },
       "action": {
         "use": "follow-ticket-changes",
