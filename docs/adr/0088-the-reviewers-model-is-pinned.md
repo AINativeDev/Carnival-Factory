@@ -26,12 +26,20 @@ and `supervisorModel` for the supervisor that combines them, both
   actions that write code (`implement-booth`, `implement-level`, `implement`,
   `shepherd`), as the two assessors' do
   ([ADR 0082](0082-assessed-by-consensus.md)).
+- The risk and taste check on a booth's pull request, `assess-booth-risk`,
+  judges what `implement-booth` wrote, and ran on the same model. It moves to
+  Codex on `gpt-6.2-sol`. A trial on 7 December 2026 ran both models on three
+  past booth pull requests with no writes: they gave the same verdicts, two
+  `low-risk` and one `needs-human`, and both could look at the screenshot.
 - `scripts/review-model.test.ts` fails when either key is missing, or when a
-  reviewer's model and a builder's come from the same maker.
+  reviewer's model and a builder's come from the same maker: the code
+  reviewer's, and each action listed there as reviewing a builder's work.
 
 ## Consequences
 
 - The reviewer changes model only in a pull request a maintainer merges.
+- Three pull requests is a small trial. A different model may judge a
+  borderline booth differently; any doubt still sends it to a maintainer.
 - A new default from Tessl is not picked up on its own: a maintainer moves
   the pin.
 - The organisation's model policy still applies: a review that names a model

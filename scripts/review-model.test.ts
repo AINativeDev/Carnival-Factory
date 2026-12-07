@@ -18,6 +18,8 @@ const factory = JSON.parse(read('tessl.json')) as {
   actions: Partial<Record<string, { model: string }>>;
 };
 const BUILDERS = ['implement-booth', 'implement-level', 'implement', 'shepherd'];
+/** The actions that judge what a builder made. */
+const REVIEWERS = ['assess-booth-risk'];
 
 describe("the code reviewer's model", () => {
   it.each(['model', 'supervisorModel'])('is named in the review file: %s', (key) => {
@@ -29,5 +31,15 @@ describe("the code reviewer's model", () => {
     expect(builder).toBeDefined();
     expect(maker(named('model'))).not.toBe(builder);
     expect(maker(named('supervisorModel'))).not.toBe(builder);
+  });
+});
+
+describe('an action that reviews a builder’s work', () => {
+  const pairs = REVIEWERS.flatMap((reviewer) => BUILDERS.map((builder) => [reviewer, builder]));
+
+  it.each(pairs)('%s runs on another maker’s model than %s', (reviewer, builder) => {
+    const reviews = maker(factory.actions[reviewer]?.model);
+    expect(reviews).toBeDefined();
+    expect(reviews).not.toBe(maker(factory.actions[builder]?.model));
   });
 });
