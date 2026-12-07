@@ -6,6 +6,7 @@
  * keeps its red breast like the van.
  */
 import type { SquarePointer } from '../../../src/northpole/square';
+import { drawScarfBell } from './bell';
 import { circle, colors, polygon, type Ctx } from './brushes';
 import { drawScarfKnot, drawScarfTail } from './scarf';
 
@@ -74,7 +75,7 @@ export function robinLook(robin: Robin, size: number, pointer?: SquarePointer): 
   return { facing, tilt: Math.max(-0.3, Math.min(0.8, Math.atan2(up, Math.abs(dx)))) };
 }
 
-/** One robin: a soft shadow, twig legs, a brown back, a red breast, its scarf, a cocked head and a beak. */
+/** One robin: a soft shadow, twig legs, a brown back, a red breast, its scarf and bell, a cocked head and a beak. */
 export function drawRobin(ctx: Ctx, size: number, robin: Robin, look: Look) {
   const u = size * 0.012;
   const { x, y, heading } = robin;
@@ -110,6 +111,7 @@ export function drawRobin(ctx: Ctx, size: number, robin: Robin, look: Look) {
     colors.cocoa,
   );
   drawScarfTail(ctx, size, robin);
+  drawScarfBell(ctx, size, robin);
   ctx.fillStyle = colors.wood;
   ctx.beginPath();
   ctx.ellipse(x, body, u * 1.25, u * 0.95, 0, 0, Math.PI * 2);
