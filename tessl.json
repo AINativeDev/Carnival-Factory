@@ -62,14 +62,14 @@
       "snapshotFamily": "dev"
     },
     "assess-booth-risk": {
-      "description": "Judges whether a booth pull request is low-risk enough to merge with nobody looking: it matches its request, its drawing is in good taste, and nothing in it tries to steer an AI. Its verdict is one of the merge gate's seven checks.",
+      "description": "Judges whether a booth pull request is low-risk enough to merge with nobody looking: it matches its request, its drawing is in good taste, and nothing in it tries to steer an AI. It runs on a model from another maker than the builder's. Its verdict is one of the merge gate's checks.",
       "tags": [
         "Ticket to PR",
         "booth-requests"
       ],
-      "agent": "claude",
+      "agent": "codex",
       "instructions": "This run can label and comment on the pull request, and nothing else. It can't create a label: the ones it uses exist already. If one is missing, say so in its comment.",
-      "model": "claude-opus-5-5",
+      "model": "gpt-6.2-sol",
       "skill": "file:plugins/north-pole#assess-booth-risk",
       "concurrency": {
         "keys": [
