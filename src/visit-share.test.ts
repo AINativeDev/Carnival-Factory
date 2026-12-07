@@ -58,10 +58,12 @@ describe('wireShare', () => {
     clipboard(() => Promise.reject(new Error('denied')));
     const share = parts();
     wireShare(share, square, link).refresh();
+    const select = vi.spyOn(share.text, 'select');
     share.copy.click();
     await vi.waitFor(() => {
       expect(share.options.open).toBe(true);
     });
+    expect(select).toHaveBeenCalled();
   });
 
   it("rewrites the line as the owner's own, ready to edit", () => {
@@ -72,6 +74,7 @@ describe('wireShare', () => {
     wired.shareAsMine();
     expect(share.text.value).not.toBe(visitorLine);
     expect(share.options.open).toBe(true);
+    expect(document.activeElement).toBe(share.text);
   });
 });
 
@@ -85,6 +88,7 @@ describe('the Share pill over the room', () => {
     expect(pill.classList.contains('visit-copy')).toBe(true);
     expect(pill.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     expect(pill.textContent).toBe('Share');
+    expect([pill.type, pill.title]).toEqual(['button', 'Share']);
     const wired = wireShare(
       {
         copy: pill,
@@ -162,6 +166,17 @@ describe("a visit's buttons", () => {
     const level = roomPills(panel, true);
     expect(level.copy.parentElement?.className).toBe('visit-tools');
     expect('layout' in level).toBe(false);
+  });
+
+  it("give a square's panel its columns beside the drawing, and take them away when the visit ends", () => {
+    document.body.innerHTML =
+      '<div class="map-frame"><canvas data-stage="300,0,800,800"></canvas><section><div class="visit-intro"></div></section></div>';
+    const frame = document.querySelector('.map-frame') as HTMLElement;
+    const panel = frame.querySelector('section') as HTMLElement;
+    const { layout } = roomPills(panel, false, frame);
+    expect(frame.dataset.columns).toBe('');
+    layout?.stop();
+    expect(frame.dataset.columns).toBeUndefined();
   });
 
   it("puts a level's Share in the panel itself when it has no footer", () => {

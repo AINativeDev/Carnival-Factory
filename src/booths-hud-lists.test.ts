@@ -1,5 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { startLists } from './booths-hud-lists';
+import { BOOTHS_PANEL, type HudEntry } from './booths-hud-markup';
+import { the } from './dom';
+import type { MapControls, SquareKind } from './northpole/map';
 import { stopPanels, openPanel, square } from './test-support/booths-panel';
 
 /** A booth the build knows the date of (vite.config.ts), so it's Recently added. */
@@ -60,5 +64,95 @@ describe("the Booths panel's lists", () => {
     input.value = 'b';
     input.dispatchEvent(new Event('input'));
     expect(panel.querySelector('.hud-results-title')?.textContent).toBe('Results (1)');
+  });
+});
+
+/** The lists alone, over a map whose nearest squares a test sets, each item just its name. */
+function lists(near: { kind: SquareKind; id: string }[] = []) {
+  document.body.innerHTML = BOOTHS_PANEL;
+  const panel = the(document, '.hud-booths', HTMLElement);
+  const entries: HudEntry[] = ['ana', 'bob', 'abooth:b'].map((id) => ({
+    kind: 'booth',
+    id,
+    name: id,
+    square: square(id),
+  }));
+  const map = { near, nearest: () => map.near };
+  const item = (entry: HudEntry) => {
+    const li = document.createElement('li');
+    li.textContent = entry.name;
+    return li;
+  };
+  const running = startLists({
+    panel,
+    map: map as unknown as MapControls,
+    entries,
+    added: {},
+    item,
+  });
+  const shown = (selector: string) =>
+    [...panel.querySelectorAll(`${selector} li`)].map((li) => li.textContent);
+  const type = (text: string) => {
+    const input = the(panel, '.hud-search-input', HTMLInputElement);
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+  };
+  return { panel, map, entries, running, shown, type };
+}
+
+describe('Near you', () => {
+  it('lists the squares near the player as soon as the panel opens', () => {
+    const { running, shown } = lists([{ kind: 'booth', id: 'ana' }]);
+    expect(shown('.hud-near')).toEqual(['ana']);
+    running.stop();
+  });
+
+  it('leaves its heading alone while nothing is near', () => {
+    const { panel, running } = lists();
+    expect(the(panel, '.hud-section[data-section="near"] > summary', HTMLElement).textContent).toBe(
+      '',
+    );
+    running.stop();
+  });
+
+  it('follows the player from one square to the next', () => {
+    const { map, running, shown } = lists([{ kind: 'booth', id: 'ana' }]);
+    map.near = [{ kind: 'booth', id: 'bob' }];
+    vi.advanceTimersByTime(1000);
+    expect(shown('.hud-near')).toEqual(['bob']);
+    running.stop();
+  });
+
+  it('never takes two squares near for one whose id runs them together', () => {
+    const { map, running, shown } = lists([
+      { kind: 'booth', id: 'a' },
+      { kind: 'booth', id: 'b' },
+    ]);
+    map.near = [{ kind: 'booth', id: 'abooth:b' }];
+    vi.advanceTimersByTime(1000);
+    expect(shown('.hud-near')).toEqual(['abooth:b']);
+    running.stop();
+  });
+});
+
+describe('the search', () => {
+  it('has found nothing before anything is typed, or once the box is cleared', () => {
+    const { running, type } = lists();
+    expect(running.found()).toEqual([]);
+    type('bob');
+    expect(running.found().map((entry) => entry.id)).toEqual(['bob']);
+    type('');
+    expect(running.found()).toEqual([]);
+    running.stop();
+  });
+
+  it('searches again by the names known now', () => {
+    const { entries, running, shown, type } = lists();
+    type('cocoa');
+    expect(shown('.hud-found')).toEqual([]);
+    for (const entry of entries) if (entry.id === 'ana') entry.name = 'Cocoa';
+    running.relist();
+    expect(shown('.hud-found')).toEqual(['Cocoa']);
+    running.stop();
   });
 });
