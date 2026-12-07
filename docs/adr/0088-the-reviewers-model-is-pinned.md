@@ -15,6 +15,9 @@ and could one day be the same model that wrote the code.
 
 ## Decision
 
+The general rule: a review is done by another agent than the one that did
+the work, ideally on a model from another family.
+
 `.tessl-code-review.yml` names the reviewer's models: `model` for the lenses
 and `supervisorModel` for the supervisor that combines them, both
 `gpt-6.1-sol`, what the reviews already ran on.
