@@ -78,7 +78,10 @@ scripts/auto-merge-booths-needs-human.test.ts):
    scripts/booth-gate-steps.test.ts).
 7. **Code review approves** (soft): the latest `tessl-reviewer[bot]` review
    with a result, on the head commit, says `approved=true` (enforced by:
-   Tessl Code Review, .tessl-code-review.yml). The step relies on the
+   Tessl Code Review, .tessl-code-review.yml). The review runs on the model
+   that file names, from a different maker than the builders' models in
+   `tessl.json` ([ADR 0088](../adr/0088-the-reviewers-model-is-pinned.md);
+   enforced by: scripts/review-model.test.ts). The step relies on the
    repository's Code Review settings in the Tessl web app: the trigger policy
    **After every update**, so a fix the shepherd pushes is reviewed again
    without anyone asking. Under **When opened or requested** a new head is

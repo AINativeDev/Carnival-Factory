@@ -10,6 +10,11 @@ schemaVersion: 1
 effort: adaptive
 reviewMode: standard
 requestChangesAt: major
+# The reviewer's model is named here, so it changes only when a maintainer
+# changes it, and stays a different maker's from the builders' in tessl.json
+# (docs/adr/0088-the-reviewers-model-is-pinned.md).
+model: gpt-6.1-sol
+supervisorModel: gpt-6.1-sol
 lenses:
   - ref: tessl/code-review@0.5.0#review-correctness-and-data-integrity
   - ref: tessl/code-review@0.5.0#review-security-and-privacy
