@@ -94,7 +94,8 @@ scripts/auto-merge-booths-needs-human.test.ts):
 8. **Risk and taste check** (hard): the verdict comment by `tessl-app[bot]`
    for this exact sha says `low-risk` (enforced by: assess-booth-risk skill,
    tessl.json). The check runs on a model from another maker than the
-   builder's ([ADR 0088](../adr/0088-the-reviewers-model-is-pinned.md);
+   builder's
+   ([ADR 0089](../adr/0089-the-risk-check-on-another-makers-model.md);
    enforced by: scripts/review-model.test.ts).
 9. **No one has asked to hold it** (hard): no `needs-human` label.
 

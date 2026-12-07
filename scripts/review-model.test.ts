@@ -18,7 +18,7 @@ const factory = JSON.parse(read('tessl.json')) as {
   actions: Partial<Record<string, { model: string }>>;
 };
 const BUILDERS = ['implement-booth', 'implement-level', 'implement', 'shepherd'];
-/** The actions that judge what a builder made. */
+/** The actions that judge what a builder made (docs/adr/0089-the-risk-check-on-another-makers-model.md). */
 const REVIEWERS = ['assess-booth-risk'];
 
 describe("the code reviewer's model", () => {
