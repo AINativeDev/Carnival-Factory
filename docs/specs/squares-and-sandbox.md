@@ -41,6 +41,12 @@ page never runs a square's code: each runs in its own sandboxed frame and worker
   both, the link wins (`src/visit-link-out.ts`; enforced by:
   src/northpole/square-ask.test.ts, src/visit-link-out.test.ts,
   src/northpole/square-worker.test.ts, src/northpole/frame-protocol.test.ts).
+- The worker loads the one square its frame names. The name comes in a
+  message, so it is checked as an address first (`readFrameAddress`), and the
+  loader is then taken only if the table of squares itself holds it and it is
+  a function (`ownLoader`), never something every object inherits (enforced
+  by: src/northpole/square-worker.test.ts,
+  src/northpole/frame-protocol-address.test.ts).
 - `stall` is `{ shape, roof, trim?, landmark?, letters?, scene? }`: shape one of
   `STALL_SHAPES` (`stall`, `shed`, `tent`, `cabin`, `kiosk`, `igloo`,
   `gazebo`, `chalet`, `treehouse`, `windmill`, `lighthouse`, `food-truck`,
