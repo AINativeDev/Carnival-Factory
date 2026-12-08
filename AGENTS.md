@@ -407,7 +407,8 @@ small game with a goal when the idea leaves room
    anywhere else.
 2. A `draw(ctx, size, time, pointer?, keys?)` that paints a `size` by `size` square
    from the origin. Anything drawn past its edges is cut off, so a tap's
-   feedback and every animation's full extent stay inside it. Scale everything
+   feedback stays whole inside it; scenery such as clouds or falling snow may
+   drift in and out across the edges on purpose. Scale everything
    by `size`, because the map and the preview draw at different sizes. Animate
    from `time`, not from state kept between calls. A booth may react to hover
    and taps: `pointer` is `{ x, y, down, presses }` while the mouse or a
