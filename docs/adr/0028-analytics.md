@@ -1,6 +1,6 @@
 # 0028. Cookieless analytics with PostHog
 
-- Status: Accepted
+- Status: Accepted. Its list of what is sent is widened by [0094](0094-pageviews-for-web-analytics.md).
 - Date: 2026-11-25
 - Supersedes: part of [0009](0009-no-network-from-the-page.md), for the map
   page only

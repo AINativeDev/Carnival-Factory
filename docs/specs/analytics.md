@@ -20,14 +20,27 @@ How the map counts its use, without tracking the people who use it
   outside it), `explore` or `build`. The intro tells it through the page
   event `north-pole-intro`, so `index.html` loads `src/analytics.ts` before
   `src/main.ts`.
-- Events carry only public ids (a booth's login, a level's, an attraction's id)
-  and the page's address, never anything a visitor typed.
+- For PostHog's web analytics it also sends PostHog's own `$pageview`, on
+  the first view and each change of view, and `$pageleave` when the page is
+  left ([ADR 0094](../adr/0094-pageviews-for-web-analytics.md)).
+- Every event carries the visit: a session id, the page's host and path, the
+  referrer (`$direct` when there is none, or it is no address) with its host,
+  and the campaign tags (`utm_source`, `utm_medium`, `utm_campaign`,
+  `utm_content`, `utm_term`) on the link the visitor followed.
+- Every page load is a new visitor and a new session, so web analytics
+  overstates unique visitors and shows no returning ones.
+- Events carry only public ids (a booth's login, a level's, an attraction's id),
+  the page's address and the visit above, never anything a visitor typed on
+  the map.
 
 ## Rules
 
 - No cookies, no storage, no person profiles: each event is anonymous
-  (`$process_person_profile: false`), and the id that groups one page load's
-  events lives only in memory (enforced by: src/analytics.test.ts).
+  (`$process_person_profile: false`), and the visitor id and the session id
+  that group one page load's events live only in memory. The session id is a
+  UUID version 7. The referrer is capped at 200 characters and each campaign
+  tag at 100 (enforced by: src/analytics.test.ts,
+  src/analytics-visit.test.ts).
 - Nothing is sent without both the key and an `https` host (enforced by:
   src/analytics.test.ts, and the smoke test's check that the page makes no
   requests to another origin).
@@ -43,9 +56,11 @@ How the map counts its use, without tracking the people who use it
 
 ## Where it lives
 
-`src/analytics.ts`, `src/analytics-events.ts`, `index.html`,
+`src/analytics.ts`, `src/analytics-events.ts`, `src/analytics-visit.ts`,
+`index.html`,
 `.github/workflows/pages.yml` (the live build's `env`).
 
 ## Tested by
 
-`src/analytics.test.ts`, `src/analytics-events.test.ts`.
+`src/analytics.test.ts`, `src/analytics-events.test.ts`,
+`src/analytics-visit.test.ts`.

@@ -2,8 +2,9 @@
  * Cookieless analytics with PostHog (docs/adr/0028-analytics.md). Off unless the
  * deploy sets VITE_POSTHOG_KEY and VITE_POSTHOG_HOST (the repository variables
  * POSTHOG_KEY and POSTHOG_HOST), so previews, forks and local runs send nothing.
- * When on, it sends the named events in analytics-events.ts as anonymous events:
- * no cookies, no storage, no person profiles, and an id that lives only as long
+ * When on, it sends the named events in analytics-events.ts, and PostHog's own
+ * page views for its web analytics (analytics-visit.ts), as anonymous events:
+ * no cookies, no storage, no person profiles, and ids that live only as long
  * as the page.
  */
 import {
@@ -14,6 +15,7 @@ import {
   type AnalyticsEvent,
   type Clicked,
 } from './analytics-events';
+import { PAGE_LEFT, PAGE_VIEWED, sessionId, visitProperties, type Where } from './analytics-visit';
 import { parseHash } from './route';
 
 export interface AnalyticsConfig {
@@ -54,34 +56,57 @@ export function capture(
 
 /** What startAnalytics needs of the window. */
 export interface Page {
-  location: { hash: string; href: string };
+  location: Where & { hash: string; href: string };
   addEventListener(
-    type: 'hashchange' | 'click' | typeof INTRO_EVENT,
+    type: 'hashchange' | 'click' | 'pagehide' | typeof INTRO_EVENT,
     listener: (event: { target: unknown; detail?: unknown }) => void,
   ): void;
 }
 
-/** Counts the first view, each change of view, the clicks that matter, and the intro opening and closing. */
+/** One page load as PostHog counts it: its visitor, its session, and where it came from. */
+export interface Visit {
+  pageId: string;
+  session: string;
+  referrer: string;
+}
+
+/**
+ * Counts the first view, each change of view, the clicks that matter, the
+ * intro opening and closing, and the page being left. `newVisit` is asked
+ * only when analytics is on.
+ */
 export function startAnalytics(
   config: AnalyticsConfig | undefined,
   page: Page,
-  newId: () => string,
+  newVisit: () => Visit,
   send: Send,
 ) {
   if (!config) return;
-  const pageId = newId();
+  const { pageId, session, referrer } = newVisit();
   // index.html runs this before the map in one bundle, so a send that throws
   // (sendBeacon switched off) must never stop the map from starting.
-  const track = (event: AnalyticsEvent) => {
+  const track = ({ event, properties }: AnalyticsEvent) => {
     try {
-      capture(config, pageId, event, page.location.href, send);
+      const visit = visitProperties(session, page.location, referrer);
+      capture(
+        config,
+        pageId,
+        { event, properties: { ...properties, ...visit } },
+        page.location.href,
+        send,
+      );
     } catch {
       // A lost event is fine; a page that won't start is not.
     }
   };
-  track(routeEvent(parseHash(page.location.hash)));
-  page.addEventListener('hashchange', () => {
+  const view = () => {
+    track(PAGE_VIEWED);
     track(routeEvent(parseHash(page.location.hash)));
+  };
+  view();
+  page.addEventListener('hashchange', view);
+  page.addEventListener('pagehide', () => {
+    track(PAGE_LEFT);
   });
   page.addEventListener('click', ({ target }) => {
     const event = target ? clickEvent(target as Clicked) : undefined;
@@ -100,7 +125,11 @@ if (typeof window !== 'undefined') {
   startAnalytics(
     analyticsConfig(import.meta.env),
     window,
-    () => crypto.randomUUID(),
+    () => ({
+      pageId: crypto.randomUUID(),
+      session: sessionId(Date.now(), (bytes) => crypto.getRandomValues(bytes)),
+      referrer: document.referrer,
+    }),
     (url, body) => navigator.sendBeacon(url, body),
   );
 }
