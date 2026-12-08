@@ -19,10 +19,11 @@ const oneOf =
 
 /**
  * A CSS font a canvas can read: the style, variant, weight and stretch words it
- * may start with, then a size, an optional line height, and a family.
+ * may start with, then a size, an optional line height (spaces allowed round its
+ * slash), and a family, which starts with a letter or a quote.
  */
 const FONT =
-  /^\s*(?:(?:normal|italic|oblique|small-caps|bold|bolder|lighter|[1-9]00|(?:ultra-|extra-|semi-)?(?:condensed|expanded))\s+)*(?:\d*\.?\d+(?:px|pt|pc|in|cm|mm|q|em|rem|ex|ch|%)|(?:xx?-)?(?:small|large)|xxx-large|medium|smaller|larger)(?:\/\S+)?\s+\S/i;
+  /^\s*(?:(?:normal|italic|oblique|small-caps|bold|bolder|lighter|[1-9]00|(?:ultra-|extra-|semi-)?(?:condensed|expanded))\s+)*(?:\d*\.?\d+(?:px|pt|pc|in|cm|mm|q|em|rem|ex|ch|%)|(?:xx?-)?(?:small|large)|xxx-large|medium|smaller|larger)(?:\s*\/\s*(?:normal|\d*\.?\d+[a-z%]*))?\s+[\p{L}_"'-]/iu;
 
 const RULES: Partial<Record<string, Rule>> = {
   globalAlpha: (value) => typeof value === 'number' && value >= 0 && value <= 1,

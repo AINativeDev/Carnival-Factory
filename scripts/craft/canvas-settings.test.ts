@@ -63,9 +63,22 @@ describe('keeps', () => {
       'larger monospace',
       'medium serif',
       '50% serif',
+      '20px/ 1.5 serif',
+      '20px / normal serif',
+      "16px 'Fira Sans'",
     ];
     expect(fonts.filter((font) => !keeps('font', font))).toEqual([]);
-    const ignored = ['nonsense', '20px', 'serif', 'huge 20px serif', '20 px serif', 'px serif', 12];
+    const ignored = [
+      'nonsense',
+      '20px',
+      'serif',
+      'huge 20px serif',
+      '20 px serif',
+      'px serif',
+      '40px ;',
+      '20px/ serif',
+      12,
+    ];
     expect(ignored.filter((font) => keeps('font', font))).toEqual([]);
   });
 
