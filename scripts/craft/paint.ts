@@ -8,14 +8,19 @@ import { apply, type Matrix } from './outline.ts';
 /** Red, green and blue from 0 to 255, and alpha from 0 to 1. */
 export type Colour = readonly [number, number, number, number];
 
-/** A gradient's line or circles in the square's own units, and its colour stops by offset. */
+/**
+ * A gradient's line or circles in the units it was made in, the inverse of
+ * the transform it was made under, which a canvas fixes it to however the
+ * shapes it fills are moved later, and its colour stops in order of offset.
+ */
 export interface Gradient {
   kind: 'linear' | 'radial';
   from: readonly number[];
+  inverse: Matrix;
   stops: [offset: number, colour: Colour][];
 }
 
-/** A colour, or a gradient seen through the transform the shape was filled under. */
+/** A colour, or a gradient fixed where it was made. */
 export type Paint = Colour | Gradient;
 
 const TRANSPARENT: Colour = [0, 0, 0, 0];
@@ -38,14 +43,15 @@ function hexColour(digits: string): Colour | undefined {
   return [r, g, b, a / 255];
 }
 
-/** `rgb(…)` or `rgba(…)`, with commas or spaces, and alpha as a fraction or a percentage. */
+/** `rgb(…)` or `rgba(…)`, with commas or spaces, and each channel as a number or a percentage. */
 function rgbColour(text: string): Colour | undefined {
   const inside = /^rgba?\(([^)]*)\)$/.exec(text)?.[1];
   if (inside === undefined) return undefined;
   const parts = inside.split(/[\s,/]/).filter(Boolean);
   if (parts.length < 3 || parts.length > 4) return undefined;
-  const values = parts.map((part) =>
-    part.endsWith('%') ? parseFloat(part) / 100 : parseFloat(part),
+  // A percentage is of 255 for red, green and blue, and of 1 for alpha.
+  const values = parts.map((part, at) =>
+    part.endsWith('%') ? (parseFloat(part) / 100) * (at < 3 ? 255 : 1) : parseFloat(part),
   );
   if (values.some(Number.isNaN)) return undefined;
   const [r = 0, g = 0, b = 0, a = 1] = values;
@@ -59,15 +65,24 @@ export function colourOf(text: string): Colour | undefined {
   return NAMED[plain] ?? rgbColour(plain);
 }
 
-/** The colour `offset` of the way along a gradient's stops, blended between the two either side. */
+/**
+ * Adds a colour stop after any at the same offset or before, as a canvas
+ * orders them, so painting reads the stops in order without sorting them for
+ * every pixel.
+ */
+export function addStop(gradient: Gradient, offset: number, colour: Colour): void {
+  const after = gradient.stops.findIndex(([other]) => other > offset);
+  gradient.stops.splice(after < 0 ? gradient.stops.length : after, 0, [offset, colour]);
+}
+
+/** The colour `offset` of the way along a gradient's stops, in order, blended between the two either side. */
 export function colourAlong(stops: Gradient['stops'], offset: number): Colour {
-  const sorted = [...stops].sort((one, other) => one[0] - other[0]);
-  const first = sorted.at(0);
+  const first = stops.at(0);
   if (!first) return TRANSPARENT;
   // Stryker disable next-line EqualityOperator: at the first stop's own offset the blend below gives its colour too
   if (offset <= first[0]) return first[1];
   let below = first;
-  for (const stop of sorted) {
+  for (const stop of stops) {
     if (stop[0] > offset) {
       const share = (offset - below[0]) / (stop[0] - below[0]);
       const [from, to] = [below[1], stop[1]];
@@ -80,8 +95,11 @@ export function colourAlong(stops: Gradient['stops'], offset: number): Colour {
   return below[1];
 }
 
-/** How far along a gradient a point in the square's own units is, from 0 to 1. */
-export function offsetOf(gradient: Gradient, x: number, y: number): number {
+/**
+ * How far along a gradient a point in its own units is, from 0 to 1, or
+ * undefined where a radial gradient paints nothing.
+ */
+export function offsetOf(gradient: Gradient, x: number, y: number): number | undefined {
   if (gradient.kind === 'linear') {
     const [x0 = 0, y0 = 0, x1 = 0, y1 = 0] = gradient.from;
     const dx = x1 - x0;
@@ -89,18 +107,39 @@ export function offsetOf(gradient: Gradient, x: number, y: number): number {
     const length = dx * dx + dy * dy;
     return length ? clamp(((x - x0) * dx + (y - y0) * dy) / length, 0, 1) : 0;
   }
-  // A radial gradient as one circle growing from the first radius to the
-  // second round the second centre: true of the glows squares draw, whose
-  // circles share a centre.
-  const [, , r0 = 0, x1 = 0, y1 = 0, r1 = 0] = gradient.from;
-  const spread = r1 - r0;
-  return spread ? clamp((Math.hypot(x - x1, y - y1) - r0) / spread, 0, 1) : 0;
+  return radialOffset(gradient.from, x, y);
 }
 
-/** The colour a paint gives the pixel at `x`, `y`, with `inverse` taking it back to the square's units. */
-export function colourAt(paint: Paint, inverse: Matrix, x: number, y: number): Colour {
+/**
+ * A radial gradient as a canvas paints it: a circle moving and growing from
+ * the first to the second, the point taking the furthest one along that
+ * passes through it with a radius not below zero.
+ */
+function radialOffset(from: readonly number[], x: number, y: number): number | undefined {
+  const [x0 = 0, y0 = 0, r0 = 0, x1 = 0, y1 = 0, r1 = 0] = from;
+  const [dx, dy, dr] = [x1 - x0, y1 - y0, r1 - r0];
+  const [px, py] = [x - x0, y - y0];
+  // |p - w d| = r0 + w dr, as a w^2 - 2 b w + c = 0.
+  const a = dx * dx + dy * dy - dr * dr;
+  const b = px * dx + py * dy + r0 * dr;
+  const c = px * px + py * py - r0 * r0;
+  const roots = a ? rootsOf(a, b, c) : b ? [c / (2 * b)] : [];
+  const along = roots.find((w) => r0 + w * dr >= 0);
+  return along === undefined ? undefined : clamp(along, 0, 1);
+}
+
+/** The roots of a w^2 - 2 b w + c = 0, the larger first. */
+function rootsOf(a: number, b: number, c: number): number[] {
+  const spread = b * b - a * c;
+  if (spread < 0) return [];
+  const root = Math.sqrt(spread);
+  return [(b + root) / a, (b - root) / a].sort((one, other) => other - one);
+}
+
+/** The colour a paint gives the pixel at `x`, `y`, a gradient read in the units it was made in. */
+export function colourAt(paint: Paint, x: number, y: number): Colour {
   if (Array.isArray(paint)) return paint as Colour;
   const gradient = paint as Gradient;
-  const [ux, uy] = apply(inverse, x, y);
-  return colourAlong(gradient.stops, offsetOf(gradient, ux, uy));
+  const offset = offsetOf(gradient, ...apply(gradient.inverse, x, y));
+  return offset === undefined ? TRANSPARENT : colourAlong(gradient.stops, offset);
 }

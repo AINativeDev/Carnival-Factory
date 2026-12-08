@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { drawingOf } from '../../src/test-support/recording-canvas';
 import { bytesOf, Frame } from './frame';
-import { drawText, fontSize } from './lettering';
+import { drawText, fontSize, textWidth } from './lettering';
 import { replay } from './replay';
 
 /** A frame's pixels as text: # opaque, + partly covered, . empty. */
@@ -24,6 +24,14 @@ describe('fontSize', () => {
   });
 });
 
+describe('textWidth', () => {
+  it('widens with the letters and the font size, as the blocks are drawn', () => {
+    expect(textWidth('abcd', '20px serif')).toBe(44);
+    expect(textWidth('ab', '10px serif')).toBe(11);
+    expect(textWidth('', '10px serif')).toBe(0);
+  });
+});
+
 describe('drawText', () => {
   /** Where text set with an alignment and a baseline stands. */
   const textAt = (align: string, baseline: string) => {
@@ -31,7 +39,7 @@ describe('drawText', () => {
     frame.state.font = '10px sans-serif';
     frame.state.textAlign = align;
     frame.state.textBaseline = baseline;
-    drawText(frame, 'a b', 10, 10);
+    drawText(frame, 'a b', 10, 10, { maxWidth: Infinity });
     return pictureOf(frame);
   };
 
@@ -82,6 +90,27 @@ describe('drawText', () => {
     expect(rows[3]).toBe('.....+########+.....');
     expect(rows[16]).toBe(rows[3]);
     expect(rows[17]).toBe('.'.repeat(20));
+  });
+
+  it('squeezes text wider than its maxWidth into it, aligned by the width it is drawn at', () => {
+    const squeezed = (maxWidth?: number) => {
+      const frame = new Frame(40, 10);
+      replay(
+        drawingOf((ctx) => {
+          ctx.font = '20px serif';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'top';
+          if (maxWidth === undefined) ctx.fillText('xx', 40, 0);
+          else ctx.fillText('xx', 40, 0, maxWidth);
+        }),
+        frame,
+      );
+      return pictureOf(frame)[5];
+    };
+    expect(squeezed()).toBe(`${'.'.repeat(19)}########+..########+.`);
+    expect(squeezed(22)).toBe(squeezed());
+    expect(squeezed(11)).toBe(`${'.'.repeat(29)}+###+.####+`);
+    expect(squeezed(0)).toBe('.'.repeat(40));
   });
 });
 

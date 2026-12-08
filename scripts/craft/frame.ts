@@ -5,9 +5,9 @@
  * out: the frame is for seeing a drawing's shapes and colours, not every effect.
  */
 import { coverageOf, maskAt, type FillRule, type Mask } from './coverage.ts';
-import { IDENTITY, invert, multiply, Outline, type Matrix, type Point } from './outline.ts';
+import { IDENTITY, multiply, Outline, type Matrix, type Point } from './outline.ts';
 import { colourAt, type Paint } from './paint.ts';
-import { strokeOf, type LineCap } from './stroke.ts';
+import { strokeOf, type LineCap, type LineJoin } from './stroke.ts';
 
 /** What `save` keeps and `restore` brings back. */
 export interface FrameState {
@@ -17,6 +17,8 @@ export interface FrameState {
   alpha: number;
   lineWidth: number;
   lineCap: LineCap;
+  lineJoin: LineJoin;
+  miterLimit: number;
   font: string;
   textAlign: string;
   textBaseline: string;
@@ -37,6 +39,8 @@ export class Frame {
     lineWidth: 1,
     // Stryker disable next-line StringLiteral: an unknown cap is drawn butt, as this one is
     lineCap: 'butt',
+    lineJoin: 'miter',
+    miterLimit: 10,
     // Stryker disable next-line StringLiteral: a font with no size is read as ten pixels, as this one is
     font: '10px sans-serif',
     // Stryker disable next-line StringLiteral: an unknown alignment starts at x, as this one does
@@ -81,7 +85,8 @@ export class Frame {
   stroke(): void {
     const [a, b, c, d] = this.state.matrix;
     const half = (this.state.lineWidth / 2) * Math.sqrt(Math.abs(a * d - b * c));
-    const polygons = strokeOf(this.path.subpaths, half, this.state.lineCap);
+    const { lineCap: cap, lineJoin: join, miterLimit } = this.state;
+    const polygons = strokeOf(this.path.subpaths, half, { cap, join, miterLimit });
     this.paint(coverageOf(polygons, this.width, this.height), this.state.stroke);
   }
 
@@ -143,12 +148,11 @@ export class Frame {
 
   /** Lays `paint` over the pixels a mask covers, at the frame's alpha, over what is there. */
   private paint(mask: Mask, paint: Paint): void {
-    const inverse = invert(this.state.matrix);
     this.eachPixel(mask, (at, cover) => {
       const pixel = at / 4;
       const x = (pixel % this.width) + 0.5;
       const y = Math.floor(pixel / this.width) + 0.5;
-      const [r, g, b, a] = colourAt(paint, inverse, x, y);
+      const [r, g, b, a] = colourAt(paint, x, y);
       const alpha = a * cover * this.state.alpha;
       const keep = 1 - alpha;
       const [red = 0, green = 0, blue = 0, opacity = 0] = this.pixels.subarray(at, at + 4);

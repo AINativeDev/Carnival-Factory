@@ -1,6 +1,6 @@
 /**
  * A stroked line as the polygons that fill it, for look-at-square.ts: a band
- * along every edge, a disc at every corner, and its ends capped as the square
+ * along every edge, every corner joined and its ends capped as the square
  * asked. Every polygon turns the same way, so filled together under the
  * nonzero rule they add up to one line, with no holes where they overlap.
  */
@@ -8,6 +8,17 @@ import type { Point, Subpath } from './outline.ts';
 
 /** How a canvas ends an open line. */
 export type LineCap = 'butt' | 'round' | 'square';
+
+/** How a canvas fills the outside of a corner. */
+export type LineJoin = 'miter' | 'round' | 'bevel';
+
+/** How a stroke's ends and corners are drawn. */
+export interface LineStyle {
+  cap: LineCap;
+  join: LineJoin;
+  /** How far a mitred corner's point may reach, in line widths, before it is bevelled instead. */
+  miterLimit: number;
+}
 
 /** Edges a corner's disc is drawn with. */
 const DISC_EDGES = 16;
@@ -32,10 +43,32 @@ export const disc = ([x, y]: Point, radius: number): Point[] =>
     return [x + Math.cos(angle) * radius, y + Math.sin(angle) * radius] as Point;
   });
 
-/** Whether a line bends at `corner`, so the bands either side leave a gap to fill. */
-const turns = (before: Point, corner: Point, after: Point) =>
-  (corner[0] - before[0]) * (after[1] - corner[1]) !==
-  (corner[1] - before[1]) * (after[0] - corner[0]);
+const unit = (from: Point, to: Point): Point => {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  return [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+};
+
+/**
+ * What fills the gap the bands either side of `corner` leave on its outside:
+ * a disc, a bevel across it or a mitred point, or nothing where the line goes
+ * straight on or straight back.
+ */
+function join(before: Point, corner: Point, after: Point, half: number, line: LineStyle) {
+  const [[ux, uy], [vx, vy]] = [unit(before, corner), unit(corner, after)];
+  const turn = ux * vy - uy * vx;
+  if (!turn) return undefined;
+  if (line.join === 'round') return disc(corner, half);
+  // The outside of the corner is the side the line turns away from.
+  const side = turn > 0 ? -half : half;
+  const [x, y] = corner;
+  const inward: Point = [x - uy * side, y + ux * side];
+  const outward: Point = [x - vy * side, y + vx * side];
+  const along = 1 + (-uy * -vy + ux * vx);
+  // A mitre reaches 1 / cos(half the turn) line widths: sqrt(2 / along).
+  if (line.join === 'bevel' || 2 / along > line.miterLimit ** 2) return [corner, inward, outward];
+  const tip: Point = [x + ((-uy - vy) * side) / along, y + ((ux + vx) * side) / along];
+  return [corner, inward, tip, outward];
+}
 
 /** The band `half` either side of the edge from `start` to `end`, reaching `past` beyond each end. */
 function band(start: Point, end: Point, half: number, past: [number, number]): Point[] {
@@ -54,7 +87,8 @@ function band(start: Point, end: Point, half: number, past: [number, number]): P
 }
 
 /** The polygons a stroke `half` a line width either side of each subpath fills. */
-export function strokeOf(subpaths: readonly Subpath[], half: number, cap: LineCap): Point[][] {
+export function strokeOf(subpaths: readonly Subpath[], half: number, line: LineStyle): Point[][] {
+  const { cap } = line;
   const polygons: Point[][] = [];
   for (const { points, closed } of subpaths) {
     // Each point once, however many times in a row the path gave it.
@@ -78,8 +112,10 @@ export function strokeOf(subpaths: readonly Subpath[], half: number, cap: LineCa
       const [before = corner] = corners.slice(at - 1);
       const [after = corner] = corners.slice((at + 1) % corners.length);
       const end = !closed && (at === 0 || at === corners.length - 1);
-      if (end ? cap === 'round' : turns(before, corner, after))
-        polygons.push(clockwise(disc(corner, half)));
+      const filled = end
+        ? cap === 'round' && disc(corner, half)
+        : join(before, corner, after, half, line);
+      if (filled) polygons.push(clockwise(filled));
     });
   }
   return polygons;

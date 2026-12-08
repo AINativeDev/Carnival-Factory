@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bytesOf, Frame } from './frame';
+import { IDENTITY } from './outline';
 
 /** The pixel's red, green, blue and alpha bytes. */
 const pixel = (frame: Frame, x: number, y: number) => {
@@ -43,6 +44,7 @@ describe('Frame, more closely', () => {
     frame.state.fill = {
       kind: 'linear',
       from: [0, 0, 0, 4],
+      inverse: IDENTITY,
       stops: [
         [0, [0, 0, 0, 1]],
         [1, [200, 0, 0, 1]],

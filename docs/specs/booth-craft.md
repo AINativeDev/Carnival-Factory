@@ -11,18 +11,26 @@ as badges on its panel ([ADR 0029](../adr/0029-booth-craft.md)).
   Stop hook runs it on every square an agent changed.
 - A level's squares share the level's README.
 - `node scripts/craft/look-at-square.ts <folder> <out.png> [time] [x,y]
-[--size=<px>]` draws one frame of a square as a PNG, with no browser and no
-  dependency beyond Node, so a booth builder in the factory's sandbox can look
-  at it (the build-a-booth skill's **See it before you finish**). It runs the
-  square's `draw` at `time` milliseconds (1000 by default), `size` pixels
-  across (480 by default), with the pointer held at `x,y`, a 0 to 1 share of
-  the square, and one press there when given. The drawing is recorded with
-  `drawingOf` from `src/test-support/recording-canvas.ts` and played onto a
-  small rasterizer: paths, arcs, ellipses, curves, rounded corners, fills under
-  either rule, strokes with their caps and corners, clips, transforms, alpha,
-  hex and `rgb()` colours, and linear and radial gradients. Text is drawn as
-  one block a letter. Shadows, filters, dashes, images and blend modes are left
-  out. The PNG is written with Node's own zlib.
+[--tap=<ms>,…] [--size=<px>]` draws one frame of a square as a PNG, with no
+  browser and no dependency beyond Node, so a booth builder in the factory's
+  sandbox can look at it (the build-a-booth skill's **See it before you
+  finish**). It plays the square's `draw` every sixtieth of a second from 0 to
+  `time` milliseconds (1000 by default, two minutes at most), as the map does,
+  so what a square remembers between frames builds up, and pictures the last
+  frame `size` pixels across (480 by default). With `x,y`, a 0 to 1 share of
+  the square, the pointer hovers there, and presses there on the frame each
+  `--tap` time falls in. Each frame is recorded with `drawingOf` from
+  `src/test-support/recording-canvas.ts`, through a canvas that reads its
+  settings back from a browser's defaults, brings them back with `restore` and
+  measures text as it is drawn (`scripts/craft/live-context.ts`), and the last
+  is played onto a small rasterizer: paths, arcs, ellipses, curves, rounded
+  corners, fills under either rule, strokes with their caps, mitred, round or
+  bevelled corners and mitre limit, clips, transforms, alpha, hex and `rgb()`
+  colours, and linear and radial gradients fixed where they were made. Text is
+  drawn as one block a letter, squeezed into its `maxWidth`. Shadows, filters,
+  dashes, images and blend modes are left out. The PNG is written with Node's
+  own zlib. Like every `node scripts/….ts` command, it needs Node 22.18 or
+  later, which runs TypeScript without a flag.
 - Every build works out each square's badges from its own files
   (`squareCraft` in `scripts/build-data.ts`) and bakes them into the page. A
   square's panel shows the badges it earned under its owner, each with what it
@@ -53,7 +61,8 @@ as badges on its panel ([ADR 0029](../adr/0029-booth-craft.md)).
 `scripts/craft/look-at-square.ts` with `scripts/craft/frame.ts`,
 `scripts/craft/replay.ts`, `scripts/craft/outline.ts`, `scripts/craft/corners.ts`,
 `scripts/craft/coverage.ts`, `scripts/craft/stroke.ts`, `scripts/craft/paint.ts`,
-`scripts/craft/lettering.ts` and `scripts/craft/png.ts` (a square's frame as a PNG),
+`scripts/craft/lettering.ts`, `scripts/craft/live-context.ts` and `scripts/craft/png.ts`
+(a square's frame as a PNG),
 `plugins/north-pole/skills/build-a-booth/SKILL.md` (where builders are told to use it).
 
 ## Tested by

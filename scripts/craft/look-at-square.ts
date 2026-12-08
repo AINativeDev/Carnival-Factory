@@ -3,19 +3,23 @@
  * can look at it in the factory's sandbox, which has no browser and no image
  * converter (plugins/north-pole/skills/build-a-booth, "See it before you finish").
  *
- *   node scripts/craft/look-at-square.ts <square folder> <out.png> [time] [x,y] [--size=<px>]
- *     draws the square at `time` milliseconds (1000 if not given), with the
- *     pointer at x,y in a 0 to 1 share of the square and one tap there when given,
- *     `size` pixels across (480 if not given).
+ *   node scripts/craft/look-at-square.ts <square folder> <out.png> [time] [x,y] [--tap=<ms>,…] [--size=<px>]
+ *     plays the square's frames from 0 to `time` milliseconds (1000 if not
+ *     given), as the map would, with the pointer over x,y in a 0 to 1 share of
+ *     the square when given, tapping there at each `--tap` time, and draws the
+ *     last frame `size` pixels across (480 if not given).
+ *
+ * It needs Node 22.18 or later, as every `node scripts/….ts` command does,
+ * since earlier Node runs no TypeScript without a flag.
  */
 import { existsSync, writeFileSync } from 'node:fs';
 import { registerHooks, type ResolveHookContext, type ResolveFnOutput } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { NorthPoleSquare } from '../../src/northpole/square.ts';
-import { drawingOf } from '../../src/test-support/recording-canvas.ts';
 import { safePath } from '../safe-path.ts';
 import { bytesOf, Frame } from './frame.ts';
+import { liveDrawingOf } from './live-context.ts';
 import { encodePng } from './png.ts';
 import { replay } from './replay.ts';
 
@@ -27,31 +31,41 @@ export interface Look {
   size: number;
   /** Where the pointer is, as a share of the square across and down. */
   at: [number, number] | undefined;
+  /** When the pointer taps, in milliseconds. */
+  taps: number[];
 }
 
 const USAGE =
-  'Usage: node scripts/craft/look-at-square.ts <square folder> <out.png> [time] [x,y] [--size=<px>]';
+  'Usage: node scripts/craft/look-at-square.ts <square folder> <out.png> [time] [x,y] [--tap=<ms>,…] [--size=<px>]';
+
+/** The longest time it plays up to, two minutes, so a frame never takes long to reach. */
+const LONGEST = 120_000;
 
 /** Reads the command's arguments, or throws with how to call it. */
 export function lookOf(args: readonly string[]): Look {
-  const sized = args.find((arg) => arg.startsWith('--size='));
-  const given = args.filter((arg) => arg !== sized);
+  const option = (name: string) => args.find((arg) => arg.startsWith(`--${name}=`));
+  const [sized, tapped] = [option('size'), option('tap')];
+  const given = args.filter((arg) => arg !== sized && arg !== tapped);
   const [folder, out] = given;
-  const time = given.at(2) ?? '1000';
+  const time = Number(given.at(2) ?? '1000');
   const at = given.at(3);
   const size = Number(sized?.slice('--size='.length) ?? 480);
   const point = at?.split(',').map(Number);
+  const taps = tapped?.slice('--tap='.length).split(',').map(Number) ?? [];
+  const within = (value: number, top: number) => value >= 0 && value <= top;
   if (
     !folder ||
     !out ||
-    !Number.isFinite(Number(time)) ||
+    !within(time, LONGEST) ||
     !Number.isInteger(size) ||
     size < 8 ||
     size > 2000 ||
-    (point && (point.length !== 2 || point.some((share) => !(share >= 0 && share <= 1))))
+    (point && (point.length !== 2 || point.some((share) => !within(share, 1)))) ||
+    (taps.length > 0 && !point) ||
+    taps.some((tap) => !within(tap, time))
   )
     throw new Error(USAGE);
-  return { folder, out, time: Number(time), size, at: point as [number, number] | undefined };
+  return { folder, out, time, size, at: point as [number, number] | undefined, taps };
 }
 
 /** The file each kind of square keeps its drawing in, by the folder its own folder is in. */
@@ -74,17 +88,35 @@ export function squareFile(folder: string): string {
   return file;
 }
 
-/** One frame of a square as a PNG: its drawing recorded, then played onto pixels. */
+/** How long a frame on the map lasts, at sixty a second. */
+const FRAME = 1000 / 60;
+
+/**
+ * The frames' times from 0 up to `time`, the last at `time` itself, so a
+ * square that remembers its last frame, a game's steps or a tap's time has
+ * the history it would have on the map.
+ */
+export const framesUpTo = (time: number) =>
+  Array.from({ length: Math.ceil(time / FRAME) + 1 }, (_, at) => Math.min(at * FRAME, time));
+
+/** The pointer on the frame at `time`, after the frame at `before`: over x,y, and down with the taps between. */
+export function pointerOf(look: Look, before: number, time: number) {
+  if (!look.at) return undefined;
+  const presses = look.taps.filter((tap) => tap > before && tap <= time).length;
+  return { x: look.at[0] * look.size, y: look.at[1] * look.size, down: presses > 0, presses };
+}
+
+/** The last frame of a square as a PNG: every frame up to it drawn, then the last played onto pixels. */
 export function pictureOf(square: NorthPoleSquare, look: Look): Buffer {
-  const pointer = look.at && {
-    x: look.at[0] * look.size,
-    y: look.at[1] * look.size,
-    down: true,
-    presses: 1,
-  };
-  const calls = drawingOf((ctx) => {
-    square.draw(ctx, look.size, look.time, pointer);
-  });
+  let before = -1;
+  let calls: ReturnType<typeof liveDrawingOf> = [];
+  for (const time of framesUpTo(look.time)) {
+    const pointer = pointerOf(look, before, time);
+    calls = liveDrawingOf((ctx) => {
+      square.draw(ctx, look.size, time, pointer);
+    });
+    before = time;
+  }
   const frame = new Frame(look.size, look.size);
   replay(calls, frame);
   return encodePng(look.size, look.size, bytesOf(frame));

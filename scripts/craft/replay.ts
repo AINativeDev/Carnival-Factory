@@ -8,7 +8,8 @@ import { arcTo, roundRect } from './corners.ts';
 import { drawText } from './lettering.ts';
 import type { FillRule } from './coverage.ts';
 import type { Frame } from './frame.ts';
-import { colourOf, type Gradient, type Paint } from './paint.ts';
+import { invert, type Matrix } from './outline.ts';
+import { addStop, colourOf, type Gradient, type Paint } from './paint.ts';
 
 const number = (value: unknown) => (typeof value === 'number' ? value : 0);
 const rule = (value: unknown): FillRule => (value === 'evenodd' ? 'evenodd' : 'nonzero');
@@ -17,6 +18,20 @@ type Play = (frame: Frame, args: unknown[]) => void;
 type Numbers = [number, number, number, number, number, number];
 
 const numbers = (args: unknown[]) => args.map(number) as Numbers;
+
+/**
+ * The matrix setTransform sets: six numbers, an object with `a` to `f`, each
+ * missing one as the identity has it, or the identity itself with nothing.
+ */
+export function matrixOf(args: unknown[]): Matrix {
+  const [first] = args;
+  if (args.length >= 6) return numbers(args);
+  if (!first || typeof first !== 'object') return [1, 0, 0, 1, 0, 0];
+  const given = first as Partial<Record<string, unknown>>;
+  const part = (name: string, fallback: number) =>
+    typeof given[name] === 'number' ? given[name] : fallback;
+  return [part('a', 1), part('b', 0), part('c', 0), part('d', 1), part('e', 0), part('f', 0)];
+}
 
 const PLAYS: Partial<Record<string, Play>> = {
   save: (frame) => {
@@ -39,7 +54,7 @@ const PLAYS: Partial<Record<string, Play>> = {
     frame.transform(numbers(args));
   },
   setTransform: (frame, args) => {
-    frame.state.matrix = numbers(args);
+    frame.state.matrix = matrixOf(args);
   },
   resetTransform: (frame) => {
     frame.state.matrix = [1, 0, 0, 1, 0, 0];
@@ -105,7 +120,10 @@ const PLAYS: Partial<Record<string, Play>> = {
     frame.path = path;
   },
   fillText: (frame, args) => {
-    drawText(frame, String(args[0]), number(args[1]), number(args[2]));
+    const most = args[3];
+    drawText(frame, String(args[0]), number(args[1]), number(args[2]), {
+      maxWidth: typeof most === 'number' ? most : Infinity,
+    });
   },
 };
 
@@ -128,6 +146,12 @@ const SETTINGS: Partial<
   lineCap: (frame, value) => {
     if (value === 'butt' || value === 'round' || value === 'square') frame.state.lineCap = value;
   },
+  lineJoin: (frame, value) => {
+    if (value === 'miter' || value === 'round' || value === 'bevel') frame.state.lineJoin = value;
+  },
+  miterLimit: (frame, value) => {
+    if (typeof value === 'number' && value > 0) frame.state.miterLimit = value;
+  },
   font: (frame, value) => {
     frame.state.font = String(value);
   },
@@ -148,12 +172,14 @@ export function replay(calls: readonly CanvasCall[], frame: Frame): void {
       gradients.set(`gradient-${String(made)}`, {
         kind: name === 'createLinearGradient' ? 'linear' : 'radial',
         from: args.map(number),
+        inverse: invert(frame.state.matrix),
         stops: [],
       });
     if (name.startsWith('create')) made++;
     // A gradient's one method is addColorStop, so any call on one adds a stop.
     const colour = typeof args[1] === 'string' ? colourOf(args[1]) : undefined;
-    if (colour) gradients.get(name.replace(/\..*/, ''))?.stops.push([number(args[0]), colour]);
+    const gradient = colour && gradients.get(name.replace(/\..*/, ''));
+    if (gradient) addStop(gradient, number(args[0]), colour);
     const value = args[0];
     const paint = () =>
       typeof value === 'string' ? (gradients.get(value) ?? colourOf(value)) : undefined;

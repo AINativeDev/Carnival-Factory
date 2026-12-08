@@ -98,7 +98,7 @@ describe('replay of a path', () => {
       }),
       6,
     );
-    expect(lines[0]).toEqual([199, 255, 255, 199, 0, 0]);
+    expect(lines[0]).toEqual([255, 255, 255, 255, 0, 0]);
     expect(lines[2]).toEqual([255, 255, 255, 255, 0, 0]);
     expect(lines[5]).toEqual([0, 0, 0, 0, 255, 255]);
   });

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { coverageOf, maskAt } from './coverage';
 import type { Point, Subpath } from './outline';
-import { clockwise, disc, strokeOf } from './stroke';
+import { clockwise, disc, strokeOf, type LineCap } from './stroke';
+
+/** A stroke's ends as given, its corners mitred as a canvas starts. */
+const style = (cap: LineCap) => ({ cap, join: 'miter' as const, miterLimit: 10 });
 
 const line = (points: Point[], closed = false): Subpath[] => [{ points, closed }];
 const rows = (polygons: Point[][], width: number, height: number) => {
@@ -74,7 +77,7 @@ describe('strokeOf', () => {
             [5, 3],
           ]),
           1,
-          'butt',
+          style('butt'),
         ),
         7,
         5,
@@ -91,7 +94,7 @@ describe('strokeOf', () => {
             [4, 2],
           ]),
           1,
-          'square',
+          style('square'),
         ),
         7,
         4,
@@ -106,7 +109,7 @@ describe('strokeOf', () => {
         [7, 3],
       ]),
       2,
-      'round',
+      style('round'),
     );
     expect(ends).toHaveLength(3);
     const picture = rows(ends, 11, 6);
@@ -119,7 +122,7 @@ describe('strokeOf', () => {
             [7, 3],
           ]),
           2,
-          'butt',
+          style('butt'),
         ),
         11,
         6,
@@ -136,10 +139,20 @@ describe('strokeOf', () => {
         [5, 5],
       ]),
       1,
-      'butt',
+      style('butt'),
     );
     expect(corner).toHaveLength(3);
-    expect(rows(corner, 7, 7)[0]).toEqual('.####+.');
+    expect(rows(corner, 7, 7)[0]).toEqual('.#####.');
+    const otherWay = strokeOf(
+      line([
+        [1, 5],
+        [5, 5],
+        [5, 1],
+      ]),
+      1,
+      style('butt'),
+    );
+    expect(rows(otherWay, 7, 7)[5]).toEqual('.#####.');
   });
 
   it('closes a closed line back to its start, with a corner at every point and no caps', () => {
@@ -154,21 +167,21 @@ describe('strokeOf', () => {
         true,
       ),
       0.5,
-      'square',
+      style('square'),
     );
     expect(outline).toHaveLength(8);
     expect(rows(outline, 6, 6)).toEqual([
       '......',
-      '.+##+.',
+      '.####.',
       '.#..#.',
       '.#..#.',
-      '.+##+.',
+      '.####.',
       '......',
     ]);
   });
 
   it('draws nothing of a lone point', () => {
-    expect(strokeOf(line([[1, 1]]), 1, 'round')).toEqual([]);
+    expect(strokeOf(line([[1, 1]]), 1, style('round'))).toEqual([]);
     expect(
       strokeOf(
         line(
@@ -179,7 +192,7 @@ describe('strokeOf', () => {
           true,
         ),
         1,
-        'round',
+        style('round'),
       ),
     ).toEqual([]);
   });

@@ -128,7 +128,7 @@ describe('replay', () => {
         ctx.strokeRect(0.5, 0.5, 1, 1);
         ctx.fill();
       }),
-    ).toEqual(['+####+', '+####+', '......', '######', '######', '######']);
+    ).toEqual(['#####+', '#####+', '......', '######', '######', '######']);
   });
 
   it('rotates, transforms, sets and resets the transform', () => {

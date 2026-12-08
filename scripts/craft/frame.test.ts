@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bytesOf, Frame } from './frame';
+import { invert } from './outline';
 
 /** The pixel's red, green, blue and alpha bytes. */
 const pixel = (frame: Frame, x: number, y: number) => {
@@ -131,12 +132,13 @@ describe('Frame', () => {
     expect(pixel(frame, 1, 0)).toEqual([255, 0, 0, 128]);
   });
 
-  it('paints a gradient by where each pixel falls in the square’s own units', () => {
+  it('paints a gradient in the units it was made in, however the shape is moved after', () => {
     const frame = new Frame(4, 1);
     frame.transform([2, 0, 0, 1, 0, 0]);
     frame.state.fill = {
       kind: 'linear',
       from: [0, 0, 2, 0],
+      inverse: invert(frame.state.matrix),
       stops: [
         [0, [0, 0, 0, 1]],
         [1, [200, 0, 0, 1]],
@@ -144,5 +146,9 @@ describe('Frame', () => {
     };
     frame.fillRect(0, 0, 2, 1);
     expect([0, 1, 2, 3].map((x) => pixel(frame, x, 0)[0])).toEqual([25, 75, 125, 175]);
+    frame.transform([1, 0, 0, 1, 1, 0]);
+    frame.clearRect(-1, 0, 2, 1);
+    frame.fillRect(0, 0, 1, 1);
+    expect([2, 3].map((x) => pixel(frame, x, 0)[0])).toEqual([125, 175]);
   });
 });
