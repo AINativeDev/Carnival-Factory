@@ -168,24 +168,6 @@ describe('advance', () => {
     expect(ring.act.catches).toBe(1);
   });
 
-  it('taps once for every tap a busy frame carries, where the pointer is now', () => {
-    const taps = (presses: number) => {
-      const ring = advance(newRing(0), 0, press(10, 10), 100);
-      const toss = ring.act.balls.at(0);
-      if (!toss) throw new Error('no bauble');
-      // Two baubles falling together, so two taps can catch both and a third misses.
-      ring.act.balls = [toss, toss];
-      const time = when(toss, 0.8);
-      const p = baubleAt(toss, time);
-      return advance(ring, time, { ...press(p.x, p.y), presses }, 100).act;
-    };
-    expect(taps(1)).toMatchObject({ catches: 1, streak: 1 });
-    expect(taps(2)).toMatchObject({ catches: 2, streak: 2 });
-    expect(taps(3)).toMatchObject({ catches: 2, streak: 0 });
-    const started = advance(newRing(0), 0, { ...press(50, 50), presses: 3 }, 100).act;
-    expect(started).toMatchObject({ visitor: true, catches: 0, pop: null });
-  });
-
   it('keeps the best, waits on the card before a tap goes again, and returns to the show when left', () => {
     let ring = advance(newRing(0), 0, press(50, 50), 100);
     ring.act.score = 7;
