@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bytesOf, Frame } from './frame';
-import { IDENTITY } from './outline';
+import { IDENTITY, multiply } from './outline';
 
 /** The pixel's red, green, blue and alpha bytes. */
 const pixel = (frame: Frame, x: number, y: number) => {
@@ -11,7 +11,7 @@ const pixel = (frame: Frame, x: number, y: number) => {
 describe('Frame, more closely', () => {
   it('strokes as wide as the transform stretches the line, turned or not', () => {
     const frame = new Frame(6, 6);
-    frame.transform([1, 1, -1, 1, 3, 0]);
+    frame.state.matrix = multiply(frame.state.matrix, [1, 1, -1, 1, 3, 0]);
     frame.path.moveTo(0, 1.5);
     frame.path.lineTo(3, 1.5);
     frame.stroke();

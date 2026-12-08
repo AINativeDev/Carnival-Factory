@@ -13,8 +13,8 @@ import { drawingOf, type CanvasCall } from '../../src/test-support/recording-can
 import { keeps } from './canvas-settings.ts';
 import { Gradients } from './kept-gradients.ts';
 import { textWidth } from './lettering.ts';
-import { IDENTITY, multiply, type Matrix } from './outline.ts';
-import { matrixOf } from './replay.ts';
+import { IDENTITY, type Matrix } from './outline.ts';
+import { moved, transforms } from './transforms.ts';
 
 /** A canvas's settings before a square changes any. */
 const DEFAULTS: Readonly<Record<string, unknown>> = {
@@ -41,15 +41,6 @@ const DEFAULTS: Readonly<Record<string, unknown>> = {
 };
 
 type Answer = (...args: unknown[]) => unknown;
-type Numbers = [number, number, number, number, number, number];
-
-/** The matrix each transforming call composes onto the transform, from its arguments. */
-const MOVES: Partial<Record<string, (args: Numbers) => Matrix>> = {
-  translate: ([x, y]) => [1, 0, 0, 1, x, y],
-  scale: ([x, y]) => [x, 0, 0, y, 0, 0],
-  rotate: ([angle]) => [Math.cos(angle), Math.sin(angle), -Math.sin(angle), Math.cos(angle), 0, 0],
-  transform: (args) => args,
-};
 
 /**
  * Runs `draw` on a recording canvas that reads back like a browser's, and
@@ -76,14 +67,6 @@ export function liveDrawingOf(
         [state, matrix] = saved.pop() ?? [state, matrix];
         recorder.restore();
       },
-      setTransform: (...args) => {
-        matrix = matrixOf(args);
-        call('setTransform', args);
-      },
-      resetTransform: () => {
-        matrix = IDENTITY;
-        recorder.resetTransform();
-      },
       getTransform: () => {
         recorder.getTransform();
         const [a, b, c, d, e, f] = matrix;
@@ -98,24 +81,21 @@ export function liveDrawingOf(
       createRadialGradient: (...args) =>
         gradients.make(recorder, 'createRadialGradient', args, matrix),
     };
-    const moved = (key: string) => {
-      const move = MOVES[key];
-      return (
-        move &&
-        ((...args: unknown[]) => {
-          matrix = multiply(matrix, move(args.map(Number) as Numbers));
-          call(key, args);
-        })
-      );
-    };
+    const transforming = (key: string) =>
+      transforms(key)
+        ? (...args: unknown[]) => {
+            matrix = moved(matrix, key, args);
+            call(key, args);
+          }
+        : undefined;
     const ctx = new Proxy(settings, {
       get: (_target, property) => {
         const key = String(property);
-        return answers[key] ?? moved(key) ?? (key in state ? state[key] : settings[key]);
+        return answers[key] ?? transforming(key) ?? (key in state ? state[key] : settings[key]);
       },
       set: (_target, property, value: unknown) => {
         const key = String(property);
-        if (keeps(key, value)) state[key] = value;
+        if (keeps(key, value, (paint) => gradients.holds(paint))) state[key] = value;
         settings[key] = gradients.paintOf(recorder, value);
         return true;
       },

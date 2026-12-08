@@ -52,6 +52,12 @@ export class Gradients {
     return gradient;
   }
 
+  /** Whether `value` is a gradient the square made, which a canvas keeps as paint. */
+  holds(value: unknown): boolean {
+    // A WeakMap answers false for anything that isn't an object.
+    return this.made.has(value as object);
+  }
+
   /**
    * What the recorder is given for a paint: this frame's own gradient for one
    * the square holds, made again where it was first made if it came from an

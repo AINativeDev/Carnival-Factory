@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { drawingOf } from '../../src/test-support/recording-canvas';
 import { bytesOf, Frame } from './frame';
-import { matrixOf, replay } from './replay';
+import { replay } from './replay';
 
 /** Plays a drawing onto a frame and gives its pixels as text: # opaque, + partly covered, . empty. */
 function framed(size: number, draw: (ctx: CanvasRenderingContext2D) => void): string[] {
@@ -24,17 +24,8 @@ function redsAlong(size: number, draw: (ctx: CanvasRenderingContext2D) => void):
   return Array.from({ length: size }, (_, x) => bytes[x * 4] ?? 0);
 }
 
-describe('matrixOf', () => {
-  it('reads six numbers, an object of them or nothing, as setTransform does', () => {
-    expect(matrixOf([2, 0, 0, 2, 1, 1])).toEqual([2, 0, 0, 2, 1, 1]);
-    expect(matrixOf([])).toEqual([1, 0, 0, 1, 0, 0]);
-    expect(matrixOf([{ a: 2, d: 3 }])).toEqual([2, 0, 0, 3, 0, 0]);
-    expect(matrixOf([{ a: 1, b: 2, c: 3, d: 4, e: 5, f: 6 }])).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(matrixOf([{ a: 'two' }])).toEqual([1, 0, 0, 1, 0, 0]);
-    expect(matrixOf(['two'])).toEqual([1, 0, 0, 1, 0, 0]);
-  });
-
-  it('sets the transform from each of them when played', () => {
+describe('replay of setTransform', () => {
+  it('sets the transform from six numbers, an object of them or nothing', () => {
     expect(
       framed(4, (ctx) => {
         ctx.translate(1, 1);
@@ -45,6 +36,20 @@ describe('matrixOf', () => {
         ctx.fillRect(3, 3, 1, 1);
       }),
     ).toEqual(['##..', '##..', '....', '...#']);
+  });
+
+  it('keeps the transform through a call with a number that is not finite, as a canvas does', () => {
+    expect(
+      framed(3, (ctx) => {
+        ctx.translate(1, 1);
+        ctx.translate(Infinity, 0);
+        ctx.scale(NaN, 1);
+        ctx.rotate(Infinity);
+        ctx.transform(1, 0, 0, 1, 0, NaN);
+        ctx.setTransform(1, 0, 0, 1, -Infinity, 0);
+        ctx.fillRect(0, 0, 1, 1);
+      }),
+    ).toEqual(['...', '.#.', '...']);
   });
 });
 

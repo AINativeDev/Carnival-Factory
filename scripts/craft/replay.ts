@@ -9,8 +9,9 @@ import { arcTo, roundRect } from './corners.ts';
 import { drawText } from './lettering.ts';
 import type { FillRule } from './coverage.ts';
 import type { Frame } from './frame.ts';
-import { invert, type Matrix } from './outline.ts';
+import { invert } from './outline.ts';
 import { addStop, colourOf, type Gradient, type Paint } from './paint.ts';
+import { moved } from './transforms.ts';
 
 const number = (value: unknown) => (typeof value === 'number' ? value : 0);
 const rule = (value: unknown): FillRule => (value === 'evenodd' ? 'evenodd' : 'nonzero');
@@ -20,45 +21,12 @@ type Numbers = [number, number, number, number, number, number];
 
 const numbers = (args: unknown[]) => args.map(number) as Numbers;
 
-/**
- * The matrix setTransform sets: six numbers, an object with `a` to `f`, each
- * missing one as the identity has it, or the identity itself with nothing.
- */
-export function matrixOf(args: unknown[]): Matrix {
-  const [first] = args;
-  if (args.length >= 6) return numbers(args);
-  if (!first || typeof first !== 'object') return [1, 0, 0, 1, 0, 0];
-  const given = first as Partial<Record<string, unknown>>;
-  const part = (name: string, fallback: number) =>
-    typeof given[name] === 'number' ? given[name] : fallback;
-  return [part('a', 1), part('b', 0), part('c', 0), part('d', 1), part('e', 0), part('f', 0)];
-}
-
 const PLAYS: Partial<Record<string, Play>> = {
   save: (frame) => {
     frame.save();
   },
   restore: (frame) => {
     frame.restore();
-  },
-  translate: (frame, args) => {
-    frame.transform([1, 0, 0, 1, number(args[0]), number(args[1])]);
-  },
-  scale: (frame, args) => {
-    frame.transform([number(args[0]), 0, 0, number(args[1]), 0, 0]);
-  },
-  rotate: (frame, args) => {
-    const [cos, sin] = [Math.cos(number(args[0])), Math.sin(number(args[0]))];
-    frame.transform([cos, sin, -sin, cos, 0, 0]);
-  },
-  transform: (frame, args) => {
-    frame.transform(numbers(args));
-  },
-  setTransform: (frame, args) => {
-    frame.state.matrix = matrixOf(args);
-  },
-  resetTransform: (frame) => {
-    frame.state.matrix = [1, 0, 0, 1, 0, 0];
   },
   beginPath: (frame) => {
     frame.beginPath();
@@ -185,11 +153,11 @@ export function replay(calls: readonly CanvasCall[], frame: Frame): void {
     const gradient = colour && gradients.get(name.replace(/\..*/, ''));
     if (gradient) addStop(gradient, number(args[0]), colour);
     const value = args[0];
-    const paint = () =>
-      typeof value === 'string' ? (gradients.get(value) ?? colourOf(value)) : undefined;
-    // A recorded gradient is its name, so the rule reads the gradient itself.
-    const given = typeof value === 'string' ? (gradients.get(value) ?? value) : value;
+    // A recorded gradient is its name, and paint is only looked up once kept, so it is text.
+    const paint = () => gradients.get(String(value)) ?? colourOf(String(value));
+    const madeOne = (named: unknown) => gradients.has(named as string);
+    frame.state.matrix = moved(frame.state.matrix, name, args);
     if (!name.startsWith('=')) PLAYS[name]?.(frame, args);
-    else if (keeps(name.slice(1), given)) SETTINGS[name.slice(1)]?.(frame, value, paint);
+    else if (keeps(name.slice(1), value, madeOne)) SETTINGS[name.slice(1)]?.(frame, value, paint);
   }
 }

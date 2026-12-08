@@ -5,7 +5,7 @@
  * out: the frame is for seeing a drawing's shapes and colours, not every effect.
  */
 import { coverageOf, maskAt, type FillRule, type Mask } from './coverage.ts';
-import { IDENTITY, multiply, Outline, type Matrix, type Point } from './outline.ts';
+import { IDENTITY, Outline, type Matrix, type Point } from './outline.ts';
 import { colourAt, type Paint } from './paint.ts';
 import { strokeOf, type LineCap, type LineJoin } from './stroke.ts';
 
@@ -67,11 +67,6 @@ export class Frame {
 
   restore(): void {
     this.state = this.saved.pop() ?? this.state;
-  }
-
-  /** Composes `m` onto the transform, as translate, scale, rotate and transform do. */
-  transform(m: Matrix): void {
-    this.state.matrix = multiply(this.state.matrix, m);
   }
 
   beginPath(): void {

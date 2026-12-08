@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bytesOf, Frame } from './frame';
-import { invert } from './outline';
+import { invert, multiply } from './outline';
 
 /** The pixel's red, green, blue and alpha bytes. */
 const pixel = (frame: Frame, x: number, y: number) => {
@@ -50,8 +50,8 @@ describe('Frame', () => {
 
   it('draws under its transform, and starts afresh with beginPath', () => {
     const frame = new Frame(4, 4);
-    frame.transform([1, 0, 0, 1, 2, 0]);
-    frame.transform([2, 0, 0, 2, 0, 0]);
+    frame.state.matrix = multiply(frame.state.matrix, [1, 0, 0, 1, 2, 0]);
+    frame.state.matrix = multiply(frame.state.matrix, [2, 0, 0, 2, 0, 0]);
     frame.path.rect(0, 0, 1, 1);
     frame.beginPath();
     frame.path.rect(0, 1, 1, 1);
@@ -68,7 +68,7 @@ describe('Frame', () => {
     const frame = new Frame(6, 6);
     frame.state.stroke = RED;
     frame.state.lineWidth = 1;
-    frame.transform([2, 0, 0, 2, 0, 0]);
+    frame.state.matrix = multiply(frame.state.matrix, [2, 0, 0, 2, 0, 0]);
     frame.path.moveTo(0.5, 1.5);
     frame.path.lineTo(2.5, 1.5);
     frame.stroke();
@@ -116,7 +116,7 @@ describe('Frame', () => {
     frame.restore();
     frame.save();
     frame.state.fill = RED;
-    frame.transform([1, 0, 0, 1, 2, 0]);
+    frame.state.matrix = multiply(frame.state.matrix, [1, 0, 0, 1, 2, 0]);
     frame.path.rect(0, 0, 1, 1);
     frame.clip();
     frame.restore();
@@ -134,7 +134,7 @@ describe('Frame', () => {
 
   it('paints a gradient in the units it was made in, however the shape is moved after', () => {
     const frame = new Frame(4, 1);
-    frame.transform([2, 0, 0, 1, 0, 0]);
+    frame.state.matrix = multiply(frame.state.matrix, [2, 0, 0, 1, 0, 0]);
     frame.state.fill = {
       kind: 'linear',
       from: [0, 0, 2, 0],
@@ -146,7 +146,7 @@ describe('Frame', () => {
     };
     frame.fillRect(0, 0, 2, 1);
     expect([0, 1, 2, 3].map((x) => pixel(frame, x, 0)[0])).toEqual([25, 75, 125, 175]);
-    frame.transform([1, 0, 0, 1, 1, 0]);
+    frame.state.matrix = multiply(frame.state.matrix, [1, 0, 0, 1, 1, 0]);
     frame.clearRect(-1, 0, 2, 1);
     frame.fillRect(0, 0, 1, 1);
     expect([2, 3].map((x) => pixel(frame, x, 0)[0])).toEqual([125, 175]);

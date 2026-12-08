@@ -22,9 +22,12 @@ as badges on its panel ([ADR 0029](../adr/0029-booth-craft.md)).
   `--tap` time falls in. Each frame is recorded with `drawingOf` from
   `src/test-support/recording-canvas.ts`, through a canvas that reads its
   settings back from a browser's defaults, keeps the last value a browser
-  would keep and ignores one it would ignore (`scripts/craft/canvas-settings.ts`,
-  which replay follows too), brings them back with `restore`, answers
-  `getTransform` with the transform drawn so far, and measures text as it is
+  would keep and ignores one it would ignore, such as a font with no size or
+  paint that is neither a colour nor a gradient the square made
+  (`scripts/craft/canvas-settings.ts`, which replay follows too), brings them
+  back with `restore`, answers `getTransform` with the transform drawn so far,
+  keeping it through a call with a number that isn't finite as a browser does
+  (`scripts/craft/transforms.ts`, which replay follows too), and measures text as it is
   drawn (`scripts/craft/live-context.ts`). A gradient a square makes once and
   keeps still paints on later frames (`scripts/craft/kept-gradients.ts`). The last
   is played onto a small rasterizer: paths, arcs, ellipses, curves, rounded
@@ -66,7 +69,7 @@ as badges on its panel ([ADR 0029](../adr/0029-booth-craft.md)).
 `scripts/craft/replay.ts`, `scripts/craft/outline.ts`, `scripts/craft/corners.ts`,
 `scripts/craft/coverage.ts`, `scripts/craft/stroke.ts`, `scripts/craft/paint.ts`,
 `scripts/craft/lettering.ts`, `scripts/craft/live-context.ts`,
-`scripts/craft/canvas-settings.ts`, `scripts/craft/kept-gradients.ts` and `scripts/craft/png.ts`
+`scripts/craft/canvas-settings.ts`, `scripts/craft/transforms.ts`, `scripts/craft/kept-gradients.ts` and `scripts/craft/png.ts`
 (a square's frame as a PNG),
 `plugins/north-pole/skills/build-a-booth/SKILL.md` (where builders are told to use it).
 

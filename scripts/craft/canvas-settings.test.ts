@@ -36,20 +36,40 @@ describe('keeps', () => {
     expect(keeps('textBaseline', 'center')).toBe(false);
   });
 
-  it('keeps a colour it can read or a gradient, and ignores anything else', () => {
+  it('keeps a colour it can read or a gradient the square made, and ignores anything else', () => {
+    const made = {};
+    const gradient = (value: unknown) => value === made;
     for (const setting of ['fillStyle', 'strokeStyle']) {
-      expect(keeps(setting, '#ff0000')).toBe(true);
-      expect(keeps(setting, {})).toBe(true);
-      expect([' nonsense', 3, null].map((value) => keeps(setting, value))).toEqual([
+      expect(keeps(setting, '#ff0000', gradient)).toBe(true);
+      expect(keeps(setting, made, gradient)).toBe(true);
+      expect([' nonsense', 3, null, {}].map((value) => keeps(setting, value, gradient))).toEqual([
+        false,
         false,
         false,
         false,
       ]);
+      expect(keeps(setting, made)).toBe(false);
     }
   });
 
+  it('keeps a font with a size and a family, after the words a font may start with', () => {
+    const fonts = [
+      'bold 12px serif',
+      '20px serif',
+      'italic small-caps 600 1.5em/2 Georgia, serif',
+      'semi-condensed .5rem sans-serif',
+      'oblique lighter 10PT "Fira Sans"',
+      'x-large serif',
+      'larger monospace',
+      'medium serif',
+      '50% serif',
+    ];
+    expect(fonts.filter((font) => !keeps('font', font))).toEqual([]);
+    const ignored = ['nonsense', '20px', 'serif', 'huge 20px serif', '20 px serif', 'px serif', 12];
+    expect(ignored.filter((font) => keeps('font', font))).toEqual([]);
+  });
+
   it('keeps any other setting as given', () => {
-    expect(keeps('font', 'bold 12px serif')).toBe(true);
     expect(keeps('shadowBlur', 'anything')).toBe(true);
   });
 });
