@@ -8,8 +8,10 @@ import { describe, expect, it } from 'vitest';
 // label by hand is how the earlier workflows could strand an issue.
 const root = join(import.meta.dirname, '..');
 const dir = join(root, '.github/workflows');
+/** GitHub runs a workflow named either way, so a `.yaml` one is checked too. */
+const isWorkflow = (name: string) => /\.ya?ml$/.test(name);
 const workflows = readdirSync(dir)
-  .filter((name) => name.endsWith('.yml'))
+  .filter(isWorkflow)
   .map((name) => ({ name, text: readFileSync(join(dir, name), 'utf8') }));
 
 interface Trigger {
@@ -82,6 +84,13 @@ describe('the labels a workflow adds', () => {
 });
 
 describe('workflows that file work for the factory', () => {
+  it('include a workflow named .yaml as well as .yml', () => {
+    expect(['a.yml', 'b.yaml', 'README.md', 'c.yml.bak'].filter(isWorkflow)).toEqual([
+      'a.yml',
+      'b.yaml',
+    ]);
+  });
+
   it('never add the tessl label themselves', () => {
     for (const { name, text } of workflows) {
       expect(labelsAdded(text), name).not.toContain('tessl');
