@@ -219,6 +219,11 @@ over … ms to …, so it was stopped` or `… failed: it stopped answering`), a
 - No unused files, exports or dependencies (enforced by: Knip, `knip.json`).
 - Markdown is linted and JSON parses (enforced by: markdownlint-cli2,
   scripts/check-json.ts).
+- Lint and format leave the run's own files out: Tessl Launch writes
+  `.cloud-launch/` and `.local/` into every factory sandbox, and CI has
+  neither, so markdownlint and Prettier skip both and a failing check there
+  means the change is wrong (enforced by: `.markdownlint-cli2.jsonc`,
+  `.prettierignore`, scripts/ignore-lists.test.ts).
 - Shell scripts and workflows pass ShellCheck and actionlint (enforced by: the
   `shell` job in .github/workflows/ci.yml).
 - Workflow patterns that find squares start from `carnival/` (enforced by:
