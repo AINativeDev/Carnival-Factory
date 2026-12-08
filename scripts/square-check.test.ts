@@ -84,7 +84,7 @@ describe('checkCommands', () => {
   it('is these commands, in this order, for a booth', () => {
     expect(checkCommands('booth/ana').map((command) => command.join(' '))).toEqual([
       'npx eslint --config eslint.config.js --pass-on-unpruned-suppressions carnival/booths/ana',
-      'npx markdownlint-cli2 carnival/booths/ana/**/*.md',
+      'npx markdownlint-cli2 --no-globs carnival/booths/ana/**/*.md',
       'node scripts/check-json.ts',
       'npx knip',
       'npx prettier --check carnival/booths/ana',
