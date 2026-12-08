@@ -143,12 +143,14 @@ code says spot too, so the page and the code use one word
   `scripts/merge-gate-github.ts`, `gh api --paginate`, or a GraphQL loop on
   `pageInfo`. Only a read that wants the newest few stops at one page, with a
   comment saying why.
-- **Reading CI results.** A skipped, cancelled or never-started run checked
-  nothing, and never hides an older run that did. A question about `main`
-  reads the runs of the commit `main` points at, and counts only `push` and
-  `workflow_dispatch` runs: see `checkStates` in `scripts/merge-gate-facts.ts`,
-  `checksMain` in `scripts/merge-gate-check-main.ts` and `guardStep` in
-  `scripts/main-broken.ts`.
+- **Reading CI results.** A skipped run checked nothing, and never hides an
+  older run that did. A question about `main` reads the runs of the commit
+  `main` points at, counts only `push` and `workflow_dispatch` runs, and
+  looks past a cancelled or never-started one too: see `checksMain` in
+  `scripts/merge-gate-check-main.ts` and `guardStep` in
+  `scripts/main-broken.ts`. A pull request's required check is stricter: a
+  cancelled one is not a pass, so it counts as failed, as `checkStates` in
+  `scripts/merge-gate-facts.ts` does.
 - **Guards fail closed.** A check that reads workflow, `tessl.json` or `gh`
   command text reads only the plain form this repository writes, and fails on
   any other, never passes what it can't read: see `triggersOf` and
