@@ -1,6 +1,6 @@
 # 0018. How the map says booths are community-made and not endorsed
 
-- Status: Proposed
+- Status: Superseded by [0086](0086-community-made.md)
 - Date: 2026-11-25
 - Issue: #117
 
