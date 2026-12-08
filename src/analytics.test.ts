@@ -57,8 +57,9 @@ describe('capture: one cookieless event', () => {
 
 /** A page that records its listeners, so the test can fire them. */
 function fakePage(hash: string) {
-  const listeners: Partial<Record<string, (event: { target: unknown; detail?: unknown }) => void>> =
-    {};
+  const listeners: Partial<
+    Record<string, (event: { target: unknown; detail?: unknown; persisted?: boolean }) => void>
+  > = {};
   const page: Page = {
     location: { hash, href: `https://x.test/${hash}`, host: 'x.test', pathname: '/', search: '' },
     addEventListener: (type, listener) => (listeners[type] = listener as never),
@@ -102,6 +103,34 @@ describe('startAnalytics', () => {
       'share_copied',
       '$pageleave',
     ]);
+  });
+
+  it('counts a view the page says changed, and a kept page shown again, but never a first show', () => {
+    const { page, listeners } = fakePage('#/booth/ana');
+    const events: string[] = [];
+    const send = (_url: string, body: string) =>
+      events.push((JSON.parse(body) as { event: string }).event) > 0;
+    startAnalytics(config, page, visit, send);
+    events.length = 0;
+    page.location.hash = '#/';
+    listeners['north-pole-view']?.({ target: null });
+    expect(events).toEqual(['$pageview', 'map_viewed']);
+    listeners.pageshow?.({ target: null, persisted: false });
+    listeners.pageshow?.({ target: null });
+    expect(events).toHaveLength(2);
+    listeners.pageshow?.({ target: null, persisted: true });
+    expect(events).toEqual(['$pageview', 'map_viewed', '$pageview', 'map_viewed']);
+  });
+
+  it('counts an old spot link once: no page view until the router has sent it on', () => {
+    const { page, listeners } = fakePage('#/spot/ana');
+    const events: string[] = [];
+    const send = (_url: string, body: string) =>
+      events.push((JSON.parse(body) as { event: string }).event) > 0;
+    startAnalytics(config, page, visit, send);
+    page.location.hash = '#/booth/ana';
+    listeners.hashchange?.({ target: null });
+    expect(events).toEqual(['map_viewed', '$pageview', 'square_opened']);
   });
 
   it('puts the visit on every event: one visitor, one session, where it is and came from', () => {

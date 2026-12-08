@@ -5,6 +5,7 @@
  * (src/map-page.ts, src/level-page.ts) agree on what's showing, and a panel
  * closes the same way whoever opened it.
  */
+import { VIEW_EVENT } from './analytics-events';
 import type { BoothsPanel } from './booths-hud';
 import { the } from './dom';
 import { openFactoryHud } from './factory';
@@ -57,6 +58,8 @@ export function closeCard(page: Page, address: boolean) {
     history.back();
   } else {
     history.replaceState(null, '', page.shown ? levelLink(page.shown) : '#/');
+    // Changing the address this way fires no hashchange, so analytics is told of the view.
+    window.dispatchEvent(new CustomEvent(VIEW_EVENT));
   }
 }
 
