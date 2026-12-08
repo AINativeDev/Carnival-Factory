@@ -153,6 +153,18 @@ describe('advance', () => {
     expect(stand.shift.made).toEqual([COCOA]);
   });
 
+  it('presses once for every tap a busy frame carries', () => {
+    const open = () => advance(newStand(0), 0, tapAt(10, 10), 200);
+    const taps = (presses: number) =>
+      advance(open(), ARRIVE, { ...tapItem(COCOA), presses }, 200).shift;
+    // The second cocoa is a wrong topping and spills the cup; a third waits while it's wiped.
+    expect(taps(1).made).toEqual([COCOA]);
+    expect(taps(2).pressed?.verdict).toBe('wrong');
+    expect(taps(3).pressed?.verdict).toBe('wait');
+    const started = advance(newStand(0), 0, { ...tapAt(10, 10), presses: 3 }, 200).shift;
+    expect(started).toMatchObject({ visitor: true, pressed: null });
+  });
+
   it('keeps the best tips, waits on the card before opening again, and returns to the show when left', () => {
     let stand = advance(newStand(0), 0, tapAt(10, 10), 200);
     stand.shift.tips = 12;

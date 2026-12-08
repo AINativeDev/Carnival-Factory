@@ -165,16 +165,19 @@ export function advance(
   let { shift, best, record } = stand;
   const over = shift.ended === null ? 0 : time - shift.ended;
   if (shift.visitor && over > IDLE) shift = newShift(time, false);
+  const open = shift.ended === null;
+  // Walk-offs are judged before the taps, so a late frame's taps serve whoever is at the hatch now.
+  settle(shift, time);
   if (pointer && pointer.presses > 0) {
     if (!shift.visitor || over >= CARD) [shift, record] = [newShift(time, true), false];
     else {
+      // The contract carries one position, so every tap of a busy frame presses the button under it.
       const item = buttonAt((pointer.x * 100) / size, (pointer.y * 100) / size);
-      if (item !== null && shift.ended === null) press(shift, item, time);
+      if (item !== null && shift.ended === null)
+        for (let n = 0; n < pointer.presses; n += 1) press(shift, item, time);
     }
   }
   if (!shift.visitor) autoplay(shift, time);
-  const open = shift.ended === null;
-  settle(shift, time);
   if (open && shift.ended !== null && shift.tips > best) [best, record] = [shift.tips, true];
   return { shift, best, record };
 }

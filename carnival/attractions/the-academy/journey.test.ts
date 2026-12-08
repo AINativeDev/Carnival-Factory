@@ -55,6 +55,17 @@ describe('the journey', () => {
     expect(play(stamped, at(50, 99), 20).visit).toMatchObject({ beat: 1, playedAt: 20 });
   });
 
+  it('plays every tap a busy frame carries, and asks from a nudge at most once', () => {
+    const assess = visitAt('assess');
+    const taps = (presses: number) => play(assess, { ...on(SCENE), presses }, 10).visit;
+    expect(taps(1)).toMatchObject({ step: assess.step, beat: 1 });
+    expect(taps(2)).toMatchObject({ step: stepOf('build'), beat: 0 });
+    expect(taps(3)).toMatchObject({ step: stepOf('build'), beat: 1 });
+    const quiet = QUIET_NUDGES.at(0)?.box ?? NOWHERE;
+    const asked = play(visitAt('build'), { ...on(quiet), presses: 3 }, 5);
+    expect(asked).toEqual({ visit: { ...visitAt('build'), playedAt: 5 }, ask: { open: 0 } });
+  });
+
   it('squashes the bug tapped, or the next one, and only then moves on', () => {
     const checks = visitAt('checks');
     const bug = bugPlace(1, 50);

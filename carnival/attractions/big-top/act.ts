@@ -158,14 +158,17 @@ export function advance(
   let { act, best, record } = ring;
   const over = act.dropped === null ? 0 : time - act.dropped;
   if (act.visitor && over > IDLE) act = newAct(time, false);
+  const playing = act.dropped === null;
+  // A drop is judged before the taps, so a late frame's taps can't score after the act is over.
+  settle(act, time);
   if (pointer && pointer.presses > 0) {
     if (!act.visitor || over >= CARD) [act, record] = [newAct(time, true), false];
     else if (act.dropped === null)
-      tap(act, (pointer.x * 100) / size, (pointer.y * 100) / size, time);
+      // The contract carries one position, so every tap of a busy frame lands there.
+      for (let n = 0; n < pointer.presses; n += 1)
+        tap(act, (pointer.x * 100) / size, (pointer.y * 100) / size, time);
   }
   if (!act.visitor) autoplay(act, time);
-  const playing = act.dropped === null;
-  settle(act, time);
   if (playing && act.dropped !== null && act.score > best) [best, record] = [act.score, true];
   return { act, best, record };
 }
