@@ -134,7 +134,13 @@ export function advance(
   if (!pointer || pointer.presses <= 0 || size <= 0) return { visit: keyed, ask: undefined };
   const x = (pointer.x / size) * 100;
   const y = (pointer.y / size) * 100;
-  const ask = nudgeOf(keyed, x, y, time);
-  if (ask) return { visit: { ...keyed, playedAt: time }, ask };
-  return { visit: tap(keyed, x, y, time), ask: undefined };
+  // Every tap of a busy frame plays at the one position the contract carries;
+  // the first that lands on a nudge asks the page and ends the frame, so it asks at most once.
+  let visited = keyed;
+  for (let n = 0; n < pointer.presses; n += 1) {
+    const ask = nudgeOf(visited, x, y, time);
+    if (ask) return { visit: { ...visited, playedAt: time }, ask };
+    visited = tap(visited, x, y, time);
+  }
+  return { visit: visited, ask: undefined };
 }
