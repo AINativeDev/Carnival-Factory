@@ -1,6 +1,6 @@
 # 0013. Smoke-test only the changed booth on a booth pull request
 
-- Status: Accepted
+- Status: Accepted. Its map-wide-tests part is Superseded by [0051](0051-booth-only-smoke.md).
 - Date: 2026-11-24
 - Pull requests: #110
 - Spec: [checks-and-tests.md](../specs/checks-and-tests.md)
