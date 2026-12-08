@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getFileInfo } from 'prettier';
+import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 // Tessl Launch writes its own files into .cloud-launch/ and .local/ in every
@@ -10,16 +11,25 @@ import { describe, expect, it } from 'vitest';
 const root = join(import.meta.dirname, '..');
 const launchFolders = ['.cloud-launch', '.local'];
 
-/** The markdownlint config's ignores, read past its comments and trailing commas. */
-function markdownIgnores(): unknown {
-  const text = readFileSync(join(root, '.markdownlint-cli2.jsonc'), 'utf8');
-  const json = text.replace(/\/\/.*$/gm, '').replace(/,(\s*[\]}])/g, '$1');
-  return (JSON.parse(json) as { ignores: unknown }).ignores;
+/** The markdownlint config's ignores, read with TypeScript's JSONC parser. */
+function markdownIgnores(text: string): unknown {
+  const parsed: { config?: { ignores?: unknown } } = ts.parseConfigFileTextToJson(
+    '.markdownlint-cli2.jsonc',
+    text,
+  );
+  return parsed.config?.ignores;
 }
 
 describe("the run's own Launch files", () => {
   it('are left out of markdownlint', () => {
-    expect(markdownIgnores()).toEqual(expect.arrayContaining(launchFolders));
+    const text = readFileSync(join(root, '.markdownlint-cli2.jsonc'), 'utf8');
+    expect(markdownIgnores(text)).toEqual(expect.arrayContaining(launchFolders));
+  });
+
+  // Any JSONC markdownlint reads must not fail the check, block comments too.
+  it('reads every comment markdownlint allows', () => {
+    const text = '{ /* the sandbox */ "ignores": [".local", // run\n] }';
+    expect(markdownIgnores(text)).toEqual(['.local']);
   });
 
   it.each(launchFolders)('are left out of Prettier: %s', async (folder) => {
