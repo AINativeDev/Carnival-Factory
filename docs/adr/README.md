@@ -127,7 +127,7 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0079](0079-the-deploy-trusts-only-its-own-state.md) | The deploy trusts only its own state | Accepted |
 | [0080](0080-builders-with-less-access.md) | The agents that build get less access | Accepted |
 | [0081](0081-the-gate-waits-for-the-security-scan.md) | The gate waits for the security scan | Accepted |
-| [0082](0082-assessed-by-consensus.md) | A request is assessed by two models, and a workflow applies what they agree on | Accepted |
+| [0082](0082-assessed-by-consensus.md) | A request is assessed by two models, and a workflow applies what they agree on | Accepted, an assessor's words on a held request superseded by 0093 |
 | [0083](0083-pull-request-target-by-policy.md) | Five workflows may run on pull_request_target, by a recorded policy | Accepted |
 | [0084](0084-winter-wonderland.md) | This edition is Winter Wonderland, and the intro says so in the launch's words | Accepted |
 | [0085](0085-report-a-booth.md) | A problem with a booth is reported in an issue form, to a maintainer | Accepted |

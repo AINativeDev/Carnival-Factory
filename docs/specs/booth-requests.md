@@ -50,13 +50,13 @@ they agree on, and the factory builds the accepted ones.
     own reply counts.
   - **Decline**: adds `declined`, comments a one-sentence reason and closes
     the issue as not planned.
-- A detail the builder settles on its own, such as lights that flash, which
-  it draws as a slow glow, is no reason to ask or propose: the assessors
-  accept, so the author isn't kept waiting for a yes to something the factory
-  does anyway
+- A detail the builder settles on its own is no reason to ask or propose:
+  the assessors accept, so the author isn't kept waiting for a yes to
+  something the factory does anyway. Lights that flash are the one such
+  detail: the builder draws them as a slow glow
   ([ADR 0092](../adr/0092-no-question-for-what-the-builder-settles.md);
   enforced by: assess-booth-request skill, and for flashing build-a-booth
-  skill and scripts/flashing.ts).
+  skill and the review-house-rules lens).
 - When the verdicts differ, a vote is still missing twenty minutes after the
   first on the request as it reads now (or, with none, after the request last
   changed), or the agreed vote lacks the words its reply needs, the workflow

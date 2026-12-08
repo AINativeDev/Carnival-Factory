@@ -19,9 +19,12 @@ function wouldDo(vote: Vote): string {
   if (vote.verdict === 'decline')
     return vote.reason ? `would turn it down: ${plain(vote.reason, 300)}` : 'would turn it down';
   if (vote.ask === 'booth-first') return 'would build it once you have a booth on the map';
-  if (vote.ask === 'proposal' && vote.what)
-    return `would first propose another way to do one part: ${plain(vote.what, 160)}`;
-  return 'would first ask which version you mean';
+  if (vote.ask === 'proposal')
+    return vote.what
+      ? `would first propose another way to do one part: ${plain(vote.what, 160)}`
+      : 'would first propose another way to do part of it';
+  if (vote.ask === 'question') return 'would first ask which version you mean';
+  return 'would first ask something';
 }
 
 /**

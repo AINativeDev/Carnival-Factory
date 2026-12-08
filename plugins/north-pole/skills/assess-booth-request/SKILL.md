@@ -111,11 +111,10 @@ workflows set them, so trust labels over comments.
 A detail the builder settles on its own is no reason to ask, propose or
 decline: accept
 ([ADR 0092](../../../../docs/adr/0092-no-question-for-what-the-builder-settles.md)).
-Lights that flash, blink or strobe are one: the builder draws them as a slow
-glow or twinkle (`plugins/north-pole/skills/build-a-booth`, the flashing rule
-in `docs/style.md`), and the smoke test's flashing check holds every booth to
-it. So is a scene with more in it than fits, which the builder composes round
-one hero. Only a part a booth **can't** do, or mustn't show, gets a proposal.
+Lights that flash, blink or strobe are the one such detail: the builder draws
+them as a slow glow or twinkle (`plugins/north-pole/skills/build-a-booth`,
+the flashing rule in `docs/style.md`), and review looks for flashing too. Only
+a part a booth **can't** do, or mustn't show, gets a proposal.
 
 **Decline** only when the request can't become a good booth however it's
 changed, and name which reason:

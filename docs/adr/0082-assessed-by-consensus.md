@@ -1,6 +1,6 @@
 # 0082. A request is assessed by two models, and a workflow applies what they agree on
 
-- Status: Accepted
+- Status: Accepted. Its rule that only agreed votes put an assessor's words on an issue is Superseded by [0093](0093-a-held-request-says-why.md) for a held request.
 - Date: 2026-12-03
 - Spec: [booth-requests.md](../specs/booth-requests.md)
 

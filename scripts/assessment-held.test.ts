@@ -49,7 +49,7 @@ describe('heldReply', () => {
     );
   });
 
-  it('tells a question, a level waiting for a booth and a proposal with no words apart', () => {
+  it('tells a question, a level waiting for a booth, a proposal with no words and a bare ask apart', () => {
     const asks = (change: Partial<Vote>) =>
       lines(vote('claude', { verdict: 'needs-info', ...change }), vote('openai'))[0];
     expect(asks({ ask: 'question', options: ['A robin', 'A wren'] })).toBe(
@@ -58,10 +58,13 @@ describe('heldReply', () => {
     expect(asks({ ask: 'booth-first' })).toBe(
       '- **claude** would build it once you have a booth on the map.',
     );
-    expect(asks({ ask: 'proposal' })).toBe('- **claude** would first ask which version you mean.');
+    expect(asks({ ask: 'proposal' })).toBe(
+      '- **claude** would first propose another way to do part of it.',
+    );
     expect(asks({ ask: 'question', what: 'x' })).toBe(
       '- **claude** would first ask which version you mean.',
     );
+    expect(asks({})).toBe('- **claude** would first ask something.');
   });
 
   it('says which assessor never answered', () => {

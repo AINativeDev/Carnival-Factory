@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RequestIssue } from './assessment-request.ts';
 import type { Vote } from './assessment-vote.ts';
-import { both, cast, github, outcome, request } from './test-support/assessment.ts';
+import { both, cast, github, minutesAgo, outcome, request } from './test-support/assessment.ts';
 
 describe('settle', () => {
   it('accepts when both agree: older requests close, tessl goes on, then the build is announced', () => {
@@ -67,6 +67,32 @@ describe('settle', () => {
       "comment #5 Thanks for this. The factory's",
       'drop #5',
     ]);
+  });
+
+  it('tells the author and the maintainer what each assessor would do when it holds a request', () => {
+    const votes = [cast('claude'), cast('openai', { verdict: 'decline', reason: 'x' })];
+    const split = github(request(), votes);
+    split.says();
+    expect(split.said).toHaveLength(1);
+    expect(split.said[0]?.split('\n').slice(3)).toEqual([
+      '- **claude** would build it as a booth, as written.',
+      '- **openai** would turn it down: x.',
+    ]);
+    const late = github(request(), [cast('claude', { at: minutesAgo(21) })]);
+    expect(late.says()).toBe('#5: for a maintainer, no vote from openai');
+    expect(late.said[0]?.split('\n').slice(3)).toEqual([
+      '- **claude** would build it as a booth, as written.',
+      '- **openai** gave no answer in time.',
+    ]);
+    // An earlier vote of the same assessor's is not what it would do now.
+    const changed = github(request(), [
+      cast('openai', { verdict: 'decline', reason: 'x', at: minutesAgo(3) }),
+      cast('openai', { verdict: 'needs-info', ask: 'booth-first' }),
+      cast('claude'),
+    ]);
+    changed.says();
+    expect(changed.said[0]).toContain('- **openai** would build it once you have a booth');
+    expect(changed.said[0]).not.toContain('turn it down');
   });
 
   it('counts each assessor’s latest vote, whatever order they were handed in', () => {

@@ -13,17 +13,20 @@ other's proposal of a tree that slowly brightens. The votes differed, so the
 request went to a maintainer, and nothing was built.
 
 The question was not needed. The builder already draws lights as a slow glow
-or twinkle (the build-a-booth skill, the flashing rule in `docs/style.md`),
-and the smoke test's flashing check fails a booth that flashes
-([ADR 0026](0026-end-to-end-tests.md)).
+or twinkle (the build-a-booth skill, the flashing rule in `docs/style.md`).
+The house-rules review lens and the risk check both look for flashing, and
+the smoke test's flashing check is a floor under them: it fails a square at
+rest when more than a quarter of it flashes faster than three times a second
+([ADR 0026](0026-end-to-end-tests.md)). It plays no taps, and a small accent
+can pass it.
 
 ## Decision
 
 A detail the builder settles on its own is no reason to ask, propose or
-decline: the assessors accept. Flashing lights are one such detail, and a
-scene with more in it than fits is another. A proposal is only for a part a
-booth can't do or mustn't show: sound, links, someone else's character, a
-real person, a stall shape the map doesn't draw.
+decline: the assessors accept. Flashing lights are the one such detail
+today. A proposal is only for a part a booth can't do or mustn't show:
+sound, links, someone else's character, a real person, a stall shape the map
+doesn't draw, or more than one scene.
 
 ## Alternatives turned down
 
@@ -41,5 +44,5 @@ real person, a stall shape the map doesn't draw.
 - Fewer split votes reach a maintainer. Nothing checks that an assessor
   follows the rule but the skill itself; a split vote still goes to a
   maintainer.
-- The rule against flashing is unchanged, and still enforced by the build
-  skill and the flashing check.
+- The rule against flashing is unchanged. The build skill and the review
+  lens carry it; the flashing check catches only the worst of it.
