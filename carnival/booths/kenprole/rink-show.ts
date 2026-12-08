@@ -137,7 +137,7 @@ export function tapRink(rink: Rink, time: number): Rink {
 /**
  * The rink one frame on, at `time`. This frame's presses make one tap, since a
  * figure-eight takes them all; with nobody there, the skaters spin on their own
- * now and then, a show nobody judges.
+ * every AUTO, a show nobody judges.
  */
 export function advance(
   rink: Rink,
@@ -151,7 +151,11 @@ export function advance(
     return { ...tapRink(rink, time), spark, last: time };
   }
   const quietSince = Math.max(rink.showAt ?? 0, rink.spark?.at ?? 0);
-  if (!pointer && time - quietSince > AUTO)
-    return { ...rink, showAt: time, flareFrom: treeFlare(rink, time), last: time };
+  if (!pointer && time - quietSince > AUTO) {
+    // Start on the beat of every AUTO since the quiet began, not on the frame that
+    // noticed it, so a skipped or late frame never shifts the show.
+    const showAt = quietSince + Math.floor((time - quietSince) / AUTO) * AUTO;
+    return { ...rink, showAt, flareFrom: treeFlare(rink, showAt), last: time };
+  }
   return rink.last === time ? rink : { ...rink, last: time };
 }
