@@ -115,8 +115,10 @@ What runs on every pull request, and what each check guarantees.
   don't match `package-lock.json`, the Stop hook says only that, and asks for
   `npm install`, since a stale install fails the checks for reasons that aren't
   the code's (enforced by: scripts/hooks/install-drift.test.ts). A turn whose
-  `git status --porcelain` shows no change outside the run's own files,
-  `.cloud-launch/`, `launch-result.json` and `.local/`, ends without the
+  `git status --porcelain --untracked-files=all` (every untracked file,
+  whatever git's settings) shows no change outside the run's own files,
+  `.cloud-launch/`, `launch-result.json` and `.local/`, quoted or symlinked
+  as git prints them, ends without the
   install check or the project checks, so a run that only read a request
   needn't install packages to stop; any other change, tracked or untracked, or
   a status git can't give, still runs both (enforced by:
