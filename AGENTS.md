@@ -406,10 +406,12 @@ small game with a goal when the idea leaves room
    `src/northpole/booths.ts` finds it from there, so a new booth needs no change
    anywhere else.
 2. A `draw(ctx, size, time, pointer?, keys?)` that paints a `size` by `size` square
-   from the origin. Scale everything by `size`, because the map and the preview
-   draw at different sizes. Animate from `time`, not from state kept between
-   calls. A booth may react to hover and taps: `pointer` is
-   `{ x, y, down, presses }` while the mouse or a finger is over the square,
+   from the origin. Anything drawn past its edges is cut off, so a tap's
+   feedback and every animation's full extent stay inside it. Scale everything
+   by `size`, because the map and the preview draw at different sizes. Animate
+   from `time`, not from state kept between calls. A booth may react to hover
+   and taps: `pointer` is `{ x, y, down, presses }` while the mouse or a
+   finger is over the square,
    with `x` and `y` from `0` to `size` in its own coordinates, `down` while
    it's held now, and `presses` how many times it went down since the booth's
    last frame, so a game counts every tap with `presses`; `pointer` is

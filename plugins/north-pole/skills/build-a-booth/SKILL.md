@@ -48,7 +48,11 @@ Every booth meets all of these. Check each before you finish.
    it, something leans or glows.
 4. **The first tap is a small surprise.** A tap does something visible and
    satisfying where it landed: a burst, a jump, a reveal, a scene change. Use
-   `pointer.presses` so every tap counts.
+   `pointer.presses` so every tap counts. The square's canvas is exactly `size`
+   by `size` and crops whatever falls outside it, so clamp a tap's feedback in
+   from each edge by its full drawn extent (its glow, how far it grows, a label
+   above it) plus anything that moves it afterwards (drift, wind, sway). Clamp
+   the final position, not only the aim.
 5. **Give it a goal when there's room.** Unless the request is plainly a quiet
    scene, add a tiny game the idea suggests: catch, collect, aim, keep
    something going. Show a score and the visit's best, a clear "tap to play"
@@ -73,10 +77,10 @@ The factory's sandbox can't start a browser, but you can still look. Write a
 throwaway script outside the repository that calls the booth's `draw` with a
 stand-in context recording each call, writes the frame as an SVG, and turns it
 into a PNG with a converter if one is installed (such as `rsvg-convert`). Look
-at the frame at rest, under the pointer, after a tap, mid-game and at the end,
-at full size and at about 80 pixels across, and fix what you see: glows that
-wash over a face, characters hidden behind scenery, text that overlaps, a
-silhouette that doesn't read small. Delete the script when you're done; never
+at the frame at rest, under the pointer, after a tap, after a tap in each
+corner, mid-game and at the end, at full size and at about 80 pixels across,
+and fix what you see: glows that wash over a face, characters hidden behind
+scenery, text that overlaps, a silhouette that doesn't read small. Delete the script when you're done; never
 commit it.
 
 ## Finish
