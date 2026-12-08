@@ -32,6 +32,8 @@ describe('the tickets the findings loop writes', () => {
   it('hold one problem each, with a parent issue the factory never builds for a theme', () => {
     expect(instructions).toContain('One problem per ticket.');
     expect(instructions).toContain('sub-issue');
+    // What splits two problems is whether one can be accepted alone, never which file they touch.
+    expect(instructions).toContain('accept or decline alone, whichever files it touches');
     expect(instructions).toContain('A parent issue is never for the factory to build');
   });
 

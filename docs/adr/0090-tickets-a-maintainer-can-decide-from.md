@@ -26,9 +26,9 @@ The skill puts a loop's instructions before its own rules.
   looks like in one real example, the fix and its size, the risk, and what
   the maintainer must decide. The detailed sections follow as before.
 - A ticket holds one problem. Findings that share a theme get a short parent
-  issue and a sub-issue for each problem that touches different files and
-  could be accepted alone. Fixes to one file, or one idea, stay together. The
-  factory never builds a parent issue.
+  issue and a sub-issue for each problem a maintainer could accept or decline
+  alone, whichever files it touches. Only the parts of one idea, which make
+  no sense apart, stay together. The factory never builds a parent issue.
 - A person may get up to 12 tickets in a run, so the limit of three no longer
   forces the bundling.
 
