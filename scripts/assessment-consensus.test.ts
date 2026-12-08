@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  askedAbout,
-  consensus,
-  DECISION_MARKER,
-  decisionReply,
-  HELD_REPLY,
-} from './assessment-consensus.ts';
+import { askedAbout, consensus, DECISION_MARKER, decisionReply } from './assessment-consensus.ts';
 import type { Assessor, Vote } from './assessment-vote.ts';
 
 const ASSESSORS: Assessor[] = [
@@ -180,11 +174,5 @@ describe('decisionReply', () => {
     const accepted = decisionReply(vote('claude'), 'holly', SITE) ?? '';
     expect(askedAbout(accepted)).toBeUndefined();
     expect(accepted).not.toContain('asked:');
-  });
-
-  it('says a maintainer will look when there is no agreement', () => {
-    expect(HELD_REPLY).toBe(
-      `${DECISION_MARKER}\nThanks for this. The factory's assessments didn't agree on it, so a maintainer will take a look.`,
-    );
   });
 });

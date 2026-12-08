@@ -137,3 +137,5 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0089](0089-the-risk-check-on-another-makers-model.md) | The booth risk check runs on another maker's model than the builder's | Accepted |
 | [0090](0090-tickets-a-maintainer-can-decide-from.md) | The findings loop writes tickets a maintainer can decide from | Accepted |
 | [0091](0091-vulnerabilities-are-reported-privately.md) | Vulnerabilities are reported privately, through GitHub | Accepted |
+| [0092](0092-no-question-for-what-the-builder-settles.md) | The assessors ask no question about what the builder settles on its own | Accepted |
+| [0093](0093-a-held-request-says-why.md) | A request held for a maintainer says what each assessor would do | Accepted |

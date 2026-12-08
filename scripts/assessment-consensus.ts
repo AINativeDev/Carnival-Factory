@@ -86,6 +86,3 @@ export function decisionReply(vote: Vote, author: string, site: string): string 
   }
   return words === undefined ? undefined : `${DECISION_MARKER}\n${words}`;
 }
-
-/** The comment when the assessors don't agree, or one never answered: a person decides. */
-export const HELD_REPLY = `${DECISION_MARKER}\nThanks for this. The factory's assessments didn't agree on it, so a maintainer will take a look.`;

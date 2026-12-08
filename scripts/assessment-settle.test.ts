@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { HELD_REPLY } from './assessment-consensus.ts';
 import type { RequestIssue } from './assessment-request.ts';
 import type { Vote } from './assessment-vote.ts';
 import { both, cast, github, outcome, request } from './test-support/assessment.ts';
@@ -65,7 +64,7 @@ describe('settle', () => {
     expect(says()).toBe('#5: for a maintainer, the assessments differ');
     expect(did).toEqual([
       'label #5 +needs-human -',
-      `comment #5 ${(HELD_REPLY.split('\n')[1] ?? '').slice(0, 30)}`,
+      "comment #5 Thanks for this. The factory's",
       'drop #5',
     ]);
   });
