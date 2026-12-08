@@ -1,6 +1,6 @@
 # 0017. How visitors report a problem with a booth
 
-- Status: Proposed
+- Status: Superseded by [0085](0085-report-a-booth.md)
 - Date: 2026-11-25
 - Issue: #116
 

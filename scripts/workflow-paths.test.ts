@@ -7,9 +7,18 @@ import { describe, expect, it } from 'vitest';
 // path and quietly matched nothing, so every pattern that names the square
 // folders must start from carnival/.
 const dir = join(import.meta.dirname, '../.github/workflows');
-const workflows = readdirSync(dir).filter((name) => name.endsWith('.yml'));
+/** GitHub runs a workflow named either way, so a `.yaml` one is checked too. */
+const isWorkflow = (name: string) => /\.ya?ml$/.test(name);
+const workflows = readdirSync(dir).filter(isWorkflow);
 
 describe('workflow path patterns', () => {
+  it('include a workflow named .yaml as well as .yml', () => {
+    expect(['a.yml', 'b.yaml', 'README.md', 'c.yml.bak'].filter(isWorkflow)).toEqual([
+      'a.yml',
+      'b.yaml',
+    ]);
+  });
+
   it.each(workflows)('%s matches squares only under carnival/', (name) => {
     const lines = readFileSync(join(dir, name), 'utf8').split('\n');
     const stale = lines.filter(
