@@ -32,7 +32,7 @@ describe('turnFeedback', () => {
     const { ran, run } = runner({});
     expect(turnFeedback(false, run)).toBeUndefined();
     expect(ran).toEqual([
-      'git status --porcelain',
+      'git status --porcelain --untracked-files=all',
       'npx tsc --noEmit',
       'npx knip',
       'npx vitest run',
@@ -41,27 +41,32 @@ describe('turnFeedback', () => {
 
   it('lets a turn that changed nothing end, without the install check or the project checks', () => {
     for (const changes of [ok, runFilesOnly]) {
-      const { ran, run } = runner({ 'git status --porcelain': changes });
+      const { ran, run } = runner({ 'git status --porcelain --untracked-files=all': changes });
       expect(turnFeedback(false, run, 'Run npm install')).toBeUndefined();
-      expect(ran).toEqual(['git status --porcelain']);
+      expect(ran).toEqual(['git status --porcelain --untracked-files=all']);
     }
   });
 
   it('still asks for the install when a turn changed a file, tracked or untracked', () => {
     for (const stdout of [' M src/main.ts', '?? notes.md', 'D  docs/glossary.md']) {
-      const { ran, run } = runner({ 'git status --porcelain': { status: 0, stdout, stderr: '' } });
+      const { ran, run } = runner({
+        'git status --porcelain --untracked-files=all': { status: 0, stdout, stderr: '' },
+      });
       expect(turnFeedback(false, run, 'Run npm install')).toBe('Run npm install');
-      expect(ran).toEqual(['git status --porcelain']);
+      expect(ran).toEqual(['git status --porcelain --untracked-files=all']);
     }
   });
 
   it('runs every project check when a turn changed a file beside the run’s own', () => {
     const { ran, run } = runner({
-      'git status --porcelain': { ...runFilesOnly, stdout: `${runFilesOnly.stdout}?? notes.md` },
+      'git status --porcelain --untracked-files=all': {
+        ...runFilesOnly,
+        stdout: `${runFilesOnly.stdout}?? notes.md`,
+      },
     });
     expect(turnFeedback(false, run)).toBeUndefined();
     expect(ran).toEqual([
-      'git status --porcelain',
+      'git status --porcelain --untracked-files=all',
       'npx tsc --noEmit',
       'npx knip',
       'npx vitest run',
@@ -88,7 +93,7 @@ describe('turnFeedback', () => {
 
   it('checks the craft of the squares changed, and gives its report trimmed', () => {
     const { ran, run } = runner({
-      'git status --porcelain': {
+      'git status --porcelain --untracked-files=all': {
         status: 0,
         stdout: ' M carnival/booths/bo/booth.ts\n M carnival/booths/ana/booth.ts',
         stderr: '',
@@ -115,6 +120,17 @@ describe('changesTheProject', () => {
     expect(changesTheProject({ ...ok, stdout: 'R  .local/a -> .cloud-launch/a\n\n' })).toBe(false);
   });
 
+  it('knows the run’s own files when git quotes them or prints a symlinked folder', () => {
+    for (const line of [
+      ' M ".local/caf\\303\\251.md"',
+      '?? ".cloud-launch/a b.json"',
+      'R  ".local/a b" -> ".local/c d"',
+      '?? .local',
+      '?? .cloud-launch',
+    ])
+      expect(changesTheProject({ status: 0, stdout: line, stderr: '' }), line).toBe(false);
+  });
+
   it('counts anything else, however close its name', () => {
     for (const line of [
       '?? .cloud-launch-x/a.json',
@@ -129,6 +145,9 @@ describe('changesTheProject', () => {
       ' C .local/main.ts -> src/main.ts',
       '?? launch-result.json -> .local/a',
       '?? "src/a b.ts"',
+      '?? ".localrc x"',
+      '?? "x.local/a b"',
+      '?? .local"',
     ])
       expect(changesTheProject({ status: 0, stdout: line, stderr: '' }), line).toBe(true);
   });

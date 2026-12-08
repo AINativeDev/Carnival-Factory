@@ -18,8 +18,17 @@ export const PROJECT_CHECKS: [string, string[]][] = [
   ['Tests', ['vitest', 'run']],
 ];
 
-/** What a factory run writes for itself, never the project: its inputs, its result, its scratch space. */
-const RUN_FILES = /^(?:\.cloud-launch\/|launch-result\.json$|\.local\/)/;
+/**
+ * What a factory run writes for itself, never the project: its inputs, its result, its scratch space.
+ * A folder may stand as a symlink, which git prints without the trailing slash.
+ */
+const RUN_FILES = /^(?:\.cloud-launch(?:\/|$)|launch-result\.json$|\.local(?:\/|$))/;
+
+/**
+ * Asks for every untracked file whatever the user's `status.showUntrackedFiles`, since
+ * `no` would hide a new project file and let the turn skip its checks.
+ */
+const STATUS = ['status', '--porcelain', '--untracked-files=all'];
 
 /**
  * Whether `git status --porcelain` shows a change beyond the run's own files.
@@ -33,7 +42,8 @@ export function changesTheProject(status: Ran): boolean {
     .some((line) => {
       // A rename or copy reads `old -> new`, and both ends must be the run's own.
       const paths = /[RC]/.test(line.slice(0, 2)) ? line.slice(3).split(' -> ') : [line.slice(3)];
-      return paths.some((path) => !RUN_FILES.test(path));
+      // Git quotes a path with spaces or unusual characters, so look inside the quotes.
+      return paths.some((path) => !RUN_FILES.test(path.replace(/^"(.*)"$/, '$1')));
     });
 }
 
@@ -62,7 +72,7 @@ export function turnFeedback(
   installProblem?: string,
 ): string | undefined {
   if (alreadyBlocked) return undefined;
-  const status = run('git', ['status', '--porcelain']);
+  const status = run('git', STATUS);
   if (!changesTheProject(status)) return undefined;
   // A stale install fails the checks for reasons that aren't the code's: say that alone.
   if (installProblem) return installProblem;
