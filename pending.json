@@ -2,13 +2,7 @@
   {
     "login": "kenprole",
     "issue": 437,
-    "spot": 8,
-    "stage": "maintainer"
-  },
-  {
-    "login": "sk01",
-    "issue": 438,
     "spot": 9,
-    "stage": "almost"
+    "stage": "maintainer"
   }
 ]
