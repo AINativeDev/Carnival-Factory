@@ -110,6 +110,15 @@ they agree on, and the factory builds the accepted ones.
     any earlier, it ends without a verdict rather than stopping the booth for
     a person (enforced by: scripts/factory-triggers.test.ts, assess-booth-risk
     skill).
+- One loop is declared under `loops` in `tessl.json`, not under `actions`:
+  `turn-findings-into-tickets`. Every Tuesday at 09:00 UTC it runs Tessl's
+  own `findings-triage` skill, which reads the findings the Learn from past
+  work loops collected and files what is worth doing as issues for a
+  maintainer. It never labels one `tessl`: only a maintainer hands a ticket
+  to the factory. It runs in an environment of its own, and Tessl made the
+  entry when the loop moved here from Tessl's web app, where the three loops
+  that collect the findings still live (enforced by: `tessl loop validate`,
+  the `validate` check).
 
 ## Rules
 
