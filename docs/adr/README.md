@@ -136,3 +136,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0088](0088-the-reviewers-model-is-pinned.md) | The code reviewer's model is named in the repository, from a different maker than the builders' | Accepted |
 | [0089](0089-the-risk-check-on-another-makers-model.md) | The booth risk check runs on another maker's model than the builder's | Accepted |
 | [0090](0090-tickets-a-maintainer-can-decide-from.md) | The findings loop writes tickets a maintainer can decide from | Accepted |
+| [0091](0091-vulnerabilities-are-reported-privately.md) | Vulnerabilities are reported privately, through GitHub | Accepted |

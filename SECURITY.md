@@ -20,8 +20,9 @@ someone do. A maintainer reads every report.
 - A booth, attraction or level that reaches outside its sandbox: the page,
   the network, storage or another square.
 - A request, or anything else a participant writes, that makes the factory's
-  agents or workflows do something other than build that participant's own
-  booth.
+  agents or workflows do what no request may: change something outside its
+  author's own booth or level without a maintainer's approval, run a command,
+  reach the network or read a secret.
 - A way to merge or publish a change without the checks the
   [auto-merge gate](docs/specs/auto-merge-gate.md) describes.
 - Anything that exposes a secret or a token.
