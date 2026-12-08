@@ -15,6 +15,9 @@
     ".tessl",
     ".agents",
     ".claude",
+    // Written by Tessl Launch in a factory sandbox, never in CI
+    ".cloud-launch",
+    ".local",
     "test-results",
     "playwright-report",
   ],
