@@ -45,7 +45,19 @@ export default {
   cleanTempDir: 'always',
   // The copy keeps git's history: the build reads when each booth was added from
   // it (scripts/booth-dates.ts), and a test scans git's own list of files.
-  ignorePatterns: ['!.git'],
+  ignorePatterns: [
+    '!.git',
+    // The factory's own files, which tessl install and the sandbox add and git
+    // ignores. Stryker copies everything else, and some of these are symlinked
+    // folders it copies as files and fails on (EISDIR). .claude/settings.json,
+    // the hooks, is still copied: only the skills beside it stay out.
+    '.claude/skills',
+    '.agents',
+    '.tessl',
+    '.cloud-launch',
+    'launch-result.json',
+    '.local',
+  ],
   // The bar for a new or changed file; the per-file baseline holds the rest.
   thresholds: { high: 95, low: 90, break: null },
 };
