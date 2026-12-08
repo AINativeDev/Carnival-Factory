@@ -267,6 +267,11 @@ over … ms to …, so it was stopped` or `… failed: it stopped answering`), a
   index lists every record (enforced by: scripts/docs-paths.test.ts). Whether the prose is still true,
   names say why, and changes are tested first and end to end (enforced by:
   the review-craft lens; not on carnival pull requests).
+- A record that replaces, reverses or narrows part of an earlier one, or
+  settles a Proposed one, changes only that record's Status line and its row
+  in the ADR index; a record that only adds to an earlier one changes
+  neither (enforced by: the review-craft lens; not on carnival pull
+  requests).
 
 ## Where it lives
 
