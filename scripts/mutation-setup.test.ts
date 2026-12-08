@@ -53,6 +53,34 @@ describe('the weekly mutation run', () => {
   });
 });
 
+describe("Stryker's copy of the project", () => {
+  /** The patterns the config leaves out of the copy, as its ignorePatterns list names them. */
+  const ignoreList = config.slice(
+    config.indexOf('ignorePatterns: ['),
+    config.indexOf('],', config.indexOf('ignorePatterns: [')),
+  );
+  // Its comments are prose, apostrophes and all, so they go before the quotes are read.
+  const ignored = [...ignoreList.replaceAll(/\/\/.*$/gm, '').matchAll(/'([^']+)'/g)].map(
+    (match) => match[1],
+  );
+
+  it("keeps git's history and leaves out the factory's own files, some of them symlinked folders it can't copy", () => {
+    expect(ignored).toEqual([
+      '!.git',
+      '.claude/skills',
+      '.agents',
+      '.tessl',
+      '.cloud-launch',
+      'launch-result.json',
+      '.local',
+    ]);
+  });
+
+  it('still copies the Claude Code hooks: only their skills are left out', () => {
+    expect(ignored).not.toContain('.claude');
+  });
+});
+
 describe('the ticket a failing weekly run files', () => {
   const debtJob = weekly.slice(weekly.indexOf('  debt:'));
   const tessl = JSON.parse(read('tessl.json')) as {

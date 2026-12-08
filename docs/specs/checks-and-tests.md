@@ -33,7 +33,11 @@ What runs on every pull request, and what each check guarantees.
   whole of it runs weekly in `.github/workflows/mutation.yml`, in four parts
   each given to Stryker as `MUTATE_PART`, so the config's exclusions (the
   tests' own helpers) hold in every part, and with GitHub's own variables unset
-  so the mutant runs never overflow the job summary. When a part fails on
+  so the mutant runs never overflow the job summary. Its copy of the project
+  keeps git's history and leaves out the factory's own files (`.claude/skills`,
+  `.agents`, `.tessl`, `.cloud-launch`, `launch-result.json` and `.local`),
+  some of them symlinked folders Stryker can't copy, so it runs in a factory
+  sandbox too; `.claude/settings.json` is still copied. When a part fails on
   `main`, the run files one "Mutation debt" issue, labelled `mutation-debt`,
   then `tessl` (see the handoff below), listing each file under its bar and the changes its tests miss, or
   updates the one already open; the implement loop builds the fix
