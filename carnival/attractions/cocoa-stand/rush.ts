@@ -178,6 +178,8 @@ export function advance(
     }
   }
   if (!shift.visitor) autoplay(shift, time);
+  // And again after them, so a spill that uses up the last of a customer's patience sends them off now.
+  settle(shift, time);
   if (open && shift.ended !== null && shift.tips > best) [best, record] = [shift.tips, true];
   return { shift, best, record };
 }

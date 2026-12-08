@@ -165,6 +165,14 @@ describe('advance', () => {
     expect(started).toMatchObject({ visitor: true, pressed: null });
   });
 
+  it('sends off a customer whose patience a spill used up, in the same frame', () => {
+    const stand = advance(newStand(0), 0, tapAt(10, 10), 200);
+    stand.shift.walkOffs = STRIKES - 1;
+    const late = stand.shift.customer.arrives + stand.shift.customer.patience * 0.9;
+    const { shift } = advance(stand, late, tapItem(COCOA + 1), 200);
+    expect(shift).toMatchObject({ walkOffs: STRIKES, ended: late, leaving: { at: late } });
+  });
+
   it('keeps the best tips, waits on the card before opening again, and returns to the show when left', () => {
     let stand = advance(newStand(0), 0, tapAt(10, 10), 200);
     stand.shift.tips = 12;
