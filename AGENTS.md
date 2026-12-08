@@ -278,6 +278,8 @@ scripts/
   assessment-cast.ts        how an assessor hands its vote in, on a branch of its own
   assessment-consensus.ts   whether the assessors agree, and the factory's reply
                             (plain functions)
+  assessment-held.ts        the reply for a request held for a maintainer: what each
+                            assessor would do (plain functions)
   assessment-settle.ts      applying an agreed decision to the issue, or asking a
                             maintainer (plain functions)
   assessment-branches.ts    reading the votes off the branches they are handed in on

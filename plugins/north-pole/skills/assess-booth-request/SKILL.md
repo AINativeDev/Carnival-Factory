@@ -108,6 +108,14 @@ workflows set them, so trust labels over comments.
   square and whether it's pressed: nothing else from the page, no keys.
 - It's friendly for everyone at a holiday carnival: a family audience at work.
 
+A detail the builder settles on its own is no reason to ask, propose or
+decline: accept
+([ADR 0092](../../../../docs/adr/0092-no-question-for-what-the-builder-settles.md)).
+Lights that flash, blink or strobe are the one such detail: the builder draws
+them as a slow glow or twinkle (`plugins/north-pole/skills/build-a-booth`,
+the flashing rule in `docs/style.md`), and review looks for flashing too. Only
+a part a booth **can't** do, or mustn't show, gets a proposal.
+
 **Decline** only when the request can't become a good booth however it's
 changed, and name which reason:
 
@@ -137,7 +145,6 @@ say yes. For example:
   the spirit of_ it;
 - a real person's face, likeness or name, such as a podcast's hosts: propose
   generic characters in the same role ("two podcast hosts"), with no names;
-- fast flashing: propose a gentle glow or a slow twinkle;
 - a stall shape the map doesn't draw, like a castle or a spaceship: propose
   the closest of the shapes it does draw (a turret for a castle), with the
   rest of the idea in the drawing on its front;

@@ -50,11 +50,23 @@ they agree on, and the factory builds the accepted ones.
     own reply counts.
   - **Decline**: adds `declined`, comments a one-sentence reason and closes
     the issue as not planned.
+- A detail the builder settles on its own is no reason to ask or propose:
+  the assessors accept, so the author isn't kept waiting for a yes to
+  something the factory does anyway. Lights that flash are the one such
+  detail: the builder draws them as a slow glow
+  ([ADR 0092](../adr/0092-no-question-for-what-the-builder-settles.md);
+  enforced by: assess-booth-request skill, and for flashing build-a-booth
+  skill and the review-house-rules lens).
 - When the verdicts differ, a vote is still missing twenty minutes after the
   first on the request as it reads now (or, with none, after the request last
   changed), or the agreed vote lacks the words its reply needs, the workflow
-  adds `needs-human` and says a maintainer will look. Nothing is built until
-  a maintainer adds `tessl`. A request waiting on its author has no clock,
+  adds `needs-human` and says a maintainer will decide. That reply has one
+  line for each assessor: what it would do (build it, turn it down and why,
+  ask, or propose another way to do a part it names), or that it never
+  answered, so the author and the maintainer see why the request waits
+  ([ADR 0093](../adr/0093-a-held-request-says-why.md); enforced by:
+  scripts/assessment-held.ts, scripts/assessment-held.test.ts). Nothing is
+  built until a maintainer adds `tessl`. A request waiting on its author has no clock,
   and one whose author has answered does (enforced by:
   scripts/assessment-settle-clock.test.ts).
 - A read of an issue or of a vote's branch that fails for any reason but
@@ -242,6 +254,7 @@ they agree on, and the factory builds the accepted ones.
 `.github/workflows/assessment.yml`, `scripts/assessment-vote.ts`,
 `scripts/assessment-request.ts`, `scripts/assessment-read.ts`,
 `scripts/assessment-cast.ts`, `scripts/assessment-consensus.ts`,
+`scripts/assessment-held.ts`,
 `scripts/assessment-settle.ts`, `scripts/assessment-branches.ts`,
 `scripts/assessment-apply.ts`,
 `scripts/assessors.json`, `scripts/ownership.ts`, `scripts/safe-text.ts`,

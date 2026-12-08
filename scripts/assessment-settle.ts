@@ -6,7 +6,8 @@
  * words; votes that differ, a vote that never comes, or a reply the vote has
  * no words for, all go to a maintainer.
  */
-import { consensus, DECISION_MARKER, decisionReply, HELD_REPLY } from './assessment-consensus.ts';
+import { consensus, DECISION_MARKER, decisionReply } from './assessment-consensus.ts';
+import { heldReply } from './assessment-held.ts';
 import {
   answered,
   kindOf,
@@ -89,7 +90,7 @@ export function settle(
   const outcome = consensus(latest, assessors, number, request);
   const hold = (why: string) => {
     calls.label(number, ['needs-human'], []);
-    calls.comment(number, HELD_REPLY);
+    calls.comment(number, heldReply(latest, assessors));
     calls.dropVotes(number);
     return `#${String(number)}: for a maintainer, ${why}`;
   };

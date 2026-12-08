@@ -60,22 +60,25 @@ export const both = (change: Partial<Vote> = {}, issue = request()) => [
   cast('openai', change, issue),
 ];
 
-/** A stand-in for GitHub: the issue, the votes handed in, and every write in order. */
+/** A stand-in for GitHub: the issue, the votes handed in, every write in order, and each comment in full. */
 export function github(issue: RequestIssue | undefined, votes: CastVote[], open: number[] = [5]) {
   const did: string[] = [];
+  const said: string[] = [];
   const calls: SettleCalls = {
     issue: () => issue,
     openRequests: (author, label) => (did.push(`list ${author} ${label}`), open),
     votes: () => votes,
     label: (n, add, remove) =>
       did.push(`label #${String(n)} +${add.join(',')} -${remove.join(',')}`),
-    comment: (n, body) =>
-      did.push(`comment #${String(n)} ${body.split('\n').slice(1, 2).join('').slice(0, 30)}`),
+    comment: (n, body) => {
+      said.push(body);
+      did.push(`comment #${String(n)} ${body.split('\n').slice(1, 2).join('').slice(0, 30)}`);
+    },
     close: (n) => did.push(`close #${String(n)}`),
     dropVotes: (n) => did.push(`drop #${String(n)}`),
     started: (n) => did.push(`started #${String(n)}`),
   };
-  return { did, says: () => settle(calls, 5, ASSESSORS, SITE, NOW) };
+  return { did, said, says: () => settle(calls, 5, ASSESSORS, SITE, NOW) };
 }
 
 /** What settling says of an issue and its votes. */
