@@ -1,6 +1,6 @@
 # 0012. Booths get their own lighter factory action
 
-- Status: Accepted
+- Status: Accepted. Its faster-model part is Superseded by [0072](0072-booths-wow-in-the-first-second.md).
 - Date: 2026-11-24
 - Pull requests: #100, #104, #111
 - Spec: [booth-requests.md](../specs/booth-requests.md)
