@@ -31,10 +31,11 @@ const RUN_FILES = /^(?:\.cloud-launch(?:\/|$)|launch-result\.json$|\.local(?:\/|
 const STATUS = ['status', '--porcelain', '--untracked-files=all'];
 
 /**
- * A rename's two ends, each a quoted path or one with no space, since git quotes any path
- * with a space. A rename line that isn't this counts as a change.
+ * A rename's two ends, each a quoted path or one with no ASCII space, since git quotes any
+ * path with one. Not `\S`: an unquoted name may hold other Unicode spaces, such as U+00A0
+ * under `core.quotePath=false`. A rename line that isn't this counts as a change.
  */
-const RENAME = /^("(?:[^"\\]|\\.)*"|\S+) -> ("(?:[^"\\]|\\.)*"|\S+)$/;
+const RENAME = /^("(?:[^"\\]|\\.)*"|[^ ]+) -> ("(?:[^"\\]|\\.)*"|[^ ]+)$/;
 
 /**
  * Whether `git status --porcelain` shows a change beyond the run's own files.
