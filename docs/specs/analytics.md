@@ -22,7 +22,11 @@ How the map counts its use, without tracking the people who use it
   `src/main.ts`.
 - For PostHog's web analytics it also sends PostHog's own `$pageview`, on
   the first view and each change of view, and `$pageleave` when the page is
-  left ([ADR 0094](../adr/0094-pageviews-for-web-analytics.md)).
+  left ([ADR 0094](../adr/0094-pageviews-for-web-analytics.md)). A change of
+  view is a `hashchange`, the page event `north-pole-view`, which the page
+  sends when closing a panel changes the address without one, or a page the
+  browser kept being shown again on Back. An old `#/spot/` link is sent on to
+  its booth and counts as that one view.
 - Every event carries the visit: a session id, the page's host and path, the
   referrer (`$direct` when there is none, or it is no address) with its host,
   and the campaign tags (`utm_source`, `utm_medium`, `utm_campaign`,

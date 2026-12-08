@@ -12,6 +12,7 @@ import {
   INTRO_EVENT,
   introEvent,
   routeEvent,
+  VIEW_EVENT,
   type AnalyticsEvent,
   type Clicked,
 } from './analytics-events';
@@ -58,8 +59,8 @@ export function capture(
 export interface Page {
   location: Where & { hash: string; href: string };
   addEventListener(
-    type: 'hashchange' | 'click' | 'pagehide' | typeof INTRO_EVENT,
-    listener: (event: { target: unknown; detail?: unknown }) => void,
+    type: 'hashchange' | 'click' | 'pagehide' | 'pageshow' | typeof INTRO_EVENT | typeof VIEW_EVENT,
+    listener: (event: { target: unknown; detail?: unknown; persisted?: boolean }) => void,
   ): void;
 }
 
@@ -100,11 +101,19 @@ export function startAnalytics(
     }
   };
   const view = () => {
-    track(PAGE_VIEWED);
-    track(routeEvent(parseHash(page.location.hash)));
+    const route = parseHash(page.location.hash);
+    // An old `#/spot/` link shows nothing itself: the router sends it on to
+    // the booth, whose view is the one page view.
+    if (route.view !== 'legacy') track(PAGE_VIEWED);
+    track(routeEvent(route));
   };
   view();
   page.addEventListener('hashchange', view);
+  page.addEventListener(VIEW_EVENT, view);
+  // A page the browser kept and shows again on Back runs nothing again, so its view is counted here.
+  page.addEventListener('pageshow', ({ persisted }) => {
+    if (persisted) view();
+  });
   page.addEventListener('pagehide', () => {
     track(PAGE_LEFT);
   });
