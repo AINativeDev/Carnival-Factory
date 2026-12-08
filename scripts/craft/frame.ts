@@ -35,9 +35,13 @@ export class Frame {
     stroke: BLACK,
     alpha: 1,
     lineWidth: 1,
+    // Stryker disable next-line StringLiteral: an unknown cap is drawn butt, as this one is
     lineCap: 'butt',
+    // Stryker disable next-line StringLiteral: a font with no size is read as ten pixels, as this one is
     font: '10px sans-serif',
+    // Stryker disable next-line StringLiteral: an unknown alignment starts at x, as this one does
     textAlign: 'start',
+    // Stryker disable next-line StringLiteral: an unknown baseline stands on y, as this one does
     textBaseline: 'alphabetic',
     clip: undefined,
   };
@@ -127,10 +131,12 @@ export class Frame {
   /** Visits each pixel a mask covers, inside the clip, with how much of it is covered. */
   private eachPixel(mask: Mask, visit: (at: number, cover: number) => void): void {
     const clip = this.state.clip;
+    // Stryker disable next-line EqualityOperator: the row past a mask's last covers nothing
     for (let y = mask.top; y < mask.bottom; y++)
       for (let x = 0; x < this.width; x++) {
         const cover =
           Math.min(1, maskAt(mask, this.width, x, y)) * (clip ? maskAt(clip, this.width, x, y) : 1);
+        // Stryker disable next-line ConditionalExpression,EqualityOperator: a pixel with no cover is left as it is either way; skipping it is for speed
         if (cover > 0) visit((y * this.width + x) * 4, cover);
       }
   }

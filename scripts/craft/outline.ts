@@ -86,8 +86,8 @@ export class Outline {
   }
 
   closePath(): void {
-    const start = this.current?.points[0];
-    if (!this.current || !start) return;
+    if (!this.current) return;
+    const [start = [0, 0]] = this.current.points;
     this.current.closed = true;
     this.startAt(start);
   }

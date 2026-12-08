@@ -68,7 +68,7 @@ const PLAYS: Partial<Record<string, Play>> = {
     frame.path.ellipse(x, y, rx, ry, rotation, start, number(args[6]), args[7] === true);
   },
   quadraticCurveTo: (frame, args) => {
-    frame.path.curveTo(...numbers(args).slice(0, 4));
+    frame.path.curveTo(...numbers(args));
   },
   bezierCurveTo: (frame, args) => {
     frame.path.curveTo(...numbers(args));
@@ -151,10 +151,9 @@ export function replay(calls: readonly CanvasCall[], frame: Frame): void {
         stops: [],
       });
     if (name.startsWith('create')) made++;
-    const [owner = '', method] = name.split('.');
+    // A gradient's one method is addColorStop, so any call on one adds a stop.
     const colour = typeof args[1] === 'string' ? colourOf(args[1]) : undefined;
-    if (method === 'addColorStop' && colour)
-      gradients.get(owner)?.stops.push([number(args[0]), colour]);
+    if (colour) gradients.get(name.replace(/\..*/, ''))?.stops.push([number(args[0]), colour]);
     const value = args[0];
     const paint = () =>
       typeof value === 'string' ? (gradients.get(value) ?? colourOf(value)) : undefined;

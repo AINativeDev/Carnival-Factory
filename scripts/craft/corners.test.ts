@@ -107,3 +107,40 @@ describe('roundRect', () => {
     expect(pointsOf(backwards)).toEqual(pointsOf(forwards));
   });
 });
+
+describe('arcTo at a slant', () => {
+  it('touches both lines at the same distance from the corner, round a centre a radius from each', () => {
+    const [x0, y0, x1, y1, x2, y2, radius] = [1, 2, 9, 4, 5, 11, 1.5];
+    const outline = new Outline(() => IDENTITY);
+    outline.moveTo(x0, y0);
+    arcTo(outline, IDENTITY, x1, y1, x2, y2, radius);
+    const points = outline.subpaths[0]?.points ?? [];
+    const [inX, inY] = [
+      (x0 - x1) / Math.hypot(x0 - x1, y0 - y1),
+      (y0 - y1) / Math.hypot(x0 - x1, y0 - y1),
+    ];
+    const [outX, outY] = [
+      (x2 - x1) / Math.hypot(x2 - x1, y2 - y1),
+      (y2 - y1) / Math.hypot(x2 - x1, y2 - y1),
+    ];
+    const half = Math.acos(inX * outX + inY * outY) / 2;
+    const along = radius / Math.tan(half);
+    const [bisectX, bisectY] = [
+      (inX + outX) / Math.hypot(inX + outX, inY + outY),
+      (inY + outY) / Math.hypot(inX + outX, inY + outY),
+    ];
+    const centre = [
+      x1 + (bisectX * radius) / Math.sin(half),
+      y1 + (bisectY * radius) / Math.sin(half),
+    ];
+    const near = (point: readonly number[] | undefined, x: number, y: number) => {
+      expect(point?.[0]).toBeCloseTo(x);
+      expect(point?.[1]).toBeCloseTo(y);
+    };
+    near(points[1], x1 + inX * along, y1 + inY * along);
+    near(points.at(-1), x1 + outX * along, y1 + outY * along);
+    for (const [x, y] of points.slice(1))
+      expect(Math.hypot(x - (centre[0] ?? 0), y - (centre[1] ?? 0))).toBeCloseTo(radius);
+    expect(points).toHaveLength(2 + Math.ceil(((Math.PI - half * 2) / (Math.PI * 2)) * 64) + 1);
+  });
+});

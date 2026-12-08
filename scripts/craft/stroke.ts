@@ -15,12 +15,14 @@ const DISC_EDGES = 16;
 /** Twice a polygon's area, positive when it turns clockwise on the frame. */
 const signedArea = (polygon: readonly Point[]) =>
   polygon.reduce((sum, [nextX, nextY], at) => {
+    // Stryker disable next-line ArrayDeclaration: a slice of a polygon being reduced always has a first point
     const [[x, y] = [0, 0]] = polygon.slice(at - 1);
     return sum + x * nextY - nextX * y;
   }, 0);
 
 /** The polygon turned clockwise, whichever way it was drawn. */
 export const clockwise = (polygon: Point[]): Point[] =>
+  // Stryker disable next-line EqualityOperator: a polygon with no area fills nothing, either way round
   signedArea(polygon) < 0 ? [...polygon].reverse() : polygon;
 
 /** A disc of `radius` round a point. */

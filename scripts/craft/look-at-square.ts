@@ -10,7 +10,7 @@
  */
 import { existsSync, writeFileSync } from 'node:fs';
 import { registerHooks, type ResolveHookContext, type ResolveFnOutput } from 'node:module';
-import { join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { NorthPoleSquare } from '../../src/northpole/square.ts';
 import { drawingOf } from '../../src/test-support/recording-canvas.ts';
@@ -54,12 +54,23 @@ export function lookOf(args: readonly string[]): Look {
   return { folder, out, time: Number(time), size, at: point as [number, number] | undefined };
 }
 
-/** The file a square's folder keeps its drawing in: a booth's, an attraction's or a level's square. */
+/** The file each kind of square keeps its drawing in, by the folder its own folder is in. */
+const DRAWINGS: Partial<Record<string, string>> = {
+  booths: 'booth.ts',
+  attractions: 'attraction.ts',
+  squares: 'square.ts',
+};
+
+/**
+ * The file a square's folder keeps its drawing in. It goes by the kind of
+ * square, since a square may have other files of those names, such as an
+ * attraction's own `booth.ts`.
+ */
 export function squareFile(folder: string): string {
-  const file = ['booth.ts', 'attraction.ts', 'square.ts']
-    .map((name) => join(folder, name))
-    .find((path) => existsSync(path));
-  if (!file) throw new Error(`${folder} has no booth.ts, attraction.ts or square.ts.`);
+  const name = DRAWINGS[basename(dirname(resolve(folder)))];
+  const file = name && join(folder, name);
+  if (!file || !existsSync(file))
+    throw new Error(`${folder} is not a booth's, an attraction's or a level square's folder.`);
   return file;
 }
 

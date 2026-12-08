@@ -15,6 +15,7 @@ describe('colourOf', () => {
     expect(colourOf('rgba(10,20,30,0.5)')).toEqual([10, 20, 30, 0.5]);
     expect(colourOf(' RGB(10 20 30 / 25%) ')).toEqual([10, 20, 30, 0.25]);
     expect(colourOf('rgba(300, -5, 7, 2)')).toEqual([255, 0, 7, 1]);
+    expect(colourOf('rgb( 1 ,  2, 3 )')).toEqual([1, 2, 3, 1]);
   });
 
   it('reads the names squares use', () => {
@@ -33,6 +34,9 @@ describe('colourOf', () => {
       'rgb(a, b, c)',
       'hsl(1, 2%, 3%)',
       'rebeccapurple',
+      'xrgb(1, 2, 3)',
+      'rgb(1, 2, 3)x',
+      'rgb(1, x, 3)',
     ])
       expect(colourOf(text)).toBeUndefined();
   });
@@ -60,6 +64,17 @@ describe('colourAlong', () => {
 
   it('holds the end colours beyond the ends', () => {
     expect(colourAlong(stops, 0)).toEqual([0, 0, 100, 1]);
+    expect(
+      colourAlong(
+        [
+          [0, [0, 0, 0, 1]],
+          [0.5, [1, 1, 1, 1]],
+          [0.5, [2, 2, 2, 1]],
+          [1, [3, 3, 3, 1]],
+        ],
+        0.5,
+      ),
+    ).toEqual([2, 2, 2, 1]);
     expect(colourAlong(stops, 1)).toEqual([200, 100, 0, 0]);
     expect(colourAlong([[0.5, [9, 9, 9, 1]]], 0.2)).toEqual([9, 9, 9, 1]);
   });

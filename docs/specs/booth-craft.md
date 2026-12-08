@@ -10,6 +10,19 @@ as badges on its panel ([ADR 0029](../adr/0029-booth-craft.md)).
 - The factory runs it before finishing a booth or level, and the Claude Code
   Stop hook runs it on every square an agent changed.
 - A level's squares share the level's README.
+- `node scripts/craft/look-at-square.ts <folder> <out.png> [time] [x,y]
+[--size=<px>]` draws one frame of a square as a PNG, with no browser and no
+  dependency beyond Node, so a booth builder in the factory's sandbox can look
+  at it (the build-a-booth skill's **See it before you finish**). It runs the
+  square's `draw` at `time` milliseconds (1000 by default), `size` pixels
+  across (480 by default), with the pointer held at `x,y`, a 0 to 1 share of
+  the square, and one press there when given. The drawing is recorded with
+  `drawingOf` from `src/test-support/recording-canvas.ts` and played onto a
+  small rasterizer: paths, arcs, ellipses, curves, rounded corners, fills under
+  either rule, strokes with their caps and corners, clips, transforms, alpha,
+  hex and `rgb()` colours, and linear and radial gradients. Text is drawn as
+  one block a letter. Shadows, filters, dashes, images and blend modes are left
+  out. The PNG is written with Node's own zlib.
 - Every build works out each square's badges from its own files
   (`squareCraft` in `scripts/build-data.ts`) and bakes them into the page. A
   square's panel shows the badges it earned under its owner, each with what it
@@ -27,16 +40,25 @@ as badges on its panel ([ADR 0029](../adr/0029-booth-craft.md)).
 - The craft check never blocks a merge (enforced by: it isn't in
   `REQUIRED_CHECKS` in `scripts/booth-gate.ts`).
 - Each rule (enforced by: scripts/craft/craft.ts, scripts/craft/craft.test.ts).
+- A frame is drawn with no new dependency and no browser (enforced by:
+  scripts/craft/look-at-square.test.ts and the tests beside each file it uses,
+  run in Node by `npm test`).
 - The panel shows only earned badges, as text (enforced by: src/craft-badges.test.ts,
   smoke/craft.spec.ts).
 
 ## Where it lives
 
 `src/craft-badges.ts`, `scripts/build-data.ts`, `scripts/craft/craft.ts`, `scripts/craft/check-square.ts`,
-`scripts/hooks/check-turn.ts`, `tessl.json` (the booth and level instructions).
+`scripts/hooks/check-turn.ts`, `tessl.json` (the booth and level instructions),
+`scripts/craft/look-at-square.ts` with `scripts/craft/frame.ts`,
+`scripts/craft/replay.ts`, `scripts/craft/outline.ts`, `scripts/craft/corners.ts`,
+`scripts/craft/coverage.ts`, `scripts/craft/stroke.ts`, `scripts/craft/paint.ts`,
+`scripts/craft/lettering.ts` and `scripts/craft/png.ts` (a square's frame as a PNG),
+`plugins/north-pole/skills/build-a-booth/SKILL.md` (where builders are told to use it).
 
 ## Tested by
 
 `scripts/craft/craft.test.ts`, `scripts/craft/check-square.test.ts`,
 `scripts/hooks/hooks.test.ts`, `scripts/build-data.test.ts`,
-`src/craft-badges.test.ts`, `smoke/craft.spec.ts`.
+`src/craft-badges.test.ts`, `smoke/craft.spec.ts`, and the `.test.ts` beside
+each of the frame's files in `scripts/craft/`.

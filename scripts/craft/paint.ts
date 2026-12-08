@@ -42,7 +42,7 @@ function hexColour(digits: string): Colour | undefined {
 function rgbColour(text: string): Colour | undefined {
   const inside = /^rgba?\(([^)]*)\)$/.exec(text)?.[1];
   if (inside === undefined) return undefined;
-  const parts = inside.split(/[\s,/]+/).filter(Boolean);
+  const parts = inside.split(/[\s,/]/).filter(Boolean);
   if (parts.length < 3 || parts.length > 4) return undefined;
   const values = parts.map((part) =>
     part.endsWith('%') ? parseFloat(part) / 100 : parseFloat(part),
@@ -64,6 +64,7 @@ export function colourAlong(stops: Gradient['stops'], offset: number): Colour {
   const sorted = [...stops].sort((one, other) => one[0] - other[0]);
   const first = sorted.at(0);
   if (!first) return TRANSPARENT;
+  // Stryker disable next-line EqualityOperator: at the first stop's own offset the blend below gives its colour too
   if (offset <= first[0]) return first[1];
   let below = first;
   for (const stop of sorted) {

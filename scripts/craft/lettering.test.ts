@@ -19,6 +19,7 @@ describe('fontSize', () => {
   it("reads a font's size in pixels, or a canvas's ten by default", () => {
     expect(fontSize('bold 18px Georgia')).toBe(18);
     expect(fontSize('italic 12.5px serif')).toBe(12.5);
+    expect(fontSize('12.25px serif')).toBe(12.25);
     expect(fontSize('large serif')).toBe(10);
   });
 });

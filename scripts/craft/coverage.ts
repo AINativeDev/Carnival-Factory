@@ -30,9 +30,12 @@ interface Edge {
 function edgesOf(polygon: readonly Point[]): Edge[] {
   const edges: Edge[] = [];
   // The last point joins back to the first, so a polygon needn't repeat its start.
+  // Stryker disable next-line ArrayDeclaration: only an empty polygon has no last point, and its loop never runs
   let [x0, y0] = polygon.at(-1) ?? [0, 0];
   for (const [x1, y1] of polygon) {
+    // Stryker disable next-line EqualityOperator: a flat edge crosses no sample line, whichever list it is in
     if (y0 < y1) edges.push({ x0, y0, x1, y1, winding: 1 });
+    // Stryker disable next-line ConditionalExpression,EqualityOperator: as above, a flat edge crosses nothing
     else if (y1 < y0) edges.push({ x0: x1, y0: y1, x1: x0, y1: y0, winding: -1 });
     [x0, y0] = [x1, y1];
   }
@@ -42,6 +45,7 @@ function edgesOf(polygon: readonly Point[]): Edge[] {
 /** Adds `weight` across a row from `from` to `to`, sharing it out at the two ends by how much they cover. */
 export function addSpan(row: Float32Array, from: number, to: number, weight: number): void {
   const [start, end] = [Math.max(0, from), Math.min(row.length, to)];
+  // Stryker disable next-line EqualityOperator: an empty span adds nothing whether it returns here or not
   if (end <= start) return;
   const [first, last] = [Math.floor(start), Math.floor(end)];
   // A span ending on the row's last edge adds nothing past it: a typed array
@@ -59,7 +63,7 @@ export function addSpan(row: Float32Array, from: number, to: number, weight: num
 }
 
 const isInside = (winding: number, rule: FillRule) =>
-  rule === 'evenodd' ? winding % 2 !== 0 : winding !== 0;
+  rule === 'nonzero' ? winding !== 0 : winding % 2 !== 0;
 
 /** What a set of polygons covers of a frame `width` by `height` pixels, under a fill rule. */
 export function coverageOf(
@@ -72,6 +76,7 @@ export function coverageOf(
   const top = Math.max(0, Math.floor(Math.min(height, ...edges.map((edge) => edge.y0))));
   const bottom = Math.min(height, Math.ceil(Math.max(0, ...edges.map((edge) => edge.y1))));
   const cover = new Float32Array(width * Math.max(0, bottom - top));
+  // Stryker disable next-line EqualityOperator: the row past the last is an empty view, so nothing is added to it
   for (let y = top; y < bottom; y++) {
     const row = cover.subarray((y - top) * width, (y - top + 1) * width);
     for (let sample = 0; sample < SAMPLES; sample++) {
@@ -87,6 +92,7 @@ export function coverageOf(
       let from = 0;
       for (const crossing of crossings) {
         const wasInside = isInside(winding, rule);
+        // Stryker disable next-line AssignmentOperator: both rules ask only whether the count is nought or odd, either sign
         winding += crossing.winding;
         if (!wasInside && isInside(winding, rule)) from = crossing.x;
         else if (wasInside && !isInside(winding, rule)) addSpan(row, from, crossing.x, 1 / SAMPLES);
@@ -96,6 +102,6 @@ export function coverageOf(
   return { top, bottom: Math.max(top, bottom), cover };
 }
 
-/** How much a mask covers the pixel at `x`, `y`. */
+/** How much a mask covers the pixel at `x`, `y`: none above or below its rows, which it doesn't hold. */
 export const maskAt = (mask: Mask, width: number, x: number, y: number): number =>
-  y < mask.top || y >= mask.bottom ? 0 : (mask.cover[(y - mask.top) * width + x] ?? 0);
+  mask.cover[(y - mask.top) * width + x] ?? 0;

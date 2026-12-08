@@ -114,3 +114,28 @@ describe('maskAt', () => {
     expect(maskAt(mask, 2, 5, 1)).toBe(0);
   });
 });
+
+describe('coverageOf on the sample lines', () => {
+  it('counts an edge from the sample line it starts on, and not the one it ends on', () => {
+    const mask = coverageOf([square(0, 0.125, 1)], 1, 2);
+    expect([maskAt(mask, 1, 0, 0), maskAt(mask, 1, 0, 1)]).toEqual([1, 0]);
+  });
+
+  it('follows a slope that starts partway down the frame', () => {
+    const mask = coverageOf(
+      [
+        [
+          [0, 1],
+          [2, 3],
+          [0, 3],
+        ],
+      ],
+      2,
+      3,
+    );
+    expect(maskAt(mask, 2, 0, 1)).toBeCloseTo(0.5);
+    expect(maskAt(mask, 2, 1, 2)).toBeCloseTo(0.5);
+    expect(maskAt(mask, 2, 0, 2)).toBe(1);
+    expect(maskAt(mask, 2, 1, 1)).toBe(0);
+  });
+});

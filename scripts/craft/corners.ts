@@ -32,6 +32,7 @@ export function arcTo(
   const [startX, startY] = [x1 + (inX / inLength) * along, y1 + (inY / inLength) * along];
   const [endX, endY] = [x1 + (outX / outLength) * along, y1 + (outY / outLength) * along];
   // The centre sits off the line in, on the side the corner turns to.
+  // Stryker disable next-line EqualityOperator: cross is never nought here, the straight corner returned above
   const side = cross > 0 ? 1 : -1;
   const [centreX, centreY] = [
     startX - (inY / inLength) * radius * side,
@@ -44,6 +45,7 @@ export function arcTo(
     radius,
     Math.atan2(startY - centreY, startX - centreX),
     Math.atan2(endY - centreY, endX - centreX),
+    // Stryker disable next-line EqualityOperator: cross is never nought here, as above
     cross > 0,
   );
 }
@@ -61,7 +63,9 @@ export function roundRect(
   ...[x, y, width, height, radii]: [number, number, number, number, unknown]
 ): void {
   const r = cornerRadius(radii, width, height);
+  // Stryker disable next-line EqualityOperator: a rectangle of no width is the same either way round
   const [left, right] = width < 0 ? [x + width, x] : [x, x + width];
+  // Stryker disable next-line EqualityOperator: a rectangle of no height is the same either way round
   const [top, bottom] = height < 0 ? [y + height, y] : [y, y + height];
   const quarter = Math.PI / 2;
   outline.moveTo(left + r, top);

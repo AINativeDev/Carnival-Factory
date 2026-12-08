@@ -263,6 +263,10 @@ plugins/north-pole/         the factory's own skills: assessing booth requests,
                             welcoming feedback and ideas, and the house-rules
                             review lens
 scripts/
+  craft/look-at-square.ts   draws one frame of a square as a PNG with plain node, for
+                            booth builders to look at in the sandbox (frame.ts,
+                            replay.ts and the files beside them paint it, png.ts
+                            writes it)
   flashing.ts               the smoke test's flashing check (plain functions)
   ownership.ts              the booth ownership rule (plain functions)
   check-booth-ownership.ts  the CI check that enforces it

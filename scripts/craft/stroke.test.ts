@@ -24,6 +24,17 @@ describe('clockwise', () => {
     expect(clockwise(turning)).toBe(turning);
     expect(
       clockwise([
+        [0, 0],
+        [0, 1],
+        [1, 1],
+      ]),
+    ).toEqual([
+      [1, 1],
+      [0, 1],
+      [0, 0],
+    ]);
+    expect(
+      clockwise([
         [1, 1],
         [1, 0],
         [0, 0],

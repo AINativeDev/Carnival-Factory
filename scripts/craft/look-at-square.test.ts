@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import type { ResolveFnOutput, ResolveHookContext } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -57,12 +57,18 @@ describe('squareFile', () => {
     );
     expect(squareFile('carnival/attractions/ferris-wheel')).toMatch(/attraction\.ts$/);
     expect(squareFile('carnival/levels/jedi4ever/squares/cocoa-hut')).toMatch(/square\.ts$/);
+    expect(squareFile('carnival/attractions/snowball-toss')).toMatch(/attraction\.ts$/);
   });
 
   it('says what is missing from a folder with no drawing', () => {
     const empty = mkdtempSync(join(tmpdir(), 'square-'));
-    writeFileSync(join(empty, 'README.md'), '# Nothing\n');
-    expect(() => squareFile(empty)).toThrow('has no booth.ts, attraction.ts or square.ts.');
+    const unbuilt = join(empty, 'booths', 'someone');
+    mkdirSync(unbuilt, { recursive: true });
+    writeFileSync(join(unbuilt, 'square.ts'), 'export {};\n');
+    for (const folder of [empty, unbuilt])
+      expect(() => squareFile(folder)).toThrow(
+        `${folder} is not a booth's, an attraction's or a level square's folder.`,
+      );
   });
 });
 

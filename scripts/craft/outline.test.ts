@@ -41,6 +41,8 @@ describe('transforms', () => {
     expect(backX).toBeCloseTo(7);
     expect(backY).toBeCloseTo(-3);
     expect(invert([0, 0, 0, 0, 3, 3])).toEqual(IDENTITY);
+    expect(invert([2, 0, 0, 4, 6, 8])).toEqual([0.5, -0, -0, 0.25, -3, -2]);
+    expect(invert([1, 2, 3, 4, 5, 6])).toEqual([-2, 1, 1.5, -0.5, 1, -2]);
   });
 });
 
@@ -134,6 +136,7 @@ describe('Outline', () => {
   it('draws a turned ellipse', () => {
     const outline = new Outline(() => IDENTITY);
     outline.ellipse(10, 0, 4, 2, Math.PI / 2, 0, Math.PI / 2);
+    expect(rounded(outline)[0]?.points).toHaveLength(17);
     expect(rounded(outline)[0]?.points[0]).toEqual([10, 4]);
     expect(rounded(outline)[0]?.points.at(-1)).toEqual([8, 0]);
   });
@@ -152,7 +155,7 @@ describe('Outline', () => {
     const outline = new Outline(() => IDENTITY);
     outline.curveTo();
     expect(outline.subpaths).toHaveLength(0);
-    outline.curveTo(2, 2, 4, 4, 6, 6);
+    outline.curveTo(2, 2, 4, 4, 6, 6, 99);
     expect(rounded(outline)[0]?.points[0]).toEqual([2, 2]);
     expect(rounded(outline)[0]?.points.at(-1)).toEqual([6, 6]);
   });
