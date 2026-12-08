@@ -2,6 +2,7 @@
  * The bell on the robin's scarf: a tiny gold bell hung from the end of the
  * scarf's tail. Each hop kicks it back behind the robin, and it swings to and
  * fro, a little less each time, until it hangs still before the next hop.
+ * As the robin takes off the bell flashes brightly, then dims to plain gold.
  * The swing is worked out from the robin's own clock, so it keeps no state.
  */
 import { circle, colors, polygon, type Ctx } from './brushes';
@@ -14,6 +15,12 @@ const KICK = 0.5;
 const RATE = 3;
 /** How fast the swing dies away, so the bell hangs still again before the next hop. */
 const DAMPING = 6;
+/**
+ * Seconds a hop's flash takes to fade: half a hop, so the bell is plain gold
+ * again before the next one. Two flashes a second on a bell this tiny stays
+ * well inside the flashing check's limits (`scripts/flashing.ts`).
+ */
+const FLASH = 0.25;
 
 /** Where the bell is: the scarf end it hangs from, its middle, its size and its swing. */
 export interface ScarfBell {
@@ -41,6 +48,22 @@ export function bellSwing(robin: Robin): number {
   return -robin.heading * KICK * fading * Math.sin(sinceHop * RATE * Math.PI * 2);
 }
 
+/** How brightly the bell flashes, from 1 the moment the robin hops down to 0 a quarter of a second later. */
+export function bellFlash(robin: Robin): number {
+  const sinceHop = robin.seconds - Math.floor(robin.seconds / HOP) * HOP;
+  return Math.max(0, 1 - sinceHop / FLASH) ** 2;
+}
+
+/** The flash's halo: soft rings of warm light round the bell, as strong as the flash. */
+function drawFlash(ctx: Ctx, bell: ScarfBell, flash: number) {
+  ctx.fillStyle = colors.snowLit;
+  for (const reach of [4.5, 3, 1.8]) {
+    ctx.globalAlpha = 0.3 * flash;
+    circle(ctx, bell.x, bell.y, bell.radius * reach);
+  }
+  ctx.globalAlpha = 1;
+}
+
 /** The bell hanging from the end of the scarf's tail, swung by `bellSwing`. */
 export function scarfBell(robin: Robin, size: number): ScarfBell {
   const u = unit(size);
@@ -61,10 +84,13 @@ export function scarfBell(robin: Robin, size: number): ScarfBell {
 /**
  * The bell, drawn behind the robin's body with the scarf's tail: a thread to
  * the scarf, a gold dome flaring to its lip, shaded on its right and lit on
- * its upper left, and a dark clapper peeping out below.
+ * its upper left, and a dark clapper peeping out below. While it flashes, a
+ * halo shines round it and its dome glows nearly white.
  */
 export function drawScarfBell(ctx: Ctx, size: number, robin: Robin) {
   const bell = scarfBell(robin, size);
+  const flash = bellFlash(robin);
+  if (flash > 0) drawFlash(ctx, bell, flash);
   const r = bell.radius;
   const cos = Math.cos(bell.swing);
   const sin = Math.sin(bell.swing);
@@ -81,4 +107,8 @@ export function drawScarfBell(ctx: Ctx, size: number, robin: Robin) {
   polygon(ctx, [at(-0.45, 0.5), ...rim, at(-1.05, 2.15), at(-0.75, 1.7)], colors.gold);
   polygon(ctx, [at(0.2, 0.55), ...rim, at(0.45, 2.15)], colors.gingerbread);
   polygon(ctx, [at(-0.3, 0.65), at(-0.1, 0.65), at(-0.35, 1.6), at(-0.55, 1.6)], colors.glow);
+  if (flash === 0) return;
+  ctx.globalAlpha = 0.85 * flash;
+  polygon(ctx, [at(-0.45, 0.5), ...rim, at(-1.05, 2.15), at(-0.75, 1.7)], colors.snowLit);
+  ctx.globalAlpha = 1;
 }

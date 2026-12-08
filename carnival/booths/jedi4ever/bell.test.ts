@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Ctx } from './brushes';
-import { bellSwing, drawScarfBell, scarfBell } from './bell';
+import { bellFlash, bellSwing, drawScarfBell, scarfBell } from './bell';
 import { HOP, type Robin } from './robin';
 import { scarfTail } from './scarf';
 
@@ -34,6 +34,26 @@ describe('bellSwing', () => {
   });
 });
 
+describe('bellFlash', () => {
+  it('flashes at its brightest the moment the robin hops', () => {
+    expect(bellFlash({ ...standing, seconds: 0 })).toBeCloseTo(1);
+    expect(bellFlash({ ...standing, seconds: HOP * 2 })).toBeCloseTo(1);
+  });
+
+  it('fades fast, and is dark again long before the next hop', () => {
+    expect(bellFlash({ ...standing, seconds: 0.05 })).toBeLessThan(1);
+    expect(bellFlash({ ...standing, seconds: 0.05 })).toBeGreaterThan(0.4);
+    expect(bellFlash({ ...standing, seconds: HOP * 0.5 })).toBeLessThan(0.05);
+    expect(bellFlash({ ...standing, seconds: HOP * 0.97 })).toBe(0);
+  });
+
+  it('flashes on every hop alike', () => {
+    expect(bellFlash({ ...standing, seconds: HOP * 5 + 0.03 })).toBeCloseTo(
+      bellFlash({ ...standing, seconds: 0.03 }),
+    );
+  });
+});
+
 describe('scarfBell', () => {
   it('hangs from the end of the scarf’s tail', () => {
     const bell = scarfBell(standing, 100);
@@ -59,31 +79,46 @@ describe('scarfBell', () => {
   });
 });
 
+/** Draws the bell on a canvas that only records each fill's colour and how opaque it was. */
+function bellFills(robin: Robin) {
+  const fills: { color: string; alpha: number }[] = [];
+  const ignore = () => undefined;
+  const canvas = {
+    fillStyle: '',
+    globalAlpha: 1,
+    strokeStyle: '',
+    lineWidth: 0,
+    beginPath: ignore,
+    closePath: ignore,
+    moveTo: ignore,
+    lineTo: ignore,
+    quadraticCurveTo: ignore,
+    arc: ignore,
+    ellipse: ignore,
+    stroke: ignore,
+    save: ignore,
+    restore: ignore,
+    translate: ignore,
+    rotate: ignore,
+    fill() {
+      fills.push({ color: canvas.fillStyle, alpha: canvas.globalAlpha });
+    },
+  };
+  drawScarfBell(canvas as unknown as Ctx, 100, robin);
+  expect(canvas.globalAlpha).toBe(1);
+  return fills;
+}
+
 describe('drawing the bell', () => {
   it('paints a gold bell on its loop', () => {
-    const fills: string[] = [];
-    const ignore = () => undefined;
-    const canvas = {
-      fillStyle: '',
-      strokeStyle: '',
-      lineWidth: 0,
-      beginPath: ignore,
-      closePath: ignore,
-      moveTo: ignore,
-      lineTo: ignore,
-      quadraticCurveTo: ignore,
-      arc: ignore,
-      ellipse: ignore,
-      stroke: ignore,
-      save: ignore,
-      restore: ignore,
-      translate: ignore,
-      rotate: ignore,
-      fill() {
-        fills.push(canvas.fillStyle);
-      },
-    };
-    drawScarfBell(canvas as unknown as Ctx, 100, standing);
-    expect(fills).toContain('#f4c542');
+    expect(bellFills(standing).map((fill) => fill.color)).toContain('#f4c542');
+  });
+
+  it('shines with a bright halo as the robin hops, and none while it stands', () => {
+    const halo = (robin: Robin) => bellFills(robin).filter((fill) => fill.alpha < 1);
+    expect(halo({ ...standing, seconds: HOP * 0.97 })).toHaveLength(0);
+    const flashing = halo({ ...standing, seconds: 0 });
+    expect(flashing.length).toBeGreaterThan(0);
+    expect(flashing.map((fill) => fill.color)).toContain('#fff4e2');
   });
 });

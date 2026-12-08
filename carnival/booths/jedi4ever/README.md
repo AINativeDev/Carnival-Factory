@@ -23,7 +23,9 @@ above it.
   tail with each hop. It wears a tiny red scarf whose tail flutters out behind
   it, drooping while it stands and streaming out as it hops (`scarf.ts`). A tiny gold bell hangs from the end of
   the scarf: each hop kicks it back behind the robin, and it swings to and fro a
-  little, settling before the next hop (`bell.ts`). Between hops a few small snowflakes
+  little, settling before the next hop. As the robin takes off the bell flashes
+  brightly, a warm halo round a nearly white dome, and dims back to gold within
+  a quarter of a second (`bell.ts`). Between hops a few small snowflakes
   drift down and settle on the scarf, and each hop shakes them off to tumble
   down to the rim and melt (`scarf-snow.ts`). Like the van it keeps its red breast in the noir street.
   When the pointer comes near it turns its head to look at it, cocked up
@@ -55,6 +57,6 @@ the run in progress, who is steering and the best score, for one visit.
   `dashboard.ts` the dials, and `robin.ts` the robin (`robinAt`,
   `robinLook`, `drawRobin`), tested in `robin.test.ts`, with its scarf in
   `scarf.ts` (`scarfKnot`, `scarfTail`), tested in `scarf.test.ts`, its bell in `bell.ts` (`bellSwing`,
-  `scarfBell`, `drawScarfBell`), tested in `bell.test.ts`, and the
+  `bellFlash`, `scarfBell`, `drawScarfBell`), tested in `bell.test.ts`, and the
   snow on it in `scarf-snow.ts` (`scarfSnow`, `drawScarfSnow`), tested in
   `scarf-snow.test.ts`.
