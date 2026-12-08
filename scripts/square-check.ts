@@ -71,7 +71,8 @@ export function checkCommands(scope: string): string[][] {
   const folder = `carnival/${known.folder}/${login}`;
   return [
     ['npx', 'eslint', '--config', 'eslint.config.js', '--pass-on-unpruned-suppressions', folder],
-    ['npx', 'markdownlint-cli2', `${folder}/**/*.md`],
+    // --no-globs: the config's own "**/*.md" would lint the whole repository too
+    ['npx', 'markdownlint-cli2', '--no-globs', `${folder}/**/*.md`],
     ['node', 'scripts/check-json.ts'],
     ['npx', 'knip'],
     ['npx', 'prettier', '--check', folder],

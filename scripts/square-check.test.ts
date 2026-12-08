@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkCommands, checkScope, scopeOutput } from './square-check';
@@ -39,6 +41,8 @@ describe('checkScope', () => {
     expect(scopeOutput('eslint.config.js\n')).toBe('');
   });
 });
+
+const repository = join(import.meta.dirname, '..');
 
 describe('checkCommands', () => {
   it('runs the house rules on the folder from the one config, never a config inside it', () => {
@@ -84,7 +88,7 @@ describe('checkCommands', () => {
   it('is these commands, in this order, for a booth', () => {
     expect(checkCommands('booth/ana').map((command) => command.join(' '))).toEqual([
       'npx eslint --config eslint.config.js --pass-on-unpruned-suppressions carnival/booths/ana',
-      'npx markdownlint-cli2 carnival/booths/ana/**/*.md',
+      'npx markdownlint-cli2 --no-globs carnival/booths/ana/**/*.md',
       'node scripts/check-json.ts',
       'npx knip',
       'npx prettier --check carnival/booths/ana',
@@ -92,6 +96,37 @@ describe('checkCommands', () => {
       'node scripts/strict-types.ts',
       'npx vitest run carnival/booths/ana src/northpole/booths.test.ts scripts/square-code.test.ts scripts/square-size.test.ts scripts/square-lint-reach.test.ts',
     ]);
+  });
+
+  it("lints the folder's Markdown with the repository's config, and nothing outside it", () => {
+    // The config's own "**/*.md" globs once linted every file in the repository (#407).
+    const root = mkdtempSync(join(tmpdir(), 'square-check-'));
+    copyFileSync(
+      join(repository, '.markdownlint-cli2.jsonc'),
+      join(root, '.markdownlint-cli2.jsonc'),
+    );
+    mkdirSync(join(root, 'carnival', 'booths', 'ana'), { recursive: true });
+    writeFileSync(join(root, 'stray.md'), '# Stray\n\n\n\nTwo headings in a row\n# Again\n');
+    const markdown = (readme: string) => {
+      writeFileSync(join(root, 'carnival', 'booths', 'ana', 'README.md'), readme);
+      const lint = checkCommands('booth/ana').find((command) => command[1] === 'markdownlint-cli2');
+      const cli = join(
+        repository,
+        'node_modules',
+        'markdownlint-cli2',
+        'markdownlint-cli2-bin.mjs',
+      );
+      const run = spawnSync('node', [cli, ...(lint ?? []).slice(2)], {
+        cwd: root,
+        encoding: 'utf8',
+      });
+      return { status: run.status, output: run.stdout + run.stderr };
+    };
+    expect(markdown('# Ana\n\nA booth.\n')).toMatchObject({ status: 0 });
+    const broken = markdown('# Ana\n\n\n\nA booth.\n');
+    expect(broken.status).toBe(1);
+    expect(broken.output).toContain('carnival/booths/ana/README.md');
+    expect(broken.output).not.toContain('stray.md');
   });
 
   it('is what the full check does too: the one ESLint config, never one in a folder', () => {

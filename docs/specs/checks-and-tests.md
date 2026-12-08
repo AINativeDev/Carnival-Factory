@@ -166,7 +166,9 @@ over … ms to …, so it was stopped` or `… failed: it stopped answering`), a
   else, every push to `main`, and the run the merge gate dispatches on
   `main` after it merges a booth, runs the full check. A scoped run skips the
   coverage of changed lines, since it records none and changes no lines it
-  measures. ESLint always runs
+  measures. Markdownlint runs with `--no-globs`, so it lints only the
+  folder's Markdown, not the whole repository the config's `globs` name.
+  ESLint always runs
   with `--config eslint.config.js`, so a config file inside a folder can't
   change the rules ([ADR 0053](../adr/0053-square-only-check.md); enforced
   by: scripts/square-check.ts, scripts/square-check.test.ts,
