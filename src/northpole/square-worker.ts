@@ -27,15 +27,31 @@ const levelSquares = import.meta.glob<NorthPoleSquare | undefined>(
 const send = (message: object, transfer: Transferable[] = []) =>
   (postMessage as (message: unknown, transfer: Transferable[]) => void)(message, transfer);
 
+/**
+ * The loader a table of squares holds for one file, or none. The name comes
+ * from a message, so only what the table itself holds counts, and only a
+ * function: never something every object inherits, such as `constructor`,
+ * which calling would run instead of a square. The address is checked before
+ * it gets here (readFrameAddress), and this holds without that.
+ */
+export function ownLoader(table: Record<string, Loader>, file: string): Loader | undefined {
+  if (!Object.hasOwn(table, file)) return undefined;
+  const loader: unknown = table[file];
+  return typeof loader === 'function' ? (loader as Loader) : undefined;
+}
+
 async function load(hash: string): Promise<NorthPoleSquare> {
   const address = readFrameAddress(hash);
   if (!address) throw new Error(`Not a square: ${hash}`);
-  const loader: Loader | undefined =
+  const loader =
     address.kind === 'booth'
-      ? booths[`../../carnival/booths/${address.id}/booth.ts`]
+      ? ownLoader(booths, `../../carnival/booths/${address.id}/booth.ts`)
       : address.kind === 'level'
-        ? levelSquares[`../../carnival/levels/${address.level}/squares/${address.id}/square.ts`]
-        : attractions[`../../carnival/attractions/${address.id}/attraction.ts`];
+        ? ownLoader(
+            levelSquares,
+            `../../carnival/levels/${address.level}/squares/${address.id}/square.ts`,
+          )
+        : ownLoader(attractions, `../../carnival/attractions/${address.id}/attraction.ts`);
   if (!loader) throw new Error(`No ${address.kind} called ${address.id}`);
   const square = await loader();
   if (!square || square.id !== address.id || typeof square.draw !== 'function') {

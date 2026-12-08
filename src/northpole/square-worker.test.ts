@@ -124,6 +124,23 @@ describe('loading a square', () => {
   });
 });
 
+describe("picking a square's loader", () => {
+  const loader = () => Promise.resolve(undefined);
+
+  it('takes only a loader the table itself holds, never one it inherits or anything else', async () => {
+    await startWorker();
+    const { ownLoader } = await import('./square-worker');
+    expect(ownLoader({ here: loader }, 'here')).toBe(loader);
+    expect(ownLoader({ here: loader }, 'elsewhere')).toBeUndefined();
+    // What every object inherits is no square: calling it would run something else.
+    expect(ownLoader({ here: loader }, 'constructor')).toBeUndefined();
+    expect(ownLoader(Object.create({ here: loader }) as Record<string, never>, 'here')).toBe(
+      undefined,
+    );
+    expect(ownLoader({ here: 'not a loader' } as never, 'here')).toBeUndefined();
+  });
+});
+
 describe('drawing a square', () => {
   it('draws nothing before its square has loaded, or for a request it cannot read', async () => {
     await startWorker();
