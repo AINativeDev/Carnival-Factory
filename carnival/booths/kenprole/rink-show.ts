@@ -151,9 +151,9 @@ export function advance(
     return { ...tapRink(rink, time), spark, last: time };
   }
   const quietSince = Math.max(rink.showAt ?? 0, rink.spark?.at ?? 0);
-  if (!pointer && time - quietSince > AUTO) {
+  if (!pointer && time - quietSince >= AUTO) {
     // Start on the beat of every AUTO since the quiet began, not on the frame that
-    // noticed it, so a skipped or late frame never shifts the show.
+    // noticed it, so a skipped or late frame never shifts the show, even right on a beat.
     const showAt = quietSince + Math.floor((time - quietSince) / AUTO) * AUTO;
     return { ...rink, showAt, flareFrom: treeFlare(rink, showAt), last: time };
   }

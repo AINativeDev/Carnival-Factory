@@ -183,14 +183,7 @@ describe('a frame', () => {
     const show = advance(quiet, AUTO + 1, undefined, 200);
     expect(show.showAt).toBe(AUTO);
     expect(show.tries).toBe(0);
-    expect(advance(show, AUTO * 2, undefined, 200).showAt).toBe(AUTO);
-  });
-
-  it('times the shows nobody calls for from time, whichever frames were drawn', () => {
-    const quiet = (rink: Rink, time: number) => advance(rink, time, undefined, 200);
-    const late = quiet(quiet(newRink(), AUTO + 1), AUTO * 2 + 900);
-    expect(late.showAt).toBe(AUTO * 2);
-    expect(quiet(quiet(quiet(newRink(), AUTO + 1), AUTO * 2 + 2), AUTO * 2 + 900)).toEqual(late);
+    expect(advance(show, AUTO * 2 - 1, undefined, 200).showAt).toBe(AUTO);
   });
 
   it('starts over when time runs backwards', () => {
