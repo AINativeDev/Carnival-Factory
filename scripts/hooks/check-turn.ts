@@ -31,6 +31,12 @@ const RUN_FILES = /^(?:\.cloud-launch(?:\/|$)|launch-result\.json$|\.local(?:\/|
 const STATUS = ['status', '--porcelain', '--untracked-files=all'];
 
 /**
+ * A rename's two ends, each a quoted path or one with no space, since git quotes any path
+ * with a space. A rename line that isn't this counts as a change.
+ */
+const RENAME = /^("(?:[^"\\]|\\.)*"|\S+) -> ("(?:[^"\\]|\\.)*"|\S+)$/;
+
+/**
  * Whether `git status --porcelain` shows a change beyond the run's own files.
  * A status that failed counts as a change, so the checks still run when git can't say.
  */
@@ -40,8 +46,11 @@ export function changesTheProject(status: Ran): boolean {
     .split('\n')
     .filter((line) => line.trim())
     .some((line) => {
-      // A rename or copy reads `old -> new`, and both ends must be the run's own.
-      const paths = /[RC]/.test(line.slice(0, 2)) ? line.slice(3).split(' -> ') : [line.slice(3)];
+      // A rename or copy reads `old -> new`, and both ends must be the run's own. A ` -> `
+      // inside quotes is part of a name, not the arrow.
+      const paths = /[RC]/.test(line.slice(0, 2))
+        ? (line.slice(3).match(RENAME)?.slice(1) ?? [line])
+        : [line.slice(3)];
       // Git quotes a path with spaces or unusual characters, so look inside the quotes.
       return paths.some((path) => !RUN_FILES.test(path.replace(/^"(.*)"$/, '$1')));
     });

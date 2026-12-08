@@ -125,6 +125,10 @@ describe('changesTheProject', () => {
       ' M ".local/caf\\303\\251.md"',
       '?? ".cloud-launch/a b.json"',
       'R  ".local/a b" -> ".local/c d"',
+      'R  ".local/a -> b" -> .local/c',
+      'C  .local/c -> ".local/a -> b"',
+      '?? .local/ReadMe.md',
+      ' M .local/Copy.md\n   \n',
       '?? .local',
       '?? .cloud-launch',
     ])
@@ -148,6 +152,11 @@ describe('changesTheProject', () => {
       '?? ".localrc x"',
       '?? "x.local/a b"',
       '?? .local"',
+      'R  ".local/a -> b" -> src/c',
+      'R  ".local/a -> b" -> "src/x -> .local"',
+      'R  .local/a',
+      '?? launch-result.json""',
+      '?? ".local/a"b',
     ])
       expect(changesTheProject({ status: 0, stdout: line, stderr: '' }), line).toBe(true);
   });
