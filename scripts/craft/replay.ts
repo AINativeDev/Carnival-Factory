@@ -4,6 +4,7 @@
  * shadows and images, are skipped.
  */
 import type { CanvasCall } from '../../src/test-support/recording-canvas.ts';
+import { keeps } from './canvas-settings.ts';
 import { arcTo, roundRect } from './corners.ts';
 import { drawText } from './lettering.ts';
 import type { FillRule } from './coverage.ts';
@@ -127,7 +128,10 @@ const PLAYS: Partial<Record<string, Play>> = {
   },
 };
 
-/** The settings a square makes that change what the frame draws; others, such as shadows, are skipped. */
+/**
+ * The settings a square makes that change what the frame draws, each only when
+ * a canvas would keep it (canvas-settings.ts); others, such as shadows, are skipped.
+ */
 const SETTINGS: Partial<
   Record<string, (frame: Frame, value: unknown, paint: () => Paint | undefined) => void>
 > = {
@@ -138,19 +142,19 @@ const SETTINGS: Partial<
     frame.state.stroke = paint() ?? frame.state.stroke;
   },
   globalAlpha: (frame, value) => {
-    if (typeof value === 'number' && value >= 0 && value <= 1) frame.state.alpha = value;
+    frame.state.alpha = value as number;
   },
   lineWidth: (frame, value) => {
-    if (typeof value === 'number' && value > 0) frame.state.lineWidth = value;
+    frame.state.lineWidth = value as number;
   },
   lineCap: (frame, value) => {
-    if (value === 'butt' || value === 'round' || value === 'square') frame.state.lineCap = value;
+    frame.state.lineCap = value as Frame['state']['lineCap'];
   },
   lineJoin: (frame, value) => {
-    if (value === 'miter' || value === 'round' || value === 'bevel') frame.state.lineJoin = value;
+    frame.state.lineJoin = value as Frame['state']['lineJoin'];
   },
   miterLimit: (frame, value) => {
-    if (typeof value === 'number' && value > 0) frame.state.miterLimit = value;
+    frame.state.miterLimit = value as number;
   },
   font: (frame, value) => {
     frame.state.font = String(value);
@@ -183,7 +187,9 @@ export function replay(calls: readonly CanvasCall[], frame: Frame): void {
     const value = args[0];
     const paint = () =>
       typeof value === 'string' ? (gradients.get(value) ?? colourOf(value)) : undefined;
-    if (name.startsWith('=')) SETTINGS[name.slice(1)]?.(frame, value, paint);
-    else PLAYS[name]?.(frame, args);
+    // A recorded gradient is its name, so the rule reads the gradient itself.
+    const given = typeof value === 'string' ? (gradients.get(value) ?? value) : value;
+    if (!name.startsWith('=')) PLAYS[name]?.(frame, args);
+    else if (keeps(name.slice(1), given)) SETTINGS[name.slice(1)]?.(frame, value, paint);
   }
 }

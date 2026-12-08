@@ -126,6 +126,8 @@ describe('offsetOf', () => {
     expect(offsetOf(moving, 0, 0)).toBe(0);
     expect(offsetOf(moving, 40, 0)).toBe(1);
     expect(offsetOf(gradient('radial', [0, 0, 5, 0, 0, 5]), 9, 9)).toBeUndefined();
+    const edge = gradient('radial', [0, 0, 0, 1, 0, 1]);
+    expect([offsetOf(edge, 0, 5), offsetOf(edge, 2, 0)]).toEqual([undefined, 1]);
   });
 
   it('paints nothing outside the cone a small circle moving out of a big one sweeps', () => {

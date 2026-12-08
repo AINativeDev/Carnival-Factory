@@ -117,6 +117,23 @@ describe('replay of settings', () => {
     expect(pixelOf(bytes, 4, 1, 1)).toEqual([0, 255, 0, 255]);
   });
 
+  it('keeps the colours it has for a paint it was given as no name or colour', () => {
+    const frame = new Frame(1, 1);
+    replay(
+      [
+        ['=fillStyle', '#00ff00'],
+        ['=strokeStyle', '#0000ff'],
+        ['=fillStyle', {}],
+        ['=strokeStyle', {}],
+      ],
+      frame,
+    );
+    expect([frame.state.fill, frame.state.stroke]).toEqual([
+      [0, 255, 0, 1],
+      [0, 0, 255, 1],
+    ]);
+  });
+
   it('takes an alpha from nought to one, and ignores anything else', () => {
     const alpha = (...values: unknown[]) =>
       pixelOf(

@@ -117,6 +117,12 @@ describe('pointerOf', () => {
   });
 });
 
+/** A PNG's pixel rows, each after its filter byte. */
+function rowsOf(png: Buffer): Buffer {
+  const at = png.indexOf('IDAT') + 4;
+  return inflateSync(png.subarray(at, at + png.readUInt32BE(at - 8)));
+}
+
 describe('pictureOf', () => {
   const seen: unknown[][] = [];
   const square: NorthPoleSquare = {
@@ -136,9 +142,7 @@ describe('pictureOf', () => {
     const png = pictureOf(square, look);
     expect(seen.at(-1)).toEqual([4, 0, undefined]);
     expect(png.readUInt32BE(16)).toBe(4);
-    const at = png.indexOf('IDAT') + 4;
-    const rows = inflateSync(png.subarray(at, at + png.readUInt32BE(at - 8)));
-    expect([...rows.subarray(0, 17)]).toEqual([
+    expect([...rowsOf(png).subarray(0, 17)]).toEqual([
       0, 255, 0, 0, 255, 255, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0, 0,
     ]);
   });

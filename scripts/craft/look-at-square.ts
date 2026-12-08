@@ -19,6 +19,7 @@ import { pathToFileURL } from 'node:url';
 import type { NorthPoleSquare } from '../../src/northpole/square.ts';
 import { safePath } from '../safe-path.ts';
 import { bytesOf, Frame } from './frame.ts';
+import { Gradients } from './kept-gradients.ts';
 import { liveDrawingOf } from './live-context.ts';
 import { encodePng } from './png.ts';
 import { replay } from './replay.ts';
@@ -106,15 +107,20 @@ export function pointerOf(look: Look, before: number, time: number) {
   return { x: look.at[0] * look.size, y: look.at[1] * look.size, down: presses > 0, presses };
 }
 
-/** The last frame of a square as a PNG: every frame up to it drawn, then the last played onto pixels. */
+/**
+ * The last frame of a square as a PNG: every frame up to it drawn, then the
+ * last played onto pixels. The square's gradients carry from frame to frame,
+ * so one it made once still paints.
+ */
 export function pictureOf(square: NorthPoleSquare, look: Look): Buffer {
   let before = -1;
   let calls: ReturnType<typeof liveDrawingOf> = [];
+  const gradients = new Gradients();
   for (const time of framesUpTo(look.time)) {
     const pointer = pointerOf(look, before, time);
     calls = liveDrawingOf((ctx) => {
       square.draw(ctx, look.size, time, pointer);
-    });
+    }, gradients);
     before = time;
   }
   const frame = new Frame(look.size, look.size);
