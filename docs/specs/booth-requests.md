@@ -118,7 +118,13 @@ they agree on, and the factory builds the accepted ones.
   to the factory. It runs in an environment of its own, and Tessl made the
   entry when the loop moved here from Tessl's web app, where the three loops
   that collect the findings still live (enforced by: `tessl loop validate`,
-  the `validate` check).
+  the `validate` check). Its `instructions` say how a ticket is written
+  here: five parts on top that a maintainer can decide from (the problem in
+  one line, what it looks like, the fix, the risk, what to decide), one
+  problem per ticket with a parent issue and sub-issues for a theme, and up
+  to 12 tickets a person in a run
+  ([ADR 0090](../adr/0090-tickets-a-maintainer-can-decide-from.md); enforced
+  by: scripts/findings-loop.test.ts, which checks the words, not the tickets).
 
 ## Rules
 
