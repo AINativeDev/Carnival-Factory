@@ -1,9 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { analyticsConfig, capture, startAnalytics, type Page } from './analytics';
+import { analyticsConfig, capture, startAnalytics, type Page, type Visit } from './analytics';
 
 const config = { key: 'phc_test', host: 'https://eu.i.posthog.com' };
+const visit = (): Visit => ({
+  pageId: 'id',
+  session: 'session-1',
+  referrer: 'https://news.test/a',
+});
 
 describe('analyticsConfig: off until it is set', () => {
   it('stays off without a key and a host, as in previews and forks', () => {
@@ -55,7 +60,7 @@ function fakePage(hash: string) {
   const listeners: Partial<Record<string, (event: { target: unknown; detail?: unknown }) => void>> =
     {};
   const page: Page = {
-    location: { hash, href: `https://x.test/${hash}` },
+    location: { hash, href: `https://x.test/${hash}`, host: 'x.test', pathname: '/', search: '' },
     addEventListener: (type, listener) => (listeners[type] = listener as never),
   };
   return { page, listeners };
@@ -65,14 +70,15 @@ describe('startAnalytics', () => {
   it('does nothing at all when analytics is off', () => {
     const { page, listeners } = fakePage('#/');
     const sent: string[] = [];
-    startAnalytics(
-      undefined,
-      page,
-      () => 'id',
-      (_url, body) => sent.push(body) > 0,
-    );
+    let asked = 0;
+    const newVisit = () => {
+      asked += 1;
+      return visit();
+    };
+    startAnalytics(undefined, page, newVisit, (_url, body) => sent.push(body) > 0);
     expect(sent).toEqual([]);
     expect(listeners).toEqual({});
+    expect(asked).toBe(0);
   });
 
   it('counts the first view, every route change, and the clicks that matter', () => {
@@ -80,25 +86,56 @@ describe('startAnalytics', () => {
     const events: string[] = [];
     const send = (_url: string, body: string) =>
       events.push((JSON.parse(body) as { event: string }).event) > 0;
-    startAnalytics(config, page, () => 'id', send);
+    startAnalytics(config, page, visit, send);
     page.location.hash = '#/factory';
     listeners.hashchange?.({ target: null });
     listeners.click?.({ target: { closest: () => null } });
     listeners.click?.({ target: null });
     const copy = { closest: (selector: string) => (selector === '.visit-copy' ? {} : null) };
     listeners.click?.({ target: copy });
-    expect(events).toEqual(['square_opened', 'factory_viewed', 'share_copied']);
+    listeners.pagehide?.({ target: null });
+    expect(events).toEqual([
+      '$pageview',
+      'square_opened',
+      '$pageview',
+      'factory_viewed',
+      'share_copied',
+      '$pageleave',
+    ]);
+  });
+
+  it('puts the visit on every event: one visitor, one session, where it is and came from', () => {
+    const { page, listeners } = fakePage('#/booth/ana');
+    const sent: { distinct_id: string; properties: Record<string, unknown> }[] = [];
+    const send = (_url: string, body: string) => sent.push(JSON.parse(body) as never) > 0;
+    startAnalytics(config, page, visit, send);
+    listeners.pagehide?.({ target: null });
+    expect(sent).toHaveLength(3);
+    for (const { distinct_id: visitor, properties } of sent) {
+      expect(visitor).toBe('id');
+      expect(properties).toMatchObject({
+        $session_id: 'session-1',
+        $host: 'x.test',
+        $pathname: '/',
+        $referrer: 'https://news.test/a',
+        $referring_domain: 'news.test',
+        $current_url: 'https://x.test/#/booth/ana',
+        $process_person_profile: false,
+      });
+    }
+    expect(sent[1]?.properties).toMatchObject({ kind: 'booth', id: 'ana' });
   });
 
   it('counts the intro opening and how it closed, and nothing else it might be sent', () => {
     const { page, listeners } = fakePage('#/');
     const sent: { event: string; properties: Record<string, unknown> }[] = [];
     const send = (_url: string, body: string) => sent.push(JSON.parse(body) as never) > 0;
-    startAnalytics(config, page, () => 'id', send);
+    startAnalytics(config, page, visit, send);
     listeners['north-pole-intro']?.({ target: null, detail: 'opened' });
     listeners['north-pole-intro']?.({ target: null, detail: 'explore' });
     listeners['north-pole-intro']?.({ target: null, detail: 'somewhere else' });
     expect(sent.map(({ event, properties }) => [event, properties.how])).toEqual([
+      ['$pageview', undefined],
       ['map_viewed', undefined],
       ['intro_opened', undefined],
       ['intro_closed', 'explore'],
@@ -113,10 +150,11 @@ describe('startAnalytics', () => {
       throw new TypeError('navigator.sendBeacon is not a function');
     };
     expect(() => {
-      startAnalytics(config, page, () => 'id', send);
+      startAnalytics(config, page, visit, send);
     }).not.toThrow();
     expect(() => listeners.hashchange?.({ target: null })).not.toThrow();
-    expect(tries).toBe(2);
+    expect(() => listeners.pagehide?.({ target: null })).not.toThrow();
+    expect(tries).toBe(5);
   });
 });
 

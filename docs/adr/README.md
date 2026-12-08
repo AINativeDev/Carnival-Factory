@@ -47,7 +47,7 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0025](0025-test-coverage.md)                      | 99% test coverage: new lines now, the whole codebase over time         | Accepted                                                                            |
 | [0026](0026-end-to-end-tests.md)                   | What people see is tested end to end                                   | Accepted                                                                            |
 | [0027](0027-strict-typescript.md)                  | Strict TypeScript, held by a baseline that only shrinks                | Accepted                                                                            |
-| [0028](0028-analytics.md)                          | Cookieless analytics with PostHog                                      | Accepted                                                                            |
+| [0028](0028-analytics.md)                          | Cookieless analytics with PostHog                                      | Accepted, what is sent widened by 0094                                              |
 | [0029](0029-booth-craft.md)                        | Squares meet the code conventions too, and show it                     | Accepted                                                                            |
 | [0030](0030-peoples-choice-on-an-issue.md)         | People's Choice votes on a pinned issue, not a discussion              | Superseded by [0071](0071-remove-switched-off-features.md)                          |
 | [0031](0031-changed-branches-too.md)               | Changed lines need their branches tested too                           | Accepted                                                                            |
@@ -137,3 +137,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0089](0089-the-risk-check-on-another-makers-model.md) | The booth risk check runs on another maker's model than the builder's | Accepted |
 | [0090](0090-tickets-a-maintainer-can-decide-from.md) | The findings loop writes tickets a maintainer can decide from | Accepted |
 | [0091](0091-vulnerabilities-are-reported-privately.md) | Vulnerabilities are reported privately, through GitHub | Accepted |
+| [0094](0094-pageviews-for-web-analytics.md) | Page views and a session id, for PostHog's web analytics | Accepted |
