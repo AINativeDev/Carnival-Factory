@@ -1014,8 +1014,10 @@
       "displayName": "Turn findings into tickets",
       "actions": {
         "turn-findings-into-tickets": {
+          "description": "Every Tuesday, reads the findings the Learn from past work loops collected, checks each against the code, and files what is worth doing as issues for a maintainer. It never builds anything, and only a maintainer's tessl label hands a ticket to the factory.",
           "tags": [
-            "Learn from past work"
+            "Learn from past work",
+            "platform-and-maintenance"
           ],
           "agent": "claude",
           "model": "claude-opus-5-5",
