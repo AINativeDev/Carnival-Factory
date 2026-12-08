@@ -11,7 +11,14 @@ import { describe, expect, it } from 'vitest';
 const tessl = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'tessl.json'), 'utf8')) as {
   actions: Record<string, { description?: unknown; tags?: unknown }>;
   triggers: Record<string, { description?: unknown; action: unknown }>;
+  loops: Record<string, { actions: Record<string, { description?: unknown; tags?: unknown }> }>;
 };
+
+/** Every action in the file: its own, and those of the loops it declares under `loops`. */
+const everyAction = [
+  ...Object.entries(tessl.actions),
+  ...Object.values(tessl.loops).flatMap((loop) => Object.entries(loop.actions)),
+];
 
 /** The groups an action belongs to, one each, in the order the file lists them. */
 const GROUPS = [
@@ -32,16 +39,16 @@ const described = (entry: { description?: unknown }) =>
   entry.description.length <= LONGEST;
 
 describe('tessl.json', () => {
-  it('describes every action and every trigger, in a sentence or more, within Tessl’s limit', () => {
+  it('describes every action, a loop’s included, and every trigger, in a sentence or more, within Tessl’s limit', () => {
     const missing = [
-      ...Object.entries(tessl.actions).filter(([, action]) => !described(action)),
+      ...everyAction.filter(([, action]) => !described(action)),
       ...Object.entries(tessl.triggers).filter(([, trigger]) => !described(trigger)),
     ].map(([name]) => name);
     expect(missing).toEqual([]);
   });
 
   it('puts every action in exactly one group', () => {
-    for (const [name, action] of Object.entries(tessl.actions)) {
+    for (const [name, action] of everyAction) {
       const tags = Array.isArray(action.tags) ? (action.tags as unknown[]) : [];
       const groups = tags.filter((tag) => (GROUPS as readonly unknown[]).includes(tag));
       expect(groups, name).toHaveLength(1);

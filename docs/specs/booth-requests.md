@@ -77,7 +77,8 @@ they agree on, and the factory builds the accepted ones.
   requests of that kind; a superseded request's pull request never merges on
   its own.
 - Every action and trigger in `tessl.json` has a `description`, 20 to 4096
-  characters, and every action exactly one group tag: `booth-requests`,
+  characters, and every action, those of a loop under `loops` included,
+  exactly one group tag: `booth-requests`,
   `levels`, `pull-request-care`, `platform-and-maintenance` or `community`,
   listed in that order. `tessl loop validate` runs on every pull request that
   changes the file ([ADR 0070](../adr/0070-tessl-json-described-and-grouped.md);
@@ -114,11 +115,21 @@ they agree on, and the factory builds the accepted ones.
   `turn-findings-into-tickets`. Every Tuesday at 09:00 UTC it runs Tessl's
   own `findings-triage` skill, which reads the findings the Learn from past
   work loops collected and files what is worth doing as issues for a
-  maintainer. It never labels one `tessl`: only a maintainer hands a ticket
-  to the factory. It runs in an environment of its own, and Tessl made the
-  entry when the loop moved here from Tessl's web app, where the three loops
-  that collect the findings still live (enforced by: `tessl loop validate`,
-  the `validate` check).
+  maintainer. The skill is Tessl's, so nothing here checks what it files;
+  a `tessl` label it added would start nothing, since the `implement`
+  triggers take the label only from a maintainer or this repository's own
+  workflows, by numeric id (enforced by: the `event.sender.id` filters in
+  tessl.json). It runs in an environment
+  of its own. Tessl made the entry when the loop moved here from its web
+  app, where the three loops that collect the findings still live, and
+  `tessl loop validate` checks the entry's form. Its `instructions` say how
+  a ticket is written here: five parts on top that a maintainer can decide
+  from (the problem in one line, what it looks like, the fix, the risk,
+  what to decide), one problem per ticket with a parent issue and
+  sub-issues for a theme, and up to 12 tickets a person in a run
+  ([ADR 0090](../adr/0090-tickets-a-maintainer-can-decide-from.md); enforced
+  by: scripts/findings-loop.test.ts, which checks the words, not the
+  tickets).
 
 ## Rules
 
