@@ -72,7 +72,7 @@ describe('turnFeedback', () => {
       return failed;
     };
     expect(turnFeedback(false, run, 'Run npm install')).toBe('Run npm install');
-    expect(ran).toEqual([]);
+    expect(ran).toEqual(['git']);
   });
 
   it('lets the agent stop when everything passes, or when it was already sent back once', () => {

@@ -61,7 +61,11 @@ the combined line coverage may never fall below `lint/combined-coverage-floor.js
 each file you write or edit is checked at once, and the project checks (types,
 Knip, the tests) run before you finish. When one fails, fix it before going on.
 If it says the installed packages don't match `package-lock.json`, run
-`npm install` first: `main` gained a dependency since you last installed.
+`npm install` first: `main` gained a dependency since you last installed. A
+fresh factory sandbox starts with no `node_modules`, so run `npm ci` there
+before the first `npx` command. A turn that changed nothing but the run's own
+files (`.cloud-launch/`, `launch-result.json` and `.local/`) ends without
+these checks.
 
 **Baselines only shrink.** Code that predates a rule is frozen at its current
 debt in `lint/strict-types-baseline.json` (strict compiler flags) and

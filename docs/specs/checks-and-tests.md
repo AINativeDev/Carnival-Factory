@@ -114,7 +114,15 @@ What runs on every pull request, and what each check guarantees.
   and run types, Knip and the tests before it finishes. When the installed packages
   don't match `package-lock.json`, the Stop hook says only that, and asks for
   `npm install`, since a stale install fails the checks for reasons that aren't
-  the code's (enforced by: scripts/hooks/install-drift.test.ts).
+  the code's (enforced by: scripts/hooks/install-drift.test.ts). A turn whose
+  `git status --porcelain --untracked-files=all` (every untracked file,
+  whatever git's settings) shows no change outside the run's own files,
+  `.cloud-launch/`, `launch-result.json` and `.local/`, quoted or symlinked
+  as git prints them, ends without the
+  install check or the project checks, so a run that only read a request
+  needn't install packages to stop; any other change, tracked or untracked, or
+  a status git can't give, still runs both (enforced by:
+  scripts/hooks/check-turn.test.ts).
 - **Booth ownership** runs on every pull request (see [booths](booths.md)).
 - `npm run smoke` is Playwright against the built site on port 4173, one
   worker. Projects: `chromium` at 1200 by 1000 (or the local Chrome with
