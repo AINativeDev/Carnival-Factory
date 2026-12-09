@@ -47,9 +47,9 @@ const booth: NorthPoleSquare = {
   stall: { shape: 'stall', roof: 'berry', trim: 'snow' },
   draw(ctx, size, time, pointer, keys) {
     game = advance(game ?? newGame(time), time, pointer, size, keys);
-    const [ride, round] = clockOf(game, time);
+    const clock = clockOf(game, time);
     const aim = aimOf(game, time, pointer !== undefined);
-    const locked = hitAt(game.knocks, ride, time, aim, round);
+    const locked = hitAt(game.knocks, clock[0], time, aim, clock[1], clock[2]);
     const angle = gunAngle(aim);
     const won = game.phase === 'ended' ? prizeFor(game.score) : undefined;
     ctx.save();
@@ -64,7 +64,7 @@ const booth: NorthPoleSquare = {
     ctx.beginPath();
     ctx.rect(LEFT, 18, RIGHT - LEFT, COUNTER - 18);
     ctx.clip();
-    for (const target of targetsAt(ride, round)) {
+    for (const target of targetsAt(...clock)) {
       const aimed = locked?.lane === target.lane && locked.slot === target.slot;
       tin(ctx, target, uprightness(game.knocks, target, time), aimed, time);
     }

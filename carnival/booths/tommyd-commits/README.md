@@ -37,8 +37,10 @@ pop them with a cork gun to score points and win a prize.
 
 ## The code
 
-- `targets.ts`: where every target is from its ride's and the round's seconds alone
-  (`targetsAt`, `travel`), and which one a cork hits (`hitAt`, `standing`).
+- `targets.ts`: where every target is from its ride's and the round's seconds,
+  and how far earlier rounds sped the rails ahead (`targetsAt`, `travel`,
+  `gained`), and which one a cork hits (`hitAt`, `standing`). Playing again or
+  going back to rest leaves every target where it was.
 - `game.ts`: the rules (`advance`, `multiplier`, `prizeFor`), the booth's one
   memory.
 - `gallery.ts` draws the snow, the back wall and its rails, the posts, the
@@ -46,7 +48,7 @@ pop them with a cork gun to score points and win a prize.
   the cork gun, the elf and the polar bear, and `hud.ts` the sights, the
   corks' pops, the scores, the hint and the result card. `booth.ts` puts them
   together.
-- `booth.test.ts` tests the game and `targets.test.ts` the targets, playing
-  frames through `test-frames.ts`.
+- `booth.test.ts` tests the game, `replay.test.ts` the targets after a round
+  and `targets.test.ts` the targets, playing frames through `test-frames.ts`.
 
 Preview it at `#/booth/tommyd-commits`.

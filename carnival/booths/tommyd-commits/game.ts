@@ -6,7 +6,7 @@
  * between frames, the only state it has, and nothing is stored past the visit.
  */
 import type { SquareKey, SquarePointer } from '../../../src/northpole/square';
-import { hitAt, type Knock, LEFT, RESET, RIGHT, type TargetKind } from './targets';
+import { gained, hitAt, type Knock, LEFT, RESET, RIGHT, type TargetKind } from './targets';
 
 /** How long one round runs, in ms. */
 export const ROUND = 30_000;
@@ -43,6 +43,8 @@ export interface Game {
   start: number;
   /** The `time` the targets' ride began, at the visit's rest: a round carries it on. */
   ride: number;
+  /** How many seconds of their resting pace the rails ran ahead in earlier rounds: carried on too. */
+  ahead: number;
   /** The `time` of the last frame. */
   last: number;
   /** The `time` the round ended. */
@@ -88,34 +90,34 @@ export function newGame(time: number): Game {
   return {
     ...{ phase: 'idle', start: time, ride: time, last: time, endedAt: time },
     ...{ score: 0, best: 0, shots: 0, hits: 0, combo: 0 },
-    ...{ aim: { x: 50, y: 48 }, knocks: [], pops: [] },
-  };
-}
-
-function newRound(game: Game, time: number): Game {
-  return {
-    ...newGame(time),
-    phase: 'playing',
-    ride: game.ride,
-    best: game.best,
-    aim: game.aim,
-    pointer: game.pointer,
+    ...{ ahead: 0, aim: { x: 50, y: 48 }, knocks: [], pops: [] },
   };
 }
 
 /**
- * Where the targets are at `time`, for `targetsAt`: the seconds into their ride, and into the
- * round, none while at rest. The drawing and the shots both read it, so they always agree.
+ * The gallery afresh at `time`, `playing` or at rest, keeping the visit's best score and sights,
+ * and its targets just where they are: a replay's opening tap hits what it aimed at.
  */
-export function clockOf(game: Game, time: number): [ride: number, round: number] {
+function afresh(game: Game, time: number, phase: Game['phase']): Game {
+  const [, round, ahead] = clockOf(game, time);
+  const { ride, best, aim, pointer } = game;
+  return { ...newGame(time), phase, ride, ahead: ahead + gained(round), best, aim, pointer };
+}
+
+/**
+ * Where the targets are at `time`, for `targetsAt`: the seconds into their ride, and into the
+ * round, none while at rest, and how far earlier rounds put them ahead. The drawing and the shots
+ * both read it, so they always agree.
+ */
+export function clockOf(game: Game, time: number): [ride: number, round: number, ahead: number] {
   const round = game.phase === 'idle' ? 0 : (time - game.start) / 1000;
-  return [(time - game.ride) / 1000, round];
+  return [(time - game.ride) / 1000, round, game.ahead];
 }
 
 /** The game after one cork fired at (x, y) at `time`: a hit knocks its target down and scores. */
 function fire(game: Game, { x, y }: Game['aim'], time: number): Game {
-  const [ride, round] = clockOf(game, time);
-  const target = hitAt(game.knocks, ride, time, { x, y }, round);
+  const [ride, round, ahead] = clockOf(game, time);
+  const target = hitAt(game.knocks, ride, time, { x, y }, round, ahead);
   const shots = game.shots + 1;
   if (!target)
     return {
@@ -171,8 +173,7 @@ export function advance(
   };
   if (next.phase === 'playing' && time - next.start >= ROUND)
     next = { ...next, phase: 'ended', endedAt: next.start + ROUND };
-  if (next.phase === 'ended' && time - next.endedAt >= AFTERGLOW)
-    next = { ...newGame(time), best: next.best, aim: next.aim, pointer: next.pointer };
+  if (next.phase === 'ended' && time - next.endedAt >= AFTERGLOW) next = afresh(next, time, 'idle');
 
   // Then this frame's shots, in order: each tap where it landed, then the keys as they came, each
   // arrow moving the sights and each Space or Enter firing where they were. The sights follow the
@@ -189,7 +190,7 @@ export function advance(
   next = { ...next, aim, pointer: at };
   if (corks.length === 0) return next;
   if (next.phase === 'ended' && time - next.endedAt < CREDITS) return next;
-  if (next.phase !== 'playing') next = newRound(next, time);
+  if (next.phase !== 'playing') next = afresh(next, time, 'playing');
   for (const cork of corks) next = fire(next, cork, time);
   return { ...next, pops: next.pops.slice(-MAX_POPS) };
 }
