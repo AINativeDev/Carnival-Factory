@@ -3,6 +3,12 @@
     "login": "malminhas",
     "issue": 446,
     "spot": 10,
-    "stage": "almost"
+    "stage": "checks"
+  },
+  {
+    "login": "tommyd-commits",
+    "issue": 454,
+    "spot": 7,
+    "stage": "building"
   }
 ]
