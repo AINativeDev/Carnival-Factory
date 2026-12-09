@@ -16,7 +16,7 @@ const vote = (assessor: string, change: Partial<Vote> = {}): Vote => ({
   verdict: 'accept',
   ...change,
 });
-const START = `${DECISION_MARKER}\nThanks for this. The factory's assessments couldn't settle it, so a maintainer will decide. Nothing is built until then.\n\n`;
+const START = `${DECISION_MARKER}\nThanks for this. The factory's assessments couldn't settle it, so a maintainer will decide. You don't need to do anything, and nothing is built until then.\n\n`;
 /** The reply's lines after its opening, one per assessor. */
 const lines = (...votes: Vote[]) => {
   const reply = heldReply(votes, ASSESSORS);

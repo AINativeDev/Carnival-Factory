@@ -3,7 +3,8 @@
  * (docs/adr/0082-assessed-by-consensus.md): the one place a decision reaches
  * the issue. It runs in a workflow, from main's own code, so no assessor needs
  * to write to an issue. Votes that agree are applied in the factory's own
- * words; votes that differ, a vote that never comes, or a reply the vote has
+ * words, and one assessor's question is put to the author once; a decline
+ * the other doesn't share, a vote that never comes, or a reply the vote has
  * no words for, all go to a maintainer.
  */
 import { consensus, DECISION_MARKER, decisionReply } from './assessment-consensus.ts';
@@ -105,6 +106,9 @@ export function settle(
       : `#${String(number)}: waiting for ${outcome.missing.join(' and ')}`;
   }
   if (outcome.state === 'split') return hold('the assessments differ');
+  // The factory asks once: still no agreement after the author's answer is for a maintainer.
+  if (outcome.state === 'asked' && has('needs-info'))
+    return hold('the assessments still differ after the author answered');
   const { vote } = outcome;
   const reply = vote.kind === kind ? decisionReply(vote, issue.author, site) : undefined;
   if (!reply) return hold('the agreed vote has no reply to give');

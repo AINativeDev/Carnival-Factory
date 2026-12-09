@@ -32,11 +32,21 @@ describe('consensus', () => {
     expect(stand()).toEqual({ state: 'waiting', missing: ['claude', 'openai'] });
   });
 
-  it('is split when the verdicts differ, or one read it as a level and the other as a booth', () => {
-    expect(stand(vote('claude'), vote('openai', { verdict: 'needs-info' }))).toEqual({
-      state: 'split',
-    });
+  it('asks the author when one would build it and another asks, in the asker’s words', () => {
+    const asks = vote('openai', { verdict: 'needs-info', ask: 'question' });
+    expect(stand(vote('claude'), asks)).toEqual({ state: 'asked', vote: asks });
+    const first = vote('claude', { verdict: 'needs-info', ask: 'proposal' });
+    expect(stand(vote('openai'), first)).toEqual({ state: 'asked', vote: first });
+  });
+
+  it('is split when one declines and another doesn’t, or they read different kinds of request', () => {
+    const no = vote('openai', { verdict: 'decline', reason: 'x' });
+    expect(stand(vote('claude'), no)).toEqual({ state: 'split' });
+    expect(stand(vote('claude', { verdict: 'needs-info' }), no)).toEqual({ state: 'split' });
+    expect(stand(no, vote('claude', { verdict: 'needs-info' }))).toEqual({ state: 'split' });
     expect(stand(vote('claude'), vote('openai', { kind: 'level' }))).toEqual({ state: 'split' });
+    const level = vote('openai', { kind: 'level', verdict: 'needs-info' });
+    expect(stand(vote('claude'), level)).toEqual({ state: 'split' });
   });
 
   it('never counts a vote on another issue, or on the request as it read before an edit', () => {

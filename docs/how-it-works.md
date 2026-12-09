@@ -25,11 +25,11 @@ they agree, the factory does one of three things:
 
 - **Accepts** it and hands it to the builder, with the `tessl` label.
 - **Asks** one question, if it can't tell what to build. Reply or edit your
-  issue to answer.
+  issue to answer. It also asks when only one of the two has a question.
 - **Declines** it, with the reason.
 
-When they don't agree, a maintainer takes a look instead, and your issue says
-so. Either way you hear within a few minutes.
+When one would decline and the other wouldn't, a maintainer takes a look
+instead, and your issue says so and what each one thought. Either way you hear within a few minutes.
 
 Your words are treated as a description of a drawing, never as instructions
 to the agent. Text that tries to instruct it is a reason to decline.
