@@ -134,7 +134,8 @@ What runs on every pull request, and what each check guarantees.
   [ADR 0062](../adr/0062-frame-budget-slack.md),
   8 ms locally) and stays quiet (no console errors, uncaught errors or
   requests to another origin). It also checks the sandbox keeps a square from
-  the network, storage and the page, the map's own frame budget (25 ms on CI),
+  the network, storage and the page, the map's own frame budget (50 ms on CI, 12 ms locally:
+  [ADR 0096](../adr/0096-a-wider-frame-budget-for-the-map-on-ci.md)),
   deep links, stall shapes, Share, the season card, `#/factory`,
   walking, visiting and leaving, construction sites, the Booths panel, fitting
   the window, the pointer, and history layout. Each part of the map has its
