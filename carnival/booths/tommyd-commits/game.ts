@@ -51,8 +51,10 @@ export interface Game {
   hits: number;
   /** Hits in a row. */
   combo: number;
-  /** Where the arrow keys have put the sights, in the drawing's units. */
+  /** Where the sights are, in the drawing's units: put by the pointer and moved by the arrow keys. */
   aim: { x: number; y: number };
+  /** Where the pointer was last frame, so the sights follow it only when it moves. */
+  pointer?: { x: number; y: number } | undefined;
   knocks: Knock[];
   pops: Pop[];
 }
@@ -89,12 +91,21 @@ export function newGame(time: number): Game {
 }
 
 function newRound(game: Game, time: number): Game {
-  return { ...newGame(time), phase: 'playing', best: game.best, aim: game.aim };
+  return {
+    ...newGame(time),
+    phase: 'playing',
+    best: game.best,
+    aim: game.aim,
+    pointer: game.pointer,
+  };
 }
 
-/** The game after one cork fired at (x, y) at `time`: a hit knocks its target down and scores. */
-function fire(game: Game, x: number, y: number, time: number): Game {
-  const target = hitAt(game.knocks, (time - game.start) / 1000, time, x, y);
+/**
+ * The game after one cork fired at (x, y) at `time`, judged against the targets `seconds` into
+ * their ride: a hit knocks its target down and scores.
+ */
+function fire(game: Game, { x, y }: Game['aim'], time: number, seconds: number): Game {
+  const target = hitAt(game.knocks, seconds, time, x, y);
   const shots = game.shots + 1;
   if (!target)
     return {
@@ -116,15 +127,10 @@ function fire(game: Game, x: number, y: number, time: number): Game {
   };
 }
 
-/** Where the arrow keys move the sights. */
-function aimWith(aim: Game['aim'], keys: readonly SquareKey[]) {
-  let { x, y } = aim;
-  for (const key of keys) {
-    if (key === 'left') x -= AIM_STEP;
-    if (key === 'right') x += AIM_STEP;
-    if (key === 'up') y -= AIM_STEP;
-    if (key === 'down') y += AIM_STEP;
-  }
+/** The sights after one arrow key. */
+function step(aim: Game['aim'], key: SquareKey): Game['aim'] {
+  const x = aim.x + (key === 'right' ? AIM_STEP : key === 'left' ? -AIM_STEP : 0);
+  const y = aim.y + (key === 'down' ? AIM_STEP : key === 'up' ? -AIM_STEP : 0);
   return { x: clamp(x, LEFT, RIGHT), y: clamp(y, AIM_TOP, AIM_BOTTOM) };
 }
 
@@ -145,21 +151,29 @@ export function advance(
     pops: game.pops.filter((p) => time - p.at < POP),
   };
   if (next.phase === 'playing' && time - next.start >= ROUND)
-    return { ...next, phase: 'ended', endedAt: next.start + ROUND };
+    next = { ...next, phase: 'ended', endedAt: next.start + ROUND };
   if (next.phase === 'ended' && time - next.endedAt >= AFTERGLOW)
-    next = { ...newGame(time), best: next.best, aim: next.aim };
+    next = { ...newGame(time), best: next.best, aim: next.aim, pointer: next.pointer };
 
-  // Then this frame's shots: each tap where it landed, each Space or Enter at the sights.
-  const aim = aimWith(next.aim, keys);
-  const at = pointer ? { x: (pointer.x / size) * 100, y: (pointer.y / size) * 100 } : aim;
-  const corks = [
-    ...Array.from({ length: pointer?.presses ?? 0 }, () => at),
-    ...keys.filter((key) => key === 'space' || key === 'enter').map(() => aim),
-  ];
-  next = { ...next, aim };
+  // Then this frame's shots, in order: each tap where it landed, then the keys as they came, each
+  // arrow moving the sights and each Space or Enter firing where they were. The sights follow the
+  // pointer when it moves or taps, so the arrows and the drawn sights never part.
+  const at = pointer && { x: (pointer.x / size) * 100, y: (pointer.y / size) * 100 };
+  const presses = pointer?.presses ?? 0;
+  const moved = at && (at.x !== next.pointer?.x || at.y !== next.pointer.y);
+  let aim = at && (moved || presses > 0) ? at : next.aim;
+  const corks: Game['aim'][] = Array.from({ length: presses }, () => aim);
+  for (const key of keys) {
+    if (key === 'space' || key === 'enter') corks.push(aim);
+    else aim = step(aim, key);
+  }
+  next = { ...next, aim, pointer: at };
   if (corks.length === 0) return next;
   if (next.phase === 'ended' && time - next.endedAt < CREDITS) return next;
+  // The opening shots are judged against the targets as the visitor saw them, before the round
+  // starts their ride afresh.
+  const seconds = (time - next.start) / 1000;
   if (next.phase !== 'playing') next = newRound(next, time);
-  for (const cork of corks) next = fire(next, cork.x, cork.y, time);
+  for (const cork of corks) next = fire(next, cork, time, seconds);
   return { ...next, pops: next.pops.slice(-MAX_POPS) };
 }

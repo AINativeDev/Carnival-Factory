@@ -40,12 +40,13 @@ describe('the hint and the timer', () => {
 describe('the sights', () => {
   it('follow the pointer, then the arrows, and drift on their own at rest', () => {
     const game = newGame(0);
-    const pointer = hold(30, 40);
-    expect(aimOf(game, SIZE, 0, pointer)).toEqual({ x: 30, y: 40 });
-    expect(aimOf(game, SIZE, 2000)).toEqual(restingAim(2000));
-    expect(aimOf(game, SIZE, 0)).not.toEqual(aimOf(game, SIZE, 900));
-    expect(aimOf({ ...game, aim: { x: 20, y: 30 } }, SIZE, 0)).toEqual({ x: 20, y: 30 });
-    expect(aimOf(playing(), SIZE, 0)).toEqual(newGame(0).aim);
+    const hovered = advance(game, FRAME, hold(30, 40), SIZE);
+    expect(aimOf(hovered, FRAME, true)).toEqual({ x: 30, y: 40 });
+    expect(aimOf(game, 0, true)).toEqual(game.aim);
+    expect(aimOf(game, 2000, false)).toEqual(restingAim(2000));
+    expect(aimOf(game, 0, false)).not.toEqual(aimOf(game, 900, false));
+    expect(aimOf({ ...game, aim: { x: 20, y: 30 } }, 0, false)).toEqual({ x: 20, y: 30 });
+    expect(aimOf(playing(), 0, false)).toEqual({ x: 50, y: 96 });
   });
 });
 

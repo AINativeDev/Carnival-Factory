@@ -18,12 +18,14 @@ import { tin, uprightness } from './tins';
 
 let game: Game | undefined;
 
-/** Where the sights are: under the pointer, where the arrows put them, or drifting at rest. */
-export function aimOf(game: Game, size: number, time: number, pointer?: { x: number; y: number }) {
-  if (pointer) return { x: (pointer.x / size) * 100, y: (pointer.y / size) * 100 };
+/**
+ * Where the sights are: where the pointer and the arrows put them, or drifting at rest while
+ * nobody has aimed and the pointer is away.
+ */
+export function aimOf(game: Game, time: number, hovering: boolean) {
   const { aim } = game;
   const untouched = aim.x === newGame(0).aim.x && aim.y === newGame(0).aim.y;
-  return game.phase === 'idle' && untouched ? restingAim(time) : aim;
+  return game.phase === 'idle' && untouched && !hovering ? restingAim(time) : aim;
 }
 
 /** A few flakes drifting down over the gallery, each at its own pace. */
@@ -46,7 +48,7 @@ const booth: NorthPoleSquare = {
   draw(ctx, size, time, pointer, keys) {
     game = advance(game ?? newGame(time), time, pointer, size, keys);
     const seconds = (time - game.start) / 1000;
-    const aim = aimOf(game, size, time, pointer);
+    const aim = aimOf(game, time, pointer !== undefined);
     const locked = hitAt(game.knocks, seconds, time, aim.x, aim.y);
     const angle = gunAngle(aim);
     const won = game.phase === 'ended' ? prizeFor(game.score) : undefined;

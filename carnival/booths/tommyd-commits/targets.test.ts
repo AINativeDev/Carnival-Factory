@@ -58,6 +58,20 @@ describe('the targets', () => {
     expect(hitAt([], 4, 4000, 50, 95)).toBeUndefined();
   });
 
+  it('are hit only where the window shows them, whatever side of a post their middle is', () => {
+    const near = (from: number, to: number) => {
+      for (let seconds = 0; seconds < 20; seconds += 0.01) {
+        const t = targetsAt(seconds).find((t) => t.kind === 'duck' && t.x > from && t.x < to);
+        if (t) return { t, seconds };
+      }
+      throw new Error('no duck there');
+    };
+    const inside = near(LEFT + 0.5, LEFT + 1.5);
+    expect(hitAt([], inside.seconds, 0, LEFT - 2, inside.t.y)).toBeUndefined();
+    const outside = near(LEFT - 1.5, LEFT - 0.5);
+    expect(hitAt([], outside.seconds, 0, LEFT + 2, outside.t.y)?.slot).toBe(outside.t.slot);
+  });
+
   it('fall when knocked, and stand back up after a while', () => {
     const knocks: Knock[] = [{ lane: 1, slot: 2, at: 1000 }];
     expect(standing(knocks, 1, 2, 1500)).toBe(false);

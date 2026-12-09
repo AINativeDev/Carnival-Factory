@@ -105,7 +105,10 @@ export function standing(knocks: readonly Knock[], lane: number, slot: number, t
   return !knocks.some((k) => k.lane === lane && k.slot === slot && time - k.at < RESET);
 }
 
-/** The standing target in the window that a cork at (x, y) hits, `seconds` into the round, if any. */
+/**
+ * The standing target that a cork at (x, y) hits, `seconds` into the round, if any. The cork must
+ * land in the window: the posts hide whatever is behind them, even half a target.
+ */
 export function hitAt(
   knocks: readonly Knock[],
   seconds: number,
@@ -113,11 +116,8 @@ export function hitAt(
   x: number,
   y: number,
 ): Target | undefined {
+  if (x <= LEFT || x >= RIGHT) return undefined;
   return targetsAt(seconds).find(
-    (t) =>
-      t.x > LEFT &&
-      t.x < RIGHT &&
-      Math.hypot(x - t.x, y - t.y) <= t.r + 0.5 &&
-      standing(knocks, t.lane, t.slot, time),
+    (t) => Math.hypot(x - t.x, y - t.y) <= t.r + 0.5 && standing(knocks, t.lane, t.slot, time),
   );
 }

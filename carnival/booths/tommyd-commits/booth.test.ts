@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import booth from './booth';
+import booth, { aimOf } from './booth';
 import {
   advance,
   AFTERGLOW,
@@ -83,6 +83,45 @@ describe('a round', () => {
     const fired = advance(newGame(0), FRAME, undefined, SIZE, ['space', 'enter']);
     expect(fired.phase).toBe('playing');
     expect(fired.shots).toBe(2);
+  });
+
+  it('keeps the arrow keys and the sights together while the pointer rests on the gallery', () => {
+    const resting = advance(newGame(0), FRAME, hold(30, 40), SIZE);
+    expect(resting.aim).toEqual({ x: 30, y: 40 });
+    const nudged = advance(resting, FRAME * 2, hold(30, 40), SIZE, ['right']);
+    expect(aimOf(nudged, FRAME * 2, true)).toEqual({ x: 35, y: 40 });
+    const fired = advance(nudged, FRAME * 3, hold(30, 40), SIZE, ['space']);
+    expect(fired.pops.at(-1)).toMatchObject({ x: 35, y: 40 });
+    expect(advance(fired, FRAME * 4, hold(60, 50), SIZE).aim).toEqual({ x: 60, y: 50 });
+  });
+
+  it('judges the opening tap against the targets the visitor saw', () => {
+    const resting = play(newGame(0), 1000);
+    const time = resting.last + FRAME;
+    const duck = duckAt((time - resting.start) / 1000);
+    const game = advance(resting, time, tap(duck.x, duck.y), SIZE);
+    expect(game.phase).toBe('playing');
+    expect(game.hits).toBe(1);
+  });
+
+  it('fires each Space at the aim the keys before it reached', () => {
+    const game = started();
+    const time = game.last + FRAME;
+    const duck = duckAt((time - game.start) / 1000);
+    const aimed = { ...game, aim: { x: duck.x, y: duck.y } };
+    const shot = advance(aimed, time, undefined, SIZE, ['space', 'right', 'right']);
+    expect(shot.hits).toBe(1);
+    expect(shot.aim.x).toBeCloseTo(duck.x + 10);
+  });
+
+  it('settles a round that ended long before a late frame, then lets its tap play again', () => {
+    const game = started();
+    const again = advance(game, game.start + ROUND + CREDITS + 2000, tap(50, 96), SIZE);
+    expect(again.phase).toBe('playing');
+    expect(again.shots).toBe(1);
+    expect(advance(game, game.start + ROUND + AFTERGLOW + 2000, undefined, SIZE).phase).toBe(
+      'idle',
+    );
   });
 
   it('ends when the time is up, and plays again on a tap once the result has shown', () => {
