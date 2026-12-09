@@ -67,4 +67,6 @@ Visitors read it as a booth **being built** ([glossary](../glossary.md)).
 `scripts/pending.test.ts`, `src/northpole/spots.test.ts`,
 `src/northpole/construction-sites.test.ts`,
 `src/northpole/visit.test.ts`, `smoke/claiming.spec.ts` (an accepted request
-shows a site, its stage and a link, never its text).
+shows a site, its stage and a link, never its text). That test opens the map
+on the booth nearest the site, and checks it aims inside the canvas, so the
+site stays in view however many booths have landed before it.
