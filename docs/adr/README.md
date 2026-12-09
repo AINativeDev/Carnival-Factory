@@ -142,3 +142,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0094](0094-pageviews-for-web-analytics.md) | Page views and a session id, for PostHog's web analytics | Accepted |
 | [0095](0095-one-assessors-question-goes-to-the-author.md) | One assessor's question goes to the author | Accepted |
 | [0096](0096-a-wider-frame-budget-for-the-map-on-ci.md) | A wider frame budget for the map on CI | Accepted |
+| [0097](0097-the-risk-check-holds-for-its-named-reasons.md) | The risk check holds a booth for its named reasons only | Accepted |
