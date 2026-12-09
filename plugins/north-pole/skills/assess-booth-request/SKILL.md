@@ -233,7 +233,7 @@ The decision is one of these, and nothing else goes in it:
   the booth is being built.
 - **Proposal:** `{ "verdict": "needs-info", "ask": "proposal", "what": "…", "proposal": "…" }`.
   `what` is the part you would change, in a few words, at most 160 characters,
-  named plainly and without blame ("the tree flashing", "a sound"). `proposal`
+  named plainly and without blame ("a sound", "the real logo"). `proposal`
   is the proposed version as a short paragraph, at most 700. The factory
   writes: "The factory would change one part: _what_. Here's what it can
   build: _proposal_", and how to say yes.
