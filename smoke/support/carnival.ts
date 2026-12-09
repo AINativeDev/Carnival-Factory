@@ -25,8 +25,12 @@ mkdirSync(SHOTS, { recursive: true });
 const ON_CI = !!process.env.CI;
 /** Milliseconds a square may spend drawing one frame. */
 export const FRAME_BUDGET_MS = ON_CI ? 20 : 8;
-/** Milliseconds the map may spend drawing one frame, on average, while the player walks. */
-export const MAP_FRAME_BUDGET_MS = ON_CI ? 25 : 12;
+/**
+ * Milliseconds the map may spend drawing one frame, on average, while the player walks.
+ * On CI it is wide enough to catch a map twice as slow, not a runner's stalled frames
+ * (ADR 0096): 25 ms failed four runs in a day at 25 to 30 ms, on changes that drew nothing.
+ */
+export const MAP_FRAME_BUDGET_MS = ON_CI ? 50 : 12;
 
 // Squares a maintainer switched off show "Closed for repairs" and never open a
 // frame, so there's nothing of theirs to play.

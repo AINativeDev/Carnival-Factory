@@ -141,3 +141,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0093](0093-a-held-request-says-why.md) | A request held for a maintainer says what each assessor would do | Accepted |
 | [0094](0094-pageviews-for-web-analytics.md) | Page views and a session id, for PostHog's web analytics | Accepted |
 | [0095](0095-one-assessors-question-goes-to-the-author.md) | One assessor's question goes to the author | Accepted |
+| [0096](0096-a-wider-frame-budget-for-the-map-on-ci.md) | A wider frame budget for the map on CI | Accepted |
