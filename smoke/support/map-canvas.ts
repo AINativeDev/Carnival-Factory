@@ -6,7 +6,8 @@
  */
 import type { Locator } from '@playwright/test';
 import type { Page } from '../coverage';
-import { present } from './carnival';
+import type { Spot } from '../../src/northpole/world';
+import { booths, present } from './carnival';
 
 /** The canvas's box on the page. */
 export async function boxOf(canvas: Locator) {
@@ -35,4 +36,23 @@ export async function stageOf(page: Page) {
   const box = await boxOf(canvas);
   const ratio = await page.evaluate(() => Math.min(2, devicePixelRatio || 1));
   return { x: box.x + x / ratio, y: box.y + y / ratio, w: w / ratio, h: h / ratio };
+}
+
+/**
+ * The open booth whose spot is nearest `spot`. Opening the map on it frames
+ * `spot` too, wherever new booths have pushed the free spots along the lanes.
+ */
+export function nearestBooth(spots: Spot[], spot: Spot) {
+  const away = (other: Spot) => Math.hypot(other.x - spot.x, other.y - spot.y);
+  const open = spots.filter((other) => other.kind === 'booth' && booths.includes(other.id ?? ''));
+  const nearest = open.reduce<Spot | undefined>(
+    (best, other) => (best && away(best) <= away(other) ? best : other),
+    undefined,
+  );
+  return present(nearest?.id, `booth near spot ${spot.number}`);
+}
+
+/** Whether a point in the canvas's own pixels falls inside its box, where the pointer can reach it. */
+export function onCanvas(at: { x: number; y: number }, box: { width: number; height: number }) {
+  return at.x >= 0 && at.y >= 0 && at.x <= box.width && at.y <= box.height;
 }

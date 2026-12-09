@@ -1,11 +1,12 @@
 /**
- * The theater's small shared brushes: the rounded blob most of its people and
- * popcorn are made of, its lettering and a seeded scatter. Everything draws in
- * the booth's 0 to 100 units, which `booth.ts` scales to the square's size.
+ * The gallery's small shared brushes: the rounded blob its attendant, corks
+ * and confetti are made of, its panels, its lettering and a seeded scatter.
+ * Everything draws in the booth's 0 to 100 units, which `booth.ts` scales to
+ * the square's size.
  */
 import { type SignFamily, signFont } from '../../../src/northpole/theme';
 
-/** The drawing context every part of the theater paints on. */
+/** The drawing context every part of the gallery paints on. */
 export type Ctx = CanvasRenderingContext2D;
 
 /** A filled ellipse round (x, y). */
