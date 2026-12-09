@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -8,10 +8,26 @@ const root = join(import.meta.dirname, '..');
 
 describe('the data a build bakes into the page', () => {
   it("knows every square's craft badges, from the repository itself", () => {
-    const craft = squareCraft(root);
+    // Three of the repository's own squares, copied as they are: reading every
+    // square parses all their code, which grows with each booth that merges and
+    // ran past the test's time limit on main (#460).
+    const at = mkdtempSync(join(tmpdir(), 'square-craft-'));
+    for (const folder of [
+      'carnival/booths/jedi4ever',
+      'carnival/attractions/ferris-wheel',
+      'carnival/levels/jedi4ever/squares/cocoa-hut',
+      'carnival/levels/jedi4ever/README.md',
+    ])
+      cpSync(join(root, folder), join(at, folder), { recursive: true });
+    const craft = squareCraft(at);
+    expect(Object.keys(craft).sort()).toEqual([
+      'attraction/ferris-wheel',
+      'booth/jedi4ever',
+      'level/jedi4ever/cocoa-hut',
+    ]);
     expect(craft['attraction/ferris-wheel']).toContain('small-files');
     expect(craft['booth/jedi4ever']).toContain('tested');
-    expect(Object.keys(craft)).toContain('level/jedi4ever/cocoa-hut');
+    expect(craft['level/jedi4ever/cocoa-hut']).toContain('documented');
   });
 });
 
