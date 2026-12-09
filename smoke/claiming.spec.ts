@@ -64,18 +64,29 @@ test('an accepted booth request shows a booth being built, its stage and a link,
     'construction site',
   );
   expect(site.number).toBe(first.number);
-  const { x, y, zoom } = await cameraOf(canvas);
   const box = await boxOf(canvas);
   // Aim high on the site, at its crane: a booth on the spot in front of it can
   // reach up over its lower half.
   const centre = middle(site);
-  const at = worldToScreen(
-    { x: centre.x, y: centre.y - 100 },
-    box.width,
-    box.height,
-    { x, y },
-    zoom,
-  );
+  const crane = { x: centre.x, y: centre.y - 100 };
+  const craneOnScreen = async (): Promise<{ x: number; y: number }> => {
+    const { x, y, zoom } = await cameraOf(canvas);
+    return worldToScreen(crane, box.width, box.height, { x, y }, zoom);
+  };
+  // The next free spot moves as booths land, and can be off the edge of this
+  // view: drag the map until the site stands in the middle.
+  const from = await craneOnScreen();
+  const mid = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await page.mouse.move(mid.x, mid.y);
+  await page.mouse.down();
+  await page.mouse.move(mid.x + box.width / 2 - from.x, mid.y + box.height / 2 - from.y, {
+    steps: 8,
+  });
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  const at = await craneOnScreen();
+  expect(Math.abs(at.x - box.width / 2)).toBeLessThan(box.width / 4);
+  expect(Math.abs(at.y - box.height / 2)).toBeLessThan(box.height / 4);
   await page.mouse.move(box.x + at.x, box.y + at.y);
   const tag = page.locator('.map-tag');
   await expect(tag).toHaveAttribute('data-spot', 'site:snowelf');
