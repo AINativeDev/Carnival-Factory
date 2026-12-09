@@ -1,0 +1,86 @@
+/**
+ * The words over the scene: how to play at rest, the spells cast and the time
+ * left in a round, and the score with "play again" at its end. Its text is the
+ * booth's own, drawn with `fillText`.
+ */
+import { canvasFont, theme } from '../../../src/northpole/theme';
+import { type Ctx, lettering, sparkle } from './brushes';
+import { type Game, OVER_HOLD, ROUND } from './game';
+
+const { colors } = theme;
+
+/** A dark, rounded panel for words to sit on, so they read over the snow and sky. */
+function panel(ctx: Ctx, x: number, y: number, w: number, h: number, alpha = 0.82) {
+  ctx.fillStyle = colors.surface;
+  ctx.globalAlpha = alpha;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, Math.min(4, h / 2));
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+/** The spells cast so far in the round, the visit's best and the time left as a shrinking golden bar. */
+function scoreboard(ctx: Ctx, game: Game, time: number) {
+  panel(ctx, 30, 86, 40, 11);
+  sparkle(ctx, 35, 90.5, 2, colors.glow);
+  ctx.save();
+  ctx.translate(38.5, 90.6);
+  ctx.scale(0.2, 0.2);
+  ctx.font = canvasFont('title', 'bold');
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = colors.glow;
+  ctx.fillText(String(game.score), 0, 0, 60);
+  ctx.font = canvasFont('body');
+  ctx.fillStyle = colors.snow;
+  ctx.fillText(`best ${String(game.best)}`, 60, 2, 90);
+  ctx.restore();
+  const left = Math.max(0, 1 - (time - game.roundStart) / ROUND);
+  ctx.fillStyle = colors.night;
+  ctx.fillRect(33, 94.2, 34, 1.2);
+  ctx.fillStyle = colors.gold;
+  ctx.fillRect(33, 94.2, 34 * left, 1.2);
+}
+
+/** The words for the moment the game is in. */
+export function hud(ctx: Ctx, game: Game, time: number) {
+  if (game.phase === 'playing') {
+    scoreboard(ctx, game, time);
+    return;
+  }
+  if (game.phase === 'over') {
+    panel(ctx, 20, 38, 60, 22, 0.9);
+    const spells = game.score === 1 ? 'spell' : 'spells';
+    lettering(
+      ctx,
+      `You cast ${String(game.score)} ${spells}!`,
+      50,
+      44,
+      0.24,
+      canvasFont('body', 'bold'),
+      colors.glow,
+    );
+    lettering(
+      ctx,
+      `Best this visit: ${String(game.best)}`,
+      50,
+      49.5,
+      0.2,
+      canvasFont('body'),
+      colors.snow,
+    );
+    if (time - game.endedAt >= OVER_HOLD)
+      lettering(ctx, 'Tap to play again', 50, 55, 0.2, canvasFont('body', 'bold'), colors.mint);
+    return;
+  }
+  panel(ctx, 14, 89, 72, 8);
+  lettering(
+    ctx,
+    'Catch the cart! Tap apples to cast spells',
+    50,
+    93,
+    0.17,
+    canvasFont('body', 'bold'),
+    colors.glow,
+  );
+}
