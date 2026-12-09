@@ -1,64 +1,84 @@
 /**
- * The AIND Theater: an old-timey picture house whose screen loops the latest
- * episode of a podcast as black-and-white film, and a game of keeping its
- * volume just right for an audience of elves. Puts the house, the film, the
- * crowd and the controls together back to front, and keeps the game as the
- * booth's one memory.
+ * Shooting Gallery: a carnival shooting gallery at the North Pole, where a
+ * cork gun on the counter pops tin stars, ducks and bullseyes riding their
+ * rails, and a gold present now and then on the high wire. Puts the gallery,
+ * the targets, the people in front and the scores together back to front,
+ * and keeps the game as the booth's one memory.
  */
+import { backdrop } from '../../../src/northpole/diorama';
 import type { NorthPoleSquare } from '../../../src/northpole/square';
-import { audience } from './audience';
-import { film } from './film';
-import { advance, feeling, type Game, levelOf, newGame, secondsIn } from './game';
-import { curtains, proscenium, walls } from './house';
-import { hud } from './hud';
-import { banner, beam, marquee } from './marquee';
-
-/** How long the sound must stay just right before the audience claps, in ms. */
-const APPLAUSE = 1_500;
+import { theme } from '../../../src/northpole/theme';
+import { blob, type Ctx } from './brushes';
+import { backWall, counter, COUNTER, frame, ground } from './gallery';
+import { advance, clockOf, type Game, newGame, prizeFor, PRIZES } from './game';
+import { pops, restingAim, resultCard, scoreboard, sights } from './hud';
+import { attendant, corkGun, gunAngle, moodOf, muzzle, polarBear } from './shooter';
+import { hitAt, LEFT, RIGHT, targetsAt } from './targets';
+import { tin, uprightness } from './tins';
 
 let game: Game | undefined;
 
+/**
+ * Where the sights are: where the pointer and the arrows put them, or drifting at rest while
+ * nobody has aimed and the pointer is away.
+ */
+export function aimOf(game: Game, time: number, hovering: boolean) {
+  const { aim } = game;
+  const untouched = aim.x === newGame(0).aim.x && aim.y === newGame(0).aim.y;
+  return game.phase === 'idle' && untouched && !hovering ? restingAim(time) : aim;
+}
+
+/** A few flakes drifting down over the gallery, each at its own pace. */
+function snowfall(ctx: Ctx, time: number): void {
+  ctx.fillStyle = theme.colors.snow;
+  ctx.globalAlpha = 0.8;
+  for (let n = 0; n < 16; n++) {
+    const fall = (time / (5200 + n * 310) + n * 0.37) % 1;
+    blob(ctx, (((n * 23 + Math.sin(time / 1300 + n) * 3) % 100) + 100) % 100, fall * 100, 0.45);
+  }
+  ctx.globalAlpha = 1;
+}
+
 const booth: NorthPoleSquare = {
   id: 'tommyd-commits',
-  name: 'The AIND Theater',
+  name: 'Shooting Gallery',
   description:
-    'An old-timey picture house looping the latest AI Native Dev episode: keep its volume just right for the elves.',
-  stall: { shape: 'chalet', roof: 'berry', trim: 'gold', scene: 'chiaroscuro' },
+    'A North Pole shooting gallery: pop tin stars, ducks and bullseyes with a cork gun for points and prizes.',
+  stall: { shape: 'stall', roof: 'berry', trim: 'snow' },
   draw(ctx, size, time, pointer, keys) {
     game = advance(game ?? newGame(time), time, pointer, size, keys);
-    const seconds = secondsIn(game, time);
-    const level = levelOf(game, time);
-    const sound = feeling(level);
-    const lookAt = pointer
-      ? { x: (pointer.x / size) * 100, y: (pointer.y / size) * 100 }
-      : undefined;
+    const clock = clockOf(game, time);
+    const aim = aimOf(game, time, pointer !== undefined);
+    const locked = hitAt(game.knocks, clock[0], time, aim, clock[1], clock[2]);
+    const angle = gunAngle(aim);
+    const won = game.phase === 'ended' ? prizeFor(game.score) : undefined;
     ctx.save();
     ctx.scale(size / 100, size / 100);
     ctx.beginPath();
     ctx.rect(0, 0, 100, 100);
     ctx.clip();
-    walls(ctx, time);
-    proscenium(ctx);
-    film(ctx, game, time, seconds, level);
-    curtains(ctx, time);
-    marquee(ctx, time);
-    banner(ctx, time);
-    beam(ctx, time);
-    const walkedOut = game.phase === 'ended' && game.walkedOut;
-    audience(
-      ctx,
-      {
-        feeling: game.phase === 'ended' ? 'right' : sound,
-        clapping:
-          game.phase === 'ended'
-            ? !game.walkedOut
-            : game.rightSince !== null && time - game.rightSince > APPLAUSE,
-        patience: walkedOut ? 0 : game.patience,
-        lookAt: lookAt?.x,
-      },
-      time,
-    );
-    hud(ctx, game, level, sound, seconds, lookAt, time);
+    backdrop(ctx);
+    ground(ctx);
+    backWall(ctx, time);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(LEFT, 18, RIGHT - LEFT, COUNTER - 18);
+    ctx.clip();
+    for (const target of targetsAt(...clock)) {
+      const aimed = locked?.lane === target.lane && locked.slot === target.slot;
+      tin(ctx, target, uprightness(game.knocks, target, time), aimed, time);
+    }
+    ctx.restore();
+    frame(ctx, time);
+    counter(ctx);
+    polarBear(ctx, won === PRIZES.at(0), time);
+    attendant(ctx, moodOf(game.pops, game.phase === 'ended', time), aim, time);
+    corkGun(ctx, angle, game.pops.at(-1)?.at, time);
+    pops(ctx, game, muzzle(angle), time);
+    if (game.phase !== 'ended') sights(ctx, aim, locked !== undefined, time);
+    scoreboard(ctx, game, time);
+    resultCard(ctx, game);
+    snowfall(ctx, time);
     ctx.restore();
   },
 };
