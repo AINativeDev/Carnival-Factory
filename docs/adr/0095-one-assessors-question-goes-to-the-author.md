@@ -51,7 +51,7 @@ Building is unchanged: a request is built only when every assessor accepts.
 
 - An author sees a question whenever either assessor has one, so more
   requests get a question than before, and fewer wait for a maintainer.
-- One assessor alone can put up to 700 characters on an issue, as plain text
-  through `safeInline`. A question builds nothing, and its answer is judged
+- One assessor alone can put up to 860 characters on an issue (the part it
+  names, 160, and its proposal, 700), as plain text through `safeInline`. A question builds nothing, and its answer is judged
   by both assessors.
 - A request can wait on its author for as long as they take to answer.

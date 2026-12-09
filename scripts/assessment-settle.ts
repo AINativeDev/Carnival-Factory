@@ -107,7 +107,9 @@ export function settle(
   }
   if (outcome.state === 'split') return hold('the assessments differ');
   // The factory asks once: still no agreement after the author's answer is for a maintainer.
-  if (outcome.state === 'asked' && has('needs-info'))
+  // The answer says it was asked, not the label: a run that labelled and then failed to
+  // comment has asked nothing yet, and asks on the next one.
+  if (outcome.state === 'asked' && answered(issue))
     return hold('the assessments still differ after the author answered');
   const { vote } = outcome;
   const reply = vote.kind === kind ? decisionReply(vote, issue.author, site) : undefined;

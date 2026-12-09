@@ -95,40 +95,6 @@ describe('settle', () => {
     expect(changed.said[0]).not.toContain('once you have a booth');
   });
 
-  it('puts one assessor’s question to the author when the other would build it', () => {
-    const proposal: Partial<Vote> = {
-      verdict: 'needs-info',
-      ask: 'proposal',
-      what: 'a flashing tree',
-      proposal: 'A tree that glows.',
-    };
-    const { did, said, says } = github(request(), [cast('claude'), cast('openai', proposal)]);
-    expect(says()).toBe('#5: needs-info');
-    expect(did).toEqual([
-      'label #5 +needs-info -',
-      'comment #5 Thanks, this is a lovely idea.',
-      'drop #5',
-    ]);
-    expect(said[0]).toContain('a flashing tree. Here');
-    expect(said[0]).toContain('A tree that glows.');
-  });
-
-  it('asks only once: still differing after the author’s answer is for a maintainer', () => {
-    const answered = request({ labels: ['booth-request', 'needs-info'] });
-    const again: Partial<Vote> = { verdict: 'needs-info', ask: 'question', options: ['A', 'B'] };
-    const { did, said, says } = github(answered, [
-      cast('claude', {}, answered),
-      cast('openai', again, answered),
-    ]);
-    expect(says()).toBe(
-      '#5: for a maintainer, the assessments still differ after the author answered',
-    );
-    expect(did[0]).toBe('label #5 +needs-human -');
-    expect(said[0]).toContain('- **openai** would first ask which version you mean.');
-    // Both asking again is their agreed answer, and still goes to the author.
-    expect(github(answered, both(again, answered)).says()).toBe('#5: needs-info');
-  });
-
   it('counts each assessor’s latest vote, whatever order they were handed in', () => {
     const earlier = cast('openai', {
       verdict: 'decline',

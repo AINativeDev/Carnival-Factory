@@ -57,7 +57,10 @@ they agree on, and the factory builds the accepted ones.
 - When no assessor declines and one or more ask, the workflow asks the
   author, with the question or proposal of the first listed assessor that
   asks, the same way as when both ask. It asks this way once: if the
-  assessors still differ after the author has answered, a maintainer decides
+  assessors still differ after the author has answered, a maintainer decides.
+  The author's answer to a question on record says it was asked, never the
+  `needs-info` label alone, so a run that failed before its comment asks
+  again
   ([ADR 0095](../adr/0095-one-assessors-question-goes-to-the-author.md);
   enforced by: scripts/assessment-consensus.ts, scripts/assessment-settle.ts,
   scripts/assessment-consensus.test.ts, scripts/assessment-settle.test.ts).
