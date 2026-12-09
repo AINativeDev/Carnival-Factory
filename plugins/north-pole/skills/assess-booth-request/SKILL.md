@@ -232,10 +232,11 @@ The decision is one of these, and nothing else goes in it:
   older open requests of the same kind as superseded, adds `tessl` and says
   the booth is being built.
 - **Proposal:** `{ "verdict": "needs-info", "ask": "proposal", "what": "…", "proposal": "…" }`.
-  `what` is the part a booth can't do, in a few words, at most 160 characters.
-  `proposal` is the proposed version as a short paragraph, at most 700. The
-  factory writes: "One part isn't something a booth can do yet: _what_.
-  Here's what the factory can build: _proposal_", and how to say yes.
+  `what` is the part you would change, in a few words, at most 160 characters,
+  named plainly and without blame ("a sound", "the real logo"). `proposal`
+  is the proposed version as a short paragraph, at most 700. The factory
+  writes: "The factory would change one part: _what_. Here's what it can
+  build: _proposal_", and how to say yes.
 - **Question:** `{ "verdict": "needs-info", "ask": "question", "options": ["…", "…"] }`,
   with two or three short options, each at most 200 characters. The factory
   asks which is closest.

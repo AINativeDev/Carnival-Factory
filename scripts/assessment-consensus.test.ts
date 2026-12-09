@@ -95,7 +95,7 @@ describe('decisionReply', () => {
       proposal: 'A bell that swings without ringing.',
     });
     expect(decisionReply(asked, 'holly', SITE)).toBe(
-      `${DECISION_MARKER}\nThanks, this is a lovely idea. One part isn't something a booth can do yet: playing a sound. Here's what the factory can build:\n\nA bell that swings without ringing.\n\nTo go ahead, reply here with "Yes, build the proposal", or edit your issue. It'll be looked at again as soon as you do.\n<!-- asked:${REQUEST} -->`,
+      `${DECISION_MARKER}\nThanks, this is a lovely idea. The factory would change one part: playing a sound. Here's what it can build:\n\nA bell that swings without ringing.\n\nTo go ahead, reply here with "Yes, build the proposal", or edit your issue. It'll be looked at again as soon as you do.\n<!-- asked:${REQUEST} -->`,
     );
   });
 
@@ -115,7 +115,7 @@ describe('decisionReply', () => {
     const asks = (ask: NonNullable<Vote['ask']>) =>
       decisionReply(vote('claude', { verdict: 'needs-info', ask, ...both }), 'holly', SITE);
     expect(asks('question')).toContain('which of these is closest?');
-    expect(asks('proposal')).toContain("Here's what the factory can build:");
+    expect(asks('proposal')).toContain("Here's what it can build:");
   });
 
   it('tells the author of a level to get a booth first', () => {
