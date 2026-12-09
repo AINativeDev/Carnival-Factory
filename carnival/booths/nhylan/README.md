@@ -34,6 +34,7 @@ stall shape to a little church.
 - `sky.ts` draws the sunny sky, the hills, the slab, the pines and the snowfall.
 - `church.ts` and `steeple.ts` draw the church and its onion steeple.
 - `ensemble.ts` says where everyone stands and which penguin the pointer is over.
+- `pose.ts` says how each penguin sways, sings and turns from moment to moment.
 - `stage.ts` draws the riser, the players and the conductor.
 - `penguin.ts` and `instruments.ts` draw a wigged penguin and what it plays.
 - `notes.ts` draws the notes in the air, and `hud.ts` and `lettering.ts` the words.

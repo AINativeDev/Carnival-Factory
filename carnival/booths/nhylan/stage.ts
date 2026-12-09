@@ -5,41 +5,14 @@
  */
 import { box, iso, type Point } from '../../../src/northpole/diorama';
 import { theme } from '../../../src/northpole/theme';
-import { CONDUCTOR, feetOf, type Player, PLAYERS, RISER } from './ensemble';
+import { CONDUCTOR, feetOf, PLAYERS, RISER } from './ensemble';
 import { drawInstrument } from './instruments';
 import { drawSolo } from './notes';
 import { drawFlipper, drawPenguin, type Pose } from './penguin';
+import { poseOf } from './pose';
 import { BEAT, beatPhase } from './tempo';
 
 const { colors } = theme;
-
-/** How `player`, the `n`th, stands at `time`: swaying in time, singing, turned to the pointer if it notices. */
-function poseOf(
-  player: Player,
-  n: number,
-  time: number,
-  swell: number,
-  near: Point | undefined,
-): Pose {
-  const feet = feetOf(player);
-  const phase = beatPhase(time);
-  const sway = Math.sin((time / BEAT) * Math.PI + n * 0.7) * (0.06 + swell * 0.06);
-  const pulse = 1 - phase;
-  if (near) {
-    return {
-      ...feet,
-      h: player.h * 1.06,
-      sway: sway * 2,
-      look: Math.max(-1, Math.min(1, (near.x - feet.x) / 6)),
-      sing: 1,
-    };
-  }
-  const singing = player.role === 'singer' ? 0.35 + pulse * 0.5 + swell * 0.3 : 0;
-  // Everyone watches the conductor, down at the front.
-  const conductor = iso(CONDUCTOR.gx, CONDUCTOR.gy);
-  const look = Math.max(-1, Math.min(1, (conductor.x - feet.x) / 20));
-  return { ...feet, h: player.h * (1 + swell * 0.04), sway, look, sing: Math.min(1, singing) };
-}
 
 /** The conductor from behind, the baton rising between beats and falling on each one. */
 function conductor(ctx: CanvasRenderingContext2D, time: number) {
