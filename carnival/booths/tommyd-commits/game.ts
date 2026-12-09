@@ -39,8 +39,10 @@ export interface Pop {
 export interface Game {
   /** At rest the targets ride by for anyone passing; a round is `playing` until it has `ended`. */
   phase: 'idle' | 'playing' | 'ended';
-  /** The `time` the round, or the visit's rest, began: the targets move from here. */
+  /** The `time` the round, or the visit's rest, began: the clock and the rails' speeding up run from here. */
   start: number;
+  /** The `time` the targets' ride began, at the visit's rest: a round carries it on. */
+  ride: number;
   /** The `time` of the last frame. */
   last: number;
   /** The `time` the round ended. */
@@ -84,7 +86,7 @@ export const prizeFor = (score: number) => PRIZES.find((prize) => score >= prize
 /** The gallery at the start of a visit, at rest, with its sights in the middle. */
 export function newGame(time: number): Game {
   return {
-    ...{ phase: 'idle', start: time, last: time, endedAt: time },
+    ...{ phase: 'idle', start: time, ride: time, last: time, endedAt: time },
     ...{ score: 0, best: 0, shots: 0, hits: 0, combo: 0 },
     ...{ aim: { x: 50, y: 48 }, knocks: [], pops: [] },
   };
@@ -94,6 +96,7 @@ function newRound(game: Game, time: number): Game {
   return {
     ...newGame(time),
     phase: 'playing',
+    ride: game.ride,
     best: game.best,
     aim: game.aim,
     pointer: game.pointer,
@@ -101,11 +104,18 @@ function newRound(game: Game, time: number): Game {
 }
 
 /**
- * The game after one cork fired at (x, y) at `time`, judged against the targets `seconds` into
- * their ride: a hit knocks its target down and scores.
+ * Where the targets are at `time`, for `targetsAt`: the seconds into their ride, and into the
+ * round, none while at rest. The drawing and the shots both read it, so they always agree.
  */
-function fire(game: Game, { x, y }: Game['aim'], time: number, seconds: number): Game {
-  const target = hitAt(game.knocks, seconds, time, x, y);
+export function clockOf(game: Game, time: number): [ride: number, round: number] {
+  const round = game.phase === 'idle' ? 0 : (time - game.start) / 1000;
+  return [(time - game.ride) / 1000, round];
+}
+
+/** The game after one cork fired at (x, y) at `time`: a hit knocks its target down and scores. */
+function fire(game: Game, { x, y }: Game['aim'], time: number): Game {
+  const [ride, round] = clockOf(game, time);
+  const target = hitAt(game.knocks, ride, time, { x, y }, round);
   const shots = game.shots + 1;
   if (!target)
     return {
@@ -179,10 +189,7 @@ export function advance(
   next = { ...next, aim, pointer: at };
   if (corks.length === 0) return next;
   if (next.phase === 'ended' && time - next.endedAt < CREDITS) return next;
-  // The opening shots are judged against the targets as the visitor saw them, before the round
-  // starts their ride afresh.
-  const seconds = (time - next.start) / 1000;
   if (next.phase !== 'playing') next = newRound(next, time);
-  for (const cork of corks) next = fire(next, cork, time, seconds);
+  for (const cork of corks) next = fire(next, cork, time);
   return { ...next, pops: next.pops.slice(-MAX_POPS) };
 }

@@ -3,6 +3,7 @@ import booth, { aimOf } from './booth';
 import {
   advance,
   AFTERGLOW,
+  clockOf,
   CREDITS,
   multiplier,
   newGame,
@@ -110,6 +111,20 @@ describe('a round', () => {
     const game = advance(resting, time, tap(duck.x, duck.y), SIZE);
     expect(game.phase).toBe('playing');
     expect(game.hits).toBe(1);
+  });
+
+  it('carries the targets on from rest into the round, so the opening knock stays put', () => {
+    const resting = play(newGame(0), 8000);
+    const time = resting.last + FRAME;
+    const before = targetsAt(...clockOf(resting, time));
+    const present = before.find((t) => t.kind === 'present');
+    if (!present) throw new Error('no present on the wire');
+    const game = advance(resting, time, tap(present.x, present.y), SIZE);
+    expect(game.hits).toBe(1);
+    const after = targetsAt(...clockOf(game, time));
+    expect(after).toEqual(before);
+    expect(game.knocks).toContainEqual({ lane: -1, slot: present.slot, at: time });
+    expect(game.pops.at(-1)).toMatchObject({ x: present.x, y: present.y });
   });
 
   it('fires each Space at the aim the keys before it reached', () => {

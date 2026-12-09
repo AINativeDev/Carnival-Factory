@@ -71,11 +71,16 @@ export function travel(speed: number, seconds: number): number {
 
 const wrap = (value: number, length: number) => ((value % length) + length) % length;
 
-/** Every target `seconds` into a round, the present only while it's on its way across. */
-export function targetsAt(seconds: number): Target[] {
+/**
+ * Every target `seconds` into its ride, `round` seconds of them in a round, the present only while
+ * it's on its way across. The rails run at their resting pace until the round and speed up from
+ * there, so a round's start carries on from where the targets were.
+ */
+export function targetsAt(seconds: number, round = seconds): Target[] {
   const targets: Target[] = LANES.flatMap((lane, n) =>
     Array.from({ length: lane.count }, (_, slot) => {
-      const along = wrap((slot * LOOP) / lane.count + travel(lane.speed, seconds), LOOP);
+      const rode = lane.speed * (seconds - round) + travel(lane.speed, round);
+      const along = wrap((slot * LOOP) / lane.count + rode, LOOP);
       // The bullseyes bob on their sticks, each to its own beat.
       const bob = lane.kind === 'bullseye' ? Math.sin(seconds * 2 + slot * 1.7) * 1.5 : 0;
       const { kind, r, points } = lane;
@@ -106,18 +111,19 @@ export function standing(knocks: readonly Knock[], lane: number, slot: number, t
 }
 
 /**
- * The standing target that a cork at (x, y) hits, `seconds` into the round, if any. The cork must
- * land in the window: the posts hide whatever is behind them, even half a target.
+ * The standing target that a cork at (x, y) hits, `seconds` into the ride and `round` into the
+ * round (as `targetsAt`), if any. The cork must land in the window: the posts hide whatever is
+ * behind them, even half a target.
  */
 export function hitAt(
   knocks: readonly Knock[],
   seconds: number,
   time: number,
-  x: number,
-  y: number,
+  { x, y }: { x: number; y: number },
+  round = seconds,
 ): Target | undefined {
   if (x <= LEFT || x >= RIGHT) return undefined;
-  return targetsAt(seconds).find(
+  return targetsAt(seconds, round).find(
     (t) => Math.hypot(x - t.x, y - t.y) <= t.r + 0.5 && standing(knocks, t.lane, t.slot, time),
   );
 }

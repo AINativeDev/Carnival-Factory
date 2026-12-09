@@ -51,11 +51,11 @@ describe('the targets', () => {
     const duck = targetsAt(4).find((t) => t.kind === 'duck' && t.x > LEFT + 6 && t.x < RIGHT - 6);
     expect(duck).toBeDefined();
     if (!duck) return;
-    expect(hitAt([], 4, 4000, duck.x + 1, duck.y)?.slot).toBe(duck.slot);
-    expect(hitAt([], 4, 4000, duck.x, duck.y + duck.r + 3)?.slot).not.toBe(duck.slot);
+    expect(hitAt([], 4, 4000, { x: duck.x + 1, y: duck.y })?.slot).toBe(duck.slot);
+    expect(hitAt([], 4, 4000, { x: duck.x, y: duck.y + duck.r + 3 })?.slot).not.toBe(duck.slot);
     const offStage = targetsAt(4).find((t) => t.x < LEFT || t.x > RIGHT);
-    if (offStage) expect(hitAt([], 4, 4000, offStage.x, offStage.y)).toBeUndefined();
-    expect(hitAt([], 4, 4000, 50, 95)).toBeUndefined();
+    if (offStage) expect(hitAt([], 4, 4000, { x: offStage.x, y: offStage.y })).toBeUndefined();
+    expect(hitAt([], 4, 4000, { x: 50, y: 95 })).toBeUndefined();
   });
 
   it('are hit only where the window shows them, whatever side of a post their middle is', () => {
@@ -67,9 +67,11 @@ describe('the targets', () => {
       throw new Error('no duck there');
     };
     const inside = near(LEFT + 0.5, LEFT + 1.5);
-    expect(hitAt([], inside.seconds, 0, LEFT - 2, inside.t.y)).toBeUndefined();
+    expect(hitAt([], inside.seconds, 0, { x: LEFT - 2, y: inside.t.y })).toBeUndefined();
     const outside = near(LEFT - 1.5, LEFT - 0.5);
-    expect(hitAt([], outside.seconds, 0, LEFT + 2, outside.t.y)?.slot).toBe(outside.t.slot);
+    expect(hitAt([], outside.seconds, 0, { x: LEFT + 2, y: outside.t.y })?.slot).toBe(
+      outside.t.slot,
+    );
   });
 
   it('fall when knocked, and stand back up after a while', () => {
@@ -78,7 +80,7 @@ describe('the targets', () => {
     expect(standing(knocks, 1, 3, 1500)).toBe(true);
     expect(standing(knocks, 1, 2, 10_000)).toBe(true);
     const duck = targetsAt(1.5).find((t) => t.lane === 1 && t.slot === 2);
-    if (duck) expect(hitAt(knocks, 1.5, 1500, duck.x, duck.y)).toBeUndefined();
+    if (duck) expect(hitAt(knocks, 1.5, 1500, { x: duck.x, y: duck.y })).toBeUndefined();
   });
 
   it('score more the smaller and quicker they are', () => {

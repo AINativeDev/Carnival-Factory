@@ -37,7 +37,7 @@ pop them with a cork gun to score points and win a prize.
 
 ## The code
 
-- `targets.ts`: where every target is from the round's seconds alone
+- `targets.ts`: where every target is from its ride's and the round's seconds alone
   (`targetsAt`, `travel`), and which one a cork hits (`hitAt`, `standing`).
 - `game.ts`: the rules (`advance`, `multiplier`, `prizeFor`), the booth's one
   memory.

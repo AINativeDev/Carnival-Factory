@@ -10,7 +10,7 @@ import type { NorthPoleSquare } from '../../../src/northpole/square';
 import { theme } from '../../../src/northpole/theme';
 import { blob, type Ctx } from './brushes';
 import { backWall, counter, COUNTER, frame, ground } from './gallery';
-import { advance, type Game, newGame, prizeFor, PRIZES } from './game';
+import { advance, clockOf, type Game, newGame, prizeFor, PRIZES } from './game';
 import { pops, restingAim, resultCard, scoreboard, sights } from './hud';
 import { attendant, corkGun, gunAngle, moodOf, muzzle, polarBear } from './shooter';
 import { hitAt, LEFT, RIGHT, targetsAt } from './targets';
@@ -47,9 +47,9 @@ const booth: NorthPoleSquare = {
   stall: { shape: 'stall', roof: 'berry', trim: 'snow' },
   draw(ctx, size, time, pointer, keys) {
     game = advance(game ?? newGame(time), time, pointer, size, keys);
-    const seconds = (time - game.start) / 1000;
+    const [ride, round] = clockOf(game, time);
     const aim = aimOf(game, time, pointer !== undefined);
-    const locked = hitAt(game.knocks, seconds, time, aim.x, aim.y);
+    const locked = hitAt(game.knocks, ride, time, aim, round);
     const angle = gunAngle(aim);
     const won = game.phase === 'ended' ? prizeFor(game.score) : undefined;
     ctx.save();
@@ -64,7 +64,7 @@ const booth: NorthPoleSquare = {
     ctx.beginPath();
     ctx.rect(LEFT, 18, RIGHT - LEFT, COUNTER - 18);
     ctx.clip();
-    for (const target of targetsAt(seconds)) {
+    for (const target of targetsAt(ride, round)) {
       const aimed = locked?.lane === target.lane && locked.slot === target.slot;
       tin(ctx, target, uprightness(game.knocks, target, time), aimed, time);
     }
