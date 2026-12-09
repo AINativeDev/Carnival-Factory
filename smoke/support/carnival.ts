@@ -25,7 +25,7 @@ mkdirSync(SHOTS, { recursive: true });
 const ON_CI = !!process.env.CI;
 /** Milliseconds a square may spend drawing one frame. */
 export const FRAME_BUDGET_MS = ON_CI ? 20 : 8;
-/** Milliseconds the map may spend drawing one frame, on average, while the player walks. */
+/** Milliseconds the map's typical frame (the median of its last 60) may take while the player walks (ADR 0095). */
 export const MAP_FRAME_BUDGET_MS = ON_CI ? 25 : 12;
 
 // Squares a maintainer switched off show "Closed for repairs" and never open a

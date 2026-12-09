@@ -140,3 +140,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0092](0092-no-question-for-what-the-builder-settles.md) | The assessors ask no question about what the builder settles on its own | Accepted |
 | [0093](0093-a-held-request-says-why.md) | A request held for a maintainer says what each assessor would do | Accepted |
 | [0094](0094-pageviews-for-web-analytics.md) | Page views and a session id, for PostHog's web analytics | Accepted |
+| [0095](0095-the-maps-typical-frame.md) | The map's frame budget judges its typical frame, not the mean | Accepted |
