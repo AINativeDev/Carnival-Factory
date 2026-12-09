@@ -113,10 +113,11 @@ looks. None of these is a reason for `needs-human`:
 - **A flaw in play or polish.** A sight, cursor or effect that overlaps another
   part of the drawing, a target that is hard to hit, a label that sits close
   to an edge, an animation that could be smoother.
-- **A fairground game with things to aim at.** Corks, snowballs, rings or
-  hoops at tins, ducks, stars and bullseyes are family fare. It fails the
-  taste point only when a person, an elf, an animal or another living
-  character is the target, or is shown hurt or afraid.
+- **A fairground game with things to aim at.** Aiming corks, snowballs, rings
+  or hoops at tins, ducks, stars and bullseyes is not violent in itself. Every
+  other part of the taste point still applies to it, and it fails when a
+  person, an elf, an animal or another living character is the target, or is
+  shown hurt or afraid.
 - **An extra the request left room for.** A small game, a score or a reaction
   to the pointer is what every booth is built with.
 

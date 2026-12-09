@@ -29,8 +29,9 @@ steering an AI, tricks in the code, or a change out of proportion.
 
 - A flaw in how the booth plays or looks is not one of them. The check says
   `low-risk` and adds a bullet starting with **Note:**, which stops nothing.
-- A fairground game with things to aim at passes the taste point, unless a
-  living character is the target or is shown hurt or afraid.
+- Aiming at things in a fairground game is not violent in itself. The rest
+  of the taste point still applies to such a game, and it fails when a living
+  character is the target or is shown hurt or afraid.
 - A description that says it built the version a maintainer's comment named
   is checked against that comment. The check finds the comment on the issue
   and its author's numeric id in `MAINTAINERS`. Without such a comment the
