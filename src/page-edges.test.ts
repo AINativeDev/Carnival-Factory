@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { VIEW_EVENT } from './analytics-events';
 import { renderMap } from './map-page';
 import { closeCard, visit } from './page';
 import { huds, lastHud, newPage, panels, resetFakes } from './test-support/page-fakes';
@@ -62,8 +63,14 @@ describe('leaving a square', () => {
   it('takes the address back off it, from Leave or from getting the spot next door', () => {
     const page = onTheMap('#/booth/ana');
     visit(page, 'booth', 'ana', false);
+    const views: string[] = [];
+    const listen = () => views.push(location.hash);
+    window.addEventListener(VIEW_EVENT, listen);
     call('onClose');
+    window.removeEventListener(VIEW_EVENT, listen);
     expect(location.hash).toBe('#/');
+    // No hashchange comes of it, so the page says the view changed, once the address has.
+    expect(views).toEqual(['#/']);
     history.replaceState(null, '', '#/booth/ana');
     visit(page, 'booth', 'ana', false);
     const canvas = page.app.querySelector<HTMLElement>('.map-canvas');

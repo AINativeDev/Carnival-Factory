@@ -59,6 +59,13 @@ export function clickEvent(target: Clicked): AnalyticsEvent | undefined {
  */
 export const INTRO_EVENT = 'north-pole-intro';
 
+/**
+ * The page event the page (src/page.ts) sends when it changes the view and
+ * the address without a `hashchange`, as closing a panel a link opened
+ * directly does, so analytics counts that view too.
+ */
+export const VIEW_EVENT = 'north-pole-view';
+
 /** How the intro closed: Skip (or Esc, or a click outside it), Explore, or Build. */
 export type IntroClose = 'skip' | 'explore' | 'build';
 
