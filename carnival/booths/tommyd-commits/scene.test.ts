@@ -46,7 +46,7 @@ describe('the sights', () => {
     expect(aimOf(game, 2000, false)).toEqual(restingAim(2000));
     expect(aimOf(game, 0, false)).not.toEqual(aimOf(game, 900, false));
     expect(aimOf({ ...game, aim: { x: 20, y: 30 } }, 0, false)).toEqual({ x: 20, y: 30 });
-    expect(aimOf(playing(), 0, false)).toEqual({ x: 50, y: 96 });
+    expect(aimOf(playing(), 0, false)).toEqual({ x: 50, y: 72 });
   });
 });
 

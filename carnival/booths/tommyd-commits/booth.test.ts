@@ -95,6 +95,14 @@ describe('a round', () => {
     expect(advance(fired, FRAME * 4, hold(60, 50), SIZE).aim).toEqual({ x: 60, y: 50 });
   });
 
+  it("keeps the sights and the corks in the targets' window, never on the elf below", () => {
+    const resting = advance(newGame(0), FRAME, hold(15, 90), SIZE);
+    expect(resting.aim).toEqual({ x: 15, y: 72 });
+    const fired = advance(resting, FRAME * 2, tap(15, 90), SIZE);
+    expect(fired.pops.at(-1)).toMatchObject({ x: 15, y: 72 });
+    expect(advance(fired, FRAME * 3, hold(2, 5), SIZE).aim).toEqual({ x: 12, y: 18 });
+  });
+
   it('judges the opening tap against the targets the visitor saw', () => {
     const resting = play(newGame(0), 1000);
     const time = resting.last + FRAME;

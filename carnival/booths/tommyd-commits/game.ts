@@ -127,11 +127,20 @@ function fire(game: Game, { x, y }: Game['aim'], time: number, seconds: number):
   };
 }
 
+/**
+ * A point brought into the targets' window, where the sights and corks belong: a tap on the elf
+ * or the counter aims just above it, so no cork ever seems to hit the elf.
+ */
+const within = ({ x, y }: Game['aim']) => ({
+  x: clamp(x, LEFT, RIGHT),
+  y: clamp(y, AIM_TOP, AIM_BOTTOM),
+});
+
 /** The sights after one arrow key. */
 function step(aim: Game['aim'], key: SquareKey): Game['aim'] {
   const x = aim.x + (key === 'right' ? AIM_STEP : key === 'left' ? -AIM_STEP : 0);
   const y = aim.y + (key === 'down' ? AIM_STEP : key === 'up' ? -AIM_STEP : 0);
-  return { x: clamp(x, LEFT, RIGHT), y: clamp(y, AIM_TOP, AIM_BOTTOM) };
+  return within({ x, y });
 }
 
 /** The game one frame on, at `time`, with the pointer and the keys as they are now. */
@@ -161,7 +170,7 @@ export function advance(
   const at = pointer && { x: (pointer.x / size) * 100, y: (pointer.y / size) * 100 };
   const presses = pointer?.presses ?? 0;
   const moved = at && (at.x !== next.pointer?.x || at.y !== next.pointer.y);
-  let aim = at && (moved || presses > 0) ? at : next.aim;
+  let aim = at && (moved || presses > 0) ? within(at) : next.aim;
   const corks: Game['aim'][] = Array.from({ length: presses }, () => aim);
   for (const key of keys) {
     if (key === 'space' || key === 'enter') corks.push(aim);

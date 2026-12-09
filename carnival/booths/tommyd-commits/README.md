@@ -22,7 +22,8 @@ pop them with a cork gun to score points and win a prize.
 
 - Tap a target to fire a cork at it. The first tap starts a 30-second round,
   and the timer on the counter counts it down. With the keyboard, the arrows
-  move the sights and Space or Enter fires.
+  move the sights and Space or Enter fires. The sights stay in the targets'
+  window, so a tap on the counter or the elf aims just above it.
 - A hit knocks the target flat with a pop of confetti, and it stands back up a
   couple of seconds later. Bullseyes score 10, ducks 20, stars 30 and the gold
   present 50. The rails speed up as the round goes on.
