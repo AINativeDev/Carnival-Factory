@@ -48,6 +48,22 @@ they agree on, and the factory builds the accepted ones.
   - **Propose or ask**: adds `needs-info` and comments with a buildable version
     or two or three options. The assessors ask at most once; only the author's
     own reply counts.
+- A vote says how to read it in two fields, and the workflow decides on
+  those alone, never on an assessor's free text: `verdict` is `accept`,
+  `needs-info` or `decline`, and a `needs-info` vote's `ask` is `proposal`
+  (with `what` and `proposal`), `question` (with two or three `options`) or
+  `booth-first`. A `decline` carries its `reason` (enforced by:
+  scripts/assessment-vote.ts, scripts/assessment-vote.test.ts).
+- When no assessor declines and one or more ask, the workflow asks the
+  author, with the question or proposal of the first listed assessor that
+  asks, the same way as when both ask. It asks this way once: if the
+  assessors still differ after the author has answered, a maintainer decides.
+  The author's answer to a question on record says it was asked, never the
+  `needs-info` label alone, so a run that failed before its comment asks
+  again
+  ([ADR 0095](../adr/0095-one-assessors-question-goes-to-the-author.md);
+  enforced by: scripts/assessment-consensus.ts, scripts/assessment-settle.ts,
+  scripts/assessment-consensus.test.ts, scripts/assessment-settle.test.ts).
   - **Decline**: adds `declined`, comments a one-sentence reason and closes
     the issue as not planned.
 - A detail the builder settles on its own is no reason to ask or propose:
@@ -57,10 +73,12 @@ they agree on, and the factory builds the accepted ones.
   ([ADR 0092](../adr/0092-no-question-for-what-the-builder-settles.md);
   enforced by: assess-booth-request skill, and for flashing build-a-booth
   skill and the review-house-rules lens).
-- When the verdicts differ, a vote is still missing twenty minutes after the
+- When one assessor declines and another doesn't, the assessors read
+  different kinds of request, a vote is still missing twenty minutes after the
   first on the request as it reads now (or, with none, after the request last
   changed), or the agreed vote lacks the words its reply needs, the workflow
-  adds `needs-human` and says a maintainer will decide. That reply has one
+  adds `needs-human` and says a maintainer will decide and the author need
+  do nothing. That reply has one
   line for each assessor: what it would do (build it, turn it down and why,
   ask, or propose another way to do a part it names), or that it never
   answered, so the author and the maintainer see why the request waits

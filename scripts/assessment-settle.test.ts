@@ -86,13 +86,13 @@ describe('settle', () => {
     ]);
     // An earlier vote of the same assessor's is not what it would do now.
     const changed = github(request(), [
-      cast('openai', { verdict: 'decline', reason: 'x', at: minutesAgo(3) }),
-      cast('openai', { verdict: 'needs-info', ask: 'booth-first' }),
-      cast('claude'),
+      cast('openai', { verdict: 'needs-info', ask: 'booth-first', at: minutesAgo(3) }),
+      cast('openai', { verdict: 'decline', reason: 'x' }),
+      cast('claude', { verdict: 'needs-info', ask: 'question', options: ['A', 'B'] }),
     ]);
     changed.says();
-    expect(changed.said[0]).toContain('- **openai** would build it once you have a booth');
-    expect(changed.said[0]).not.toContain('turn it down');
+    expect(changed.said[0]).toContain('- **openai** would turn it down: x.');
+    expect(changed.said[0]).not.toContain('once you have a booth');
   });
 
   it('counts each assessor’s latest vote, whatever order they were handed in', () => {

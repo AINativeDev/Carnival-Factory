@@ -346,8 +346,10 @@ Two assessors, on models from different makers, each read it with
 `plugins/north-pole/skills/assess-booth-request` and vote: build it, ask a
 question or decline it. Neither writes to the issue. The **Assessment**
 workflow applies what they agree on (`tessl`, `needs-info` or `declined`) in
-its own words, and sends anything they disagree on to a maintainer with
-`needs-human` ([ADR 0082](docs/adr/0082-assessed-by-consensus.md)). The latest
+its own words. When one asks and neither declines, it asks the author
+([ADR 0095](docs/adr/0095-one-assessors-question-goes-to-the-author.md)); a
+decline the other doesn't share goes to a maintainer with `needs-human`
+([ADR 0082](docs/adr/0082-assessed-by-consensus.md)). The latest
 request wins: accepting one closes the author's older open requests as
 superseded. Keep the skill's rules in step with this file.
 

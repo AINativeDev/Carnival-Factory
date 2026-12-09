@@ -36,5 +36,5 @@ export function heldReply(votes: readonly Vote[], assessors: readonly Assessor[]
     const vote = votes.find((one) => one.assessor === name);
     return `- **${name}** ${vote ? wouldDo(vote) : 'gave no answer in time'}.`;
   });
-  return `${DECISION_MARKER}\nThanks for this. The factory's assessments couldn't settle it, so a maintainer will decide. Nothing is built until then.\n\n${lines.join('\n')}`;
+  return `${DECISION_MARKER}\nThanks for this. The factory's assessments couldn't settle it, so a maintainer will decide. You don't need to do anything, and nothing is built until then.\n\n${lines.join('\n')}`;
 }

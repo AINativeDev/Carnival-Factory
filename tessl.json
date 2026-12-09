@@ -4,7 +4,7 @@
   "environment": "carnival-factory-builders",
   "actions": {
     "assess-booth-request": {
-      "description": "Reads a booth or level request and votes on it: accept, ask its author one question, or decline. It never writes to the issue or builds anything: it hands in a signed vote, and the Assessment workflow applies the decision only when this vote and the second assessor's agree.",
+      "description": "Reads a booth or level request and votes on it: accept, ask its author one question, or decline. It never writes to the issue or builds anything: it hands in a signed vote, and the Assessment workflow builds a request only when this vote and the second assessor's both accept, asks the author when either has a question, and sends a decline they don't share to a maintainer.",
       "tags": [
         "Ticket to PR",
         "booth-requests"
@@ -23,7 +23,7 @@
       }
     },
     "assess-booth-request-openai": {
-      "description": "The second assessor of a booth or level request: the same skill and rules on a model from another maker, in an environment with a signing key of its own. A request is accepted, asked about or declined only when its vote and the first assessor's agree; otherwise a maintainer decides.",
+      "description": "The second assessor of a booth or level request: the same skill and rules on a model from another maker, in an environment with a signing key of its own. A request is built only when its vote and the first assessor's both accept; when either has a question the author is asked, and a decline they don't share goes to a maintainer.",
       "tags": [
         "Ticket to PR",
         "booth-requests"

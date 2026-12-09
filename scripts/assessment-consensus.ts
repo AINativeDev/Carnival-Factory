@@ -1,8 +1,9 @@
 /**
  * Whether a request's assessors agree, and what the factory then says to the
  * requester (docs/adr/0082-assessed-by-consensus.md). A decision is applied
- * only when every listed assessor's current vote gives the same verdict;
- * anything else goes to a maintainer. The reply is this file's own words, with
+ * when every listed assessor's current vote gives the same verdict, and a
+ * question is put to the author when one asks and none declines; anything
+ * else goes to a maintainer. The reply is this file's own words, with
  * the assessors' few varying words made plain text first, so an accepted
  * request gets nothing an agent wrote.
  */
@@ -13,13 +14,20 @@ import { safeInline } from './safe-text.ts';
 export const DECISION_MARKER = '<!-- assess-booth-request -->';
 
 export type Outcome =
-  { state: 'waiting'; missing: string[] } | { state: 'agreed'; vote: Vote } | { state: 'split' };
+  | { state: 'waiting'; missing: string[] }
+  | { state: 'agreed'; vote: Vote }
+  /** One assessor would build it and another would first ask: `vote` is the one that asks. */
+  | { state: 'asked'; vote: Vote }
+  | { state: 'split' };
 
 /**
  * Where the assessors stand on issue `issue` as it reads now (`request`, its
  * fingerprint). A vote on another issue, or on the request as it read before
  * an edit, doesn't count. When they agree, the first listed assessor's vote
- * supplies the reply's words.
+ * supplies the reply's words. When none declines and one or more ask, the
+ * author is asked, in the words of the first listed assessor that asks
+ * (docs/adr/0095-one-assessors-question-goes-to-the-author.md): a question
+ * builds nothing. A decline against any other verdict is for a maintainer.
  */
 export function consensus(
   votes: readonly Vote[],
@@ -37,8 +45,11 @@ export function consensus(
   }
   const first = cast.at(0);
   if (missing.length > 0 || !first) return { state: 'waiting', missing };
-  const same = cast.every((vote) => vote.verdict === first.verdict && vote.kind === first.kind);
-  return same ? { state: 'agreed', vote: first } : { state: 'split' };
+  if (cast.some((vote) => vote.kind !== first.kind)) return { state: 'split' };
+  if (cast.every((vote) => vote.verdict === first.verdict)) return { state: 'agreed', vote: first };
+  const asks = cast.find((vote) => vote.verdict === 'needs-info');
+  const declined = cast.some((vote) => vote.verdict === 'decline');
+  return asks && !declined ? { state: 'asked', vote: asks } : { state: 'split' };
 }
 
 const AGAIN = "It'll be looked at again as soon as you do.";
