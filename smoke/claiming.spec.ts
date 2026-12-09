@@ -5,7 +5,7 @@ import { middle } from '../src/northpole/brushes';
 import { FREE_SPOT_SIGN } from '../src/northpole/open-spot';
 import { toScreen } from '../src/northpole/world';
 import { carnivalWorld, present, watch } from './support/carnival';
-import { boxOf, cameraOf } from './support/map-canvas';
+import { boxOf, cameraOf, nearestBooth, onCanvas } from './support/map-canvas';
 
 /**
  * Getting a booth of one's own: the free spots that open the booth form, the
@@ -54,16 +54,20 @@ test('an accepted booth request shows a booth being built, its stage and a link,
     body: '<img src=x onerror=alert(1)>',
   };
   await page.route('**/pending.json*', (route) => route.fulfill({ json: [hostile] }));
-  await page.goto('#/?booth=jedi4ever');
-  const canvas = page.locator('.map-canvas');
-  await expect(canvas).toHaveAttribute('data-sites', 'snowelf');
-  await page.waitForTimeout(500);
   const world = carnivalWorld([{ ...entry, stage: 'checks' }]);
   const site = present(
     world.spots.find((spot) => spot.kind === 'site'),
     'construction site',
   );
   expect(site.number).toBe(first.number);
+  // Open the map on the booth nearest the site, so the camera frames it wherever
+  // the next free spot is: from jedi4ever's, a new booth taking a spot pushed the
+  // site off the canvas, and the pointer hovered nothing.
+  const neighbour = nearestBooth(world.spots, site);
+  await page.goto(`#/?booth=${neighbour}`);
+  const canvas = page.locator('.map-canvas');
+  await expect(canvas).toHaveAttribute('data-sites', 'snowelf');
+  await page.waitForTimeout(500);
   const { x, y, zoom } = await cameraOf(canvas);
   const box = await boxOf(canvas);
   // Aim high on the site, at its crane: a booth on the spot in front of it can
@@ -76,6 +80,7 @@ test('an accepted booth request shows a booth being built, its stage and a link,
     { x, y },
     zoom,
   );
+  expect(onCanvas(at, box), 'the site is on the canvas').toBe(true);
   await page.mouse.move(box.x + at.x, box.y + at.y);
   const tag = page.locator('.map-tag');
   await expect(tag).toHaveAttribute('data-spot', 'site:snowelf');

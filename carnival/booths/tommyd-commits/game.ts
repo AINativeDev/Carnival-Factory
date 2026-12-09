@@ -1,127 +1,158 @@
 /**
- * The theater's game, Keep It Just Right: the episode on the screen swells and
- * whispers, and the projectionist turns the volume down and up so the
- * audience hears it just right. A booth can't play sound, so the volume is
- * what the audience feels, and the game is riding the knob. The booth keeps
- * one `Game` between frames, the only state it has; `advance` moves it on
- * from `time`, and nothing is stored past the visit.
+ * The gallery's game: thirty seconds to pop as many tin targets as you can
+ * with a cork gun. A tap fires a cork where it lands (and the arrows aim, with
+ * Space or Enter to fire); a hit knocks its target flat and scores, with
+ * double and triple points for hits in a row. The booth keeps one `Game`
+ * between frames, the only state it has, and nothing is stored past the visit.
  */
 import type { SquareKey, SquarePointer } from '../../../src/northpole/square';
+import { gained, hitAt, type Knock, LEFT, RESET, RIGHT, type TargetKind } from './targets';
 
-/** How long one round of the episode runs, in ms. */
-export const ROUND = 40_000;
-/** How far from the middle the level may wander and still be just right. */
-export const BAND = 0.12;
-/** How far one tap or arrow key turns the volume knob. */
-export const STEP = 0.1;
-/** Points for each second the audience hears it just right. */
-const POINTS_PER_SECOND = 10;
-/** The longest step one frame takes, in seconds: a longer gap pauses the round instead. */
-const MAX_STEP = 0.25;
-/** After the end, a tap starts a new round only once the credits have had this long, in ms. */
-const CREDITS = 600;
-/** How long a tap's burst of popcorn lasts, in ms, and how many bursts are kept. */
-export const BURST = 1_200;
-const MAX_BURSTS = 6;
+/** How long one round runs, in ms. */
+export const ROUND = 30_000;
+/** After the end, a tap plays again only once the result has shown this long, in ms. */
+export const CREDITS = 900;
+/** How long the result shows before the gallery goes back to rest, in ms. */
+export const AFTERGLOW = 15_000;
+/** How long a shot's pop or puff shows, in ms, and how many are kept. */
+export const POP = 900;
+const MAX_POPS = 8;
+/** How far one arrow key moves the sights, in the drawing's units. */
+const AIM_STEP = 5;
+/** How high and low the arrow keys may aim: the high wire down to the bullseyes. */
+const AIM_TOP = 18;
+const AIM_BOTTOM = 72;
 
-/** How the audience finds the sound. */
-export type Feeling = 'quiet' | 'right' | 'loud';
-
-/** A tap's burst of popcorn: where it landed in the drawing's 0 to 100 units, and when. */
-interface Tap {
+/** One cork landing, for its pop of confetti and its "+20", or its puff of snow on a miss. */
+export interface Pop {
   x: number;
   y: number;
-  time: number;
+  at: number;
+  /** What it scored, 0 for a miss. */
+  points: number;
+  /** The multiplier it scored at. */
+  times: number;
+  kind?: TargetKind;
 }
 
 /** All the booth remembers, for one visit. */
 export interface Game {
-  /** The demo plays itself, as on the map; a visitor's round is `playing` until it has `ended`. */
-  phase: 'demo' | 'playing' | 'ended';
-  /** Which mix of the episode this round plays. */
-  seed: number;
-  /** The `time` the episode started, moved on over pauses. */
+  /** At rest the targets ride by for anyone passing; a round is `playing` until it has `ended`. */
+  phase: 'idle' | 'playing' | 'ended';
+  /** The `time` the round, or the visit's rest, began: the clock and the rails' speeding up run from here. */
   start: number;
+  /** The `time` the targets' ride began, at the visit's rest: a round carries it on. */
+  ride: number;
+  /** How many seconds of their resting pace the rails ran ahead in earlier rounds: carried on too. */
+  ahead: number;
   /** The `time` of the last frame. */
   last: number;
-  /** The knob, from 0 (silent) to 1 (full blast). */
-  volume: number;
-  /** The audience's patience, from 1 down to 0, when they walk out. */
-  patience: number;
-  score: number;
-  best: number;
   /** The `time` the round ended. */
   endedAt: number;
-  /** Whether the audience walked out before the credits. */
-  walkedOut: boolean;
-  /** The `time` the audience started hearing it just right, or null while it isn't. */
-  rightSince: number | null;
-  taps: Tap[];
+  score: number;
+  best: number;
+  shots: number;
+  hits: number;
+  /** Hits in a row. */
+  combo: number;
+  /** Where the sights are, in the drawing's units: put by the pointer and moved by the arrow keys. */
+  aim: { x: number; y: number };
+  /** Where the pointer was last frame, so the sights follow it only when it moves. */
+  pointer?: { x: number; y: number } | undefined;
+  knocks: Knock[];
+  pops: Pop[];
 }
+
+/** A prize on the gallery's shelf, and the score that wins it. */
+export interface Prize {
+  name: string;
+  score: number;
+}
+
+/** The shelf of prizes, best first. */
+export const PRIZES: readonly Prize[] = [
+  { name: 'the giant polar bear', score: 800 },
+  { name: 'a plush reindeer', score: 450 },
+  { name: 'a snow globe', score: 200 },
+  { name: 'a candy cane', score: 1 },
+];
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
-/** How loud mix `seed` of the episode is `seconds` in, from 0 to 1: it swells and whispers more as it goes. */
-export function episodeLoudness(seed: number, seconds: number): number {
-  const reach = 0.2 + 0.12 * clamp(seconds / 30, 0, 1);
-  const swell =
-    0.6 * Math.sin(seconds * 0.85 + seed * 2.1) + 0.4 * Math.sin(seconds * 2.2 + seed * 3.7);
-  return 0.5 + reach * swell;
-}
+/** The multiplier for the `combo`th hit in a row: double from the third, triple from the sixth. */
+export const multiplier = (combo: number) => (combo >= 6 ? 3 : combo >= 3 ? 2 : 1);
 
-/** What the audience hears: the episode turned up or down by the knob, from 0 to 1. */
-export function heard(loudness: number, volume: number): number {
-  return clamp(loudness + volume - 0.5, 0, 1);
-}
+/** The best prize a round's `score` wins, or undefined for none. */
+export const prizeFor = (score: number) => PRIZES.find((prize) => score >= prize.score);
 
-/** How the audience finds a level of sound. */
-export function feeling(level: number): Feeling {
-  if (level < 0.5 - BAND) return 'quiet';
-  return level > 0.5 + BAND ? 'loud' : 'right';
-}
-
-/** How many seconds into its episode `game` is at `time`. */
-export function secondsIn(game: Game, time: number): number {
-  return (time - game.start) / 1000;
-}
-
-/** What the audience hears in `game` at `time`. */
-export function levelOf(game: Game, time: number): number {
-  return heard(episodeLoudness(game.seed, secondsIn(game, time)), game.volume);
-}
-
-/** The theater at the start of a visit: the demo reel, its knob turning itself. */
+/** The gallery at the start of a visit, at rest, with its sights in the middle. */
 export function newGame(time: number): Game {
   return {
-    phase: 'demo',
-    seed: 1,
-    start: time,
-    last: time,
-    volume: 0.5,
-    patience: 1,
-    score: 0,
-    best: 0,
-    endedAt: time,
-    walkedOut: false,
-    rightSince: null,
-    taps: [],
+    ...{ phase: 'idle', start: time, ride: time, last: time, endedAt: time },
+    ...{ score: 0, best: 0, shots: 0, hits: 0, combo: 0 },
+    ...{ ahead: 0, aim: { x: 50, y: 48 }, knocks: [], pops: [] },
   };
 }
 
-function newRound(game: Game, time: number): Game {
-  const seed = game.seed + 1;
-  return { ...newGame(time), phase: 'playing', seed, best: game.best, taps: game.taps };
+/**
+ * The gallery afresh at `time`, `playing` or at rest, keeping the visit's best score and sights,
+ * and its targets just where they are: a replay's opening tap hits what it aimed at.
+ */
+function afresh(game: Game, time: number, phase: Game['phase']): Game {
+  const [, round, ahead] = clockOf(game, time);
+  const { ride, best, aim, pointer } = game;
+  return { ...newGame(time), phase, ride, ahead: ahead + gained(round), best, aim, pointer };
 }
 
-/** How far the knob turns this frame: taps on the left half and down or left keys turn it down. */
-function turns(pointer: SquarePointer | undefined, size: number, keys: readonly SquareKey[]) {
-  let steps = 0;
-  if (pointer) steps += (pointer.x < size / 2 ? -1 : 1) * pointer.presses;
-  for (const key of keys) {
-    if (key === 'up' || key === 'right') steps++;
-    if (key === 'down' || key === 'left') steps--;
-  }
-  return steps;
+/**
+ * Where the targets are at `time`, for `targetsAt`: the seconds into their ride, and into the
+ * round, none while at rest, and how far earlier rounds put them ahead. The drawing and the shots
+ * both read it, so they always agree.
+ */
+export function clockOf(game: Game, time: number): [ride: number, round: number, ahead: number] {
+  const round = game.phase === 'idle' ? 0 : (time - game.start) / 1000;
+  return [(time - game.ride) / 1000, round, game.ahead];
+}
+
+/** The game after one cork fired at (x, y) at `time`: a hit knocks its target down and scores. */
+function fire(game: Game, { x, y }: Game['aim'], time: number): Game {
+  const [ride, round, ahead] = clockOf(game, time);
+  const target = hitAt(game.knocks, ride, time, { x, y }, round, ahead);
+  const shots = game.shots + 1;
+  if (!target)
+    return {
+      ...game,
+      shots,
+      combo: 0,
+      pops: [...game.pops, { x, y, at: time, points: 0, times: 1 }],
+    };
+  const combo = game.combo + 1;
+  const times = multiplier(combo);
+  const points = target.points * times;
+  const score = game.score + points;
+  const pop = { x: target.x, y: target.y, at: time, points, times, kind: target.kind };
+  return {
+    ...game,
+    ...{ shots, combo, score, hits: game.hits + 1, best: Math.max(game.best, score) },
+    knocks: [...game.knocks, { lane: target.lane, slot: target.slot, at: time }],
+    pops: [...game.pops, pop],
+  };
+}
+
+/**
+ * A point brought into the targets' window, where the sights and corks belong: a tap on the elf
+ * or the counter aims just above it, so no cork ever seems to hit the elf.
+ */
+const within = ({ x, y }: Game['aim']) => ({
+  x: clamp(x, LEFT, RIGHT),
+  y: clamp(y, AIM_TOP, AIM_BOTTOM),
+});
+
+/** The sights after one arrow key. */
+function step(aim: Game['aim'], key: SquareKey): Game['aim'] {
+  const x = aim.x + (key === 'right' ? AIM_STEP : key === 'left' ? -AIM_STEP : 0);
+  const y = aim.y + (key === 'down' ? AIM_STEP : key === 'up' ? -AIM_STEP : 0);
+  return within({ x, y });
 }
 
 /** The game one frame on, at `time`, with the pointer and the keys as they are now. */
@@ -133,53 +164,33 @@ export function advance(
   keys: readonly SquareKey[] = [],
 ): Game {
   if (time < game.last) return newGame(time);
-  const presses = pointer?.presses ?? 0;
-  const fresh = pointer
-    ? Array.from({ length: presses }, () => ({
-        x: (pointer.x / size) * 100,
-        y: (pointer.y / size) * 100,
-        time,
-      }))
-    : [];
-  const taps = [...game.taps, ...fresh].filter((t) => time - t.time < BURST).slice(-MAX_BURSTS);
-  const starts = presses > 0 || keys.includes('enter') || keys.includes('space');
-
-  if (game.phase === 'demo' && starts) return { ...newRound(game, time), taps };
-  if (game.phase === 'ended') {
-    if (starts && time - game.endedAt > CREDITS) return { ...newRound(game, time), taps };
-    return { ...game, last: time, taps };
-  }
-
-  const gap = (time - game.last) / 1000;
-  const dt = Math.min(gap, MAX_STEP);
-  // A longer gap, such as a hidden tab, pauses the episode rather than skipping ahead.
-  const start = game.start + Math.max(0, gap - MAX_STEP) * 1000;
-  const paused = { ...game, start };
-  const seconds = secondsIn(paused, time);
-  const volume =
-    game.phase === 'demo'
-      ? // The demo's projectionist rides the knob a little late, so the audience still reacts.
-        1 - episodeLoudness(game.seed, seconds - 0.9)
-      : clamp(game.volume + turns(pointer, size, keys) * STEP, 0, 1);
-  const level = heard(episodeLoudness(game.seed, seconds), volume);
-  const right = feeling(level) === 'right';
-  const miss = Math.abs(level - 0.5) - BAND;
-  const floor = game.phase === 'demo' ? 0.35 : 0;
-  const patience = clamp(game.patience + (right ? 0.2 : -(0.12 + 1.2 * miss)) * dt, floor, 1);
-  const score =
-    game.phase === 'playing' && right ? game.score + POINTS_PER_SECOND * dt : game.score;
-  const next: Game = {
-    ...paused,
+  // Time first: old pops fade, knocked targets stand up, and the round ends at its own end.
+  let next: Game = {
+    ...game,
     last: time,
-    volume,
-    patience,
-    score,
-    best: game.phase === 'playing' ? Math.max(game.best, score) : game.best,
-    rightSince: right ? (game.rightSince ?? time) : null,
-    taps,
+    knocks: game.knocks.filter((k) => time - k.at < RESET),
+    pops: game.pops.filter((p) => time - p.at < POP),
   };
-  if (game.phase === 'demo') return seconds * 1000 > ROUND ? { ...next, start: time } : next;
-  if (patience <= 0) return { ...next, phase: 'ended', endedAt: time, walkedOut: true };
-  if (seconds * 1000 >= ROUND) return { ...next, phase: 'ended', endedAt: time };
-  return next;
+  if (next.phase === 'playing' && time - next.start >= ROUND)
+    next = { ...next, phase: 'ended', endedAt: next.start + ROUND };
+  if (next.phase === 'ended' && time - next.endedAt >= AFTERGLOW) next = afresh(next, time, 'idle');
+
+  // Then this frame's shots, in order: each tap where it landed, then the keys as they came, each
+  // arrow moving the sights and each Space or Enter firing where they were. The sights follow the
+  // pointer when it moves or taps, so the arrows and the drawn sights never part.
+  const at = pointer && { x: (pointer.x / size) * 100, y: (pointer.y / size) * 100 };
+  const presses = pointer?.presses ?? 0;
+  const moved = at && (at.x !== next.pointer?.x || at.y !== next.pointer.y);
+  let aim = at && (moved || presses > 0) ? within(at) : next.aim;
+  const corks: Game['aim'][] = Array.from({ length: presses }, () => aim);
+  for (const key of keys) {
+    if (key === 'space' || key === 'enter') corks.push(aim);
+    else aim = step(aim, key);
+  }
+  next = { ...next, aim, pointer: at };
+  if (corks.length === 0) return next;
+  if (next.phase === 'ended' && time - next.endedAt < CREDITS) return next;
+  if (next.phase !== 'playing') next = afresh(next, time, 'playing');
+  for (const cork of corks) next = fire(next, cork, time);
+  return { ...next, pops: next.pops.slice(-MAX_POPS) };
 }
