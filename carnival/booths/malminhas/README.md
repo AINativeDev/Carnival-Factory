@@ -33,7 +33,9 @@ The rules are plain functions, with tests beside them:
   `biteAt`, `biting` and `bobberDip` for the bites), in `trip.test.ts`.
 - `fishing.ts`: the game (`advance`, `newPond`, `roundOver`, `autoCatchAt`),
   which brings a late frame up to date first, judging each thing at the time
-  it happened, in `fishing.test.ts`.
+  it happened (a trip that starts in it still waits for a player who was
+  there), and then acts on every one of that frame's taps in turn, in
+  `fishing.test.ts`.
 
 `layout.ts` says where things stand. `sky.ts` draws the northern lights and
 the snow, `lake.ts` the ice and the fish under it, `hole.ts` the hole and its

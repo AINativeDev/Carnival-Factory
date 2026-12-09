@@ -31,6 +31,11 @@ export interface Pond {
   splash: { x: number; y: number; at: number } | null;
   /** The `time` of the last frame. */
   last: number;
+  /**
+   * Whether the pointer was over the drawing at the last frame, so a trip that
+   * starts before the next frame waits for a tap too.
+   */
+  attended: boolean;
 }
 
 /** The pond at the start of a visit: the fisher about to step out, a fresh round. */
@@ -43,6 +48,7 @@ export function newPond(time: number): Pond {
     verdict: null,
     splash: null,
     last: time,
+    attended: false,
   };
 }
 
@@ -80,7 +86,7 @@ function catchUp(pond: Pond, time: number): Pond {
     }
     const next = nextStart(p.trip) ?? Infinity;
     if (time < next) return p;
-    p = { ...p, trip: newTrip(p.trip.number + 1, next) };
+    p = { ...p, trip: { ...newTrip(p.trip.number + 1, next), attended: p.attended } };
   }
 }
 
@@ -107,7 +113,8 @@ function tapAt(pond: Pond, time: number): Pond {
 /**
  * The pond one frame on, at `time`, with the pointer as it is now. A pointer
  * over the drawing means someone is there, so the fisher waits for their tap;
- * the frame's first tap is judged, and every tap splashes where it lands.
+ * each of the frame's taps acts in turn, so one can start a new round and the
+ * next land a fish, and the splash shows where they landed.
  */
 export function advance(
   pond: Pond,
@@ -121,8 +128,9 @@ export function advance(
     p = { ...p, trip: { ...p.trip, attended: true } };
     if (pointer.presses > 0) {
       const splash = { x: (pointer.x / size) * 100, y: (pointer.y / size) * 100, at: time };
-      p = tapAt({ ...p, splash }, time);
+      p = { ...p, splash };
     }
+    for (let n = 0; n < pointer.presses; n++) p = tapAt(p, time);
   }
-  return { ...p, last: time };
+  return { ...p, last: time, attended: pointer !== undefined };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { advance, autoCatchAt, newPond, type Pond, roundOver, TRIES } from './fishing';
-import { BITE, BITES, biteAt, FISH_FROM, FREEZE, HOME, nextStart, REEL } from './trip';
+import { BITE, BITES, biteAt, FISH_FROM, FREEZE, HOME, newTrip, nextStart, REEL } from './trip';
 
 const SIZE = 200;
 const FRAME = 1000 / 60;
@@ -119,6 +119,42 @@ describe('fishing at the hole', () => {
     expect(p.caught).toBe(0);
     expect(p.best).toBe(TRIES);
     expect(p.verdict).toBeNull();
+  });
+
+  it('keeps a trip that starts during a late frame waiting for the player still there', () => {
+    const landed = tapOnBite(newPond(0), 0);
+    const next = nextStart(landed.trip) ?? 0;
+    const p = advance(landed, next + autoCatchAt(newTrip(2, 0)) + 100, hover, SIZE);
+    expect(p.trip.number).toBe(2);
+    expect(p.trip.endAt).toBeNull();
+    const gone = biteAt(p.trip, BITES - 1) + BITE;
+    const missed = advance(p, gone + 10, hover, SIZE);
+    expect(missed.casts).toBe(2);
+    expect(missed.verdict).toEqual({ kind: 'gone', at: gone });
+  });
+
+  it('lets the fisher fish alone on a trip that starts after the player left', () => {
+    const landed = tapOnBite(newPond(0), 0);
+    const left = advance(landed, landed.last + 20, undefined, SIZE);
+    const next = nextStart(left.trip) ?? 0;
+    const p = advance(left, next + autoCatchAt(newTrip(2, 0)) + 100, hover, SIZE);
+    expect(p.trip.number).toBe(2);
+    expect(p.trip.caught).toBe(true);
+    expect(p.casts).toBe(1);
+  });
+
+  it('acts on every tap of a frame: a new round, then the catch', () => {
+    let p = newPond(0);
+    for (let n = 0; n < TRIES; n++) {
+      p = advance(p, biteAt(p.trip, 0) - 300, tap, SIZE);
+      p = playTo(p, (nextStart(p.trip) ?? 0) + 20, hover);
+    }
+    expect(roundOver(p)).toBe(true);
+    const at = biteAt(p.trip, 0) + BITE / 2;
+    p = advance(playTo(p, at - 1, hover), at, { ...tap, presses: 2 }, SIZE);
+    expect(p.casts).toBe(1);
+    expect(p.caught).toBe(1);
+    expect(p.verdict).toEqual({ kind: 'caught', at });
   });
 
   it('starts afresh if time runs backwards', () => {
