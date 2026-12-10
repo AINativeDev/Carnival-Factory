@@ -19,7 +19,7 @@ import { startRunning, stopRunning, type LiveFrame } from './sandbox-schedule';
 import type { SquareAsk } from './square-ask';
 import type { NorthPoleSquare, SquareKey, SquarePointer } from './square';
 
-export { framesToRelease, IDLE_RELEASE_MS, MAX_LIVE_FRAMES } from './sandbox-schedule';
+export { framesToRelease, IDLE_RELEASE_MS, IN_VIEW_MS, MAX_LIVE_FRAMES } from './sandbox-schedule';
 
 /** How long a square may take to open, its download included. */
 const READY_TIMEOUT = 10_000;
