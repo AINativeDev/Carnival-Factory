@@ -20,9 +20,9 @@ build exciting things.
 - **Tap a bug** to fix it: a green tick, a ring of sparkles and "fixed!". A tap
   that misses leaves a puff of curly brackets.
 - **The game**: the first tap starts a 30-second round. Bugs crawl out of the
-  code, over the screen, along the desk and out on the snow, faster and faster
-  as the coder types at double speed. Tap each one before it gets away into
-  production. The bugs fixed, the visit's best, the bugs that got away and the
+  code, over the screen, along the desk and out on the snow, while the coder
+  types at double speed. Tap each one before it gets away into production; a
+  bug still out when the time is up gets away too. The bugs fixed, the visit's best, the bugs that got away and the
   time left show at the foot of the scene, and the monitor's status line counts
   the tests passing. A tap after the round ships again. Nothing is stored.
 

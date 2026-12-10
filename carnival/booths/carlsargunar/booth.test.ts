@@ -122,6 +122,14 @@ describe('a round of squashing bugs', () => {
     expect(escaped(newGame(0), 60_000)).toBe(0);
   });
 
+  it('counts the bugs still out when the time is up as got away', () => {
+    const g = { ...playing(0), fixed: [0, 1] };
+    expect(escaped(g, ROUND - 1)).toBeLessThan(BUGS_PER_ROUND - 2);
+    expect(escaped(g, ROUND)).toBe(BUGS_PER_ROUND - 2);
+    const over = advance(g, ROUND, undefined, SIZE);
+    expect(escaped(over, ROUND)).toBe(BUGS_PER_ROUND - 2);
+  });
+
   it('ends when the time is up, judged before a late frame’s taps', () => {
     const g = playing(0);
     const late = advance(g, ROUND + OVER_HOLD - 1, tap(50, 50), SIZE);

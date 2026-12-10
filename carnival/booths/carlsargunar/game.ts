@@ -46,9 +46,13 @@ export function newGame(time: number): Game {
   };
 }
 
-/** How many bugs of the round got away by `time`: crawled their whole way unfixed. */
+/**
+ * How many bugs of the round got away by `time`: crawled their whole way
+ * unfixed, or were still out when the time ran up, so the end's totals add up.
+ */
 export function escaped(game: Game, time: number): number {
   if (game.phase === 'rest') return 0;
+  if (time >= game.roundStart + ROUND) return BUGS_PER_ROUND - game.fixed.length;
   let away = 0;
   for (let k = 0; k < BUGS_PER_ROUND; k++)
     if (hatchOf(game.roundStart, k) + BUG_LIFE <= time && !game.fixed.includes(k)) away++;
