@@ -153,8 +153,8 @@ export function advance(
   };
   if (!pointer || pointer.presses < 1) return next;
   if (next.phase === 'over' && time - next.endedAt < OVER_HOLD) return next;
-  // The tap that starts a round answers the order the bubble showed before it, not the new round's first.
-  const order = wanted(next, time);
+  // The tap answers the order the bubble showed on the last frame drawn, not the new round's first or a later one.
+  const order = wanted(next, game.last);
   if (next.phase !== 'playing')
     next = { ...next, phase: 'playing', roundStart: time, score: 0, picks: [] };
   return tapAt(next, time, { x: (pointer.x * 100) / size, y: (pointer.y * 100) / size }, order);

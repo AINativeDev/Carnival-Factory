@@ -51,9 +51,18 @@ describe('a round at the candy apple stand', () => {
   });
 
   it('judges the starting tap against the colour the bubble showed at rest', () => {
-    const shown = wanted(newGame(0), 4_000);
+    const shown = wanted(newGame(4_000), 4_000);
     expect(shown).not.toBe(orderFor(0));
-    const g = advance(newGame(0), 4_000, tapColour(shown), SIZE);
+    const g = advance(newGame(4_000), 4_000, tapColour(shown), SIZE);
+    expect(g.score).toBe(1);
+    expect(g.picks[0]?.good).toBe(true);
+  });
+
+  it('judges a late starting tap against the colour the last frame showed', () => {
+    const rest = advance(newGame(0), 2_990, undefined, SIZE);
+    const shown = wanted(rest, 2_990);
+    expect(wanted(rest, 3_010)).not.toBe(shown);
+    const g = advance(rest, 3_010, tapColour(shown), SIZE);
     expect(g.score).toBe(1);
     expect(g.picks[0]?.good).toBe(true);
   });
