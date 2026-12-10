@@ -97,8 +97,8 @@ function angler(ctx: Ctx, at: Point, look: Point | undefined, time: number) {
   blob(ctx, head.x + 0.2, head.y - 3, 0.5, 0.5, colors.snow);
 }
 
-/** A rod from `butt` to `tip` with its line down to the bobber at `bobber`. */
-function rod(ctx: Ctx, butt: Point, tip: Point, bobber: Point) {
+/** A rod from `butt` to `tip` with its line down to the bobber at `bobber`, or no line once it is reeled in. */
+function rod(ctx: Ctx, butt: Point, tip: Point, bobber: Point | undefined) {
   line(ctx, butt, tip, colors.cocoa, 0.35);
   line(
     ctx,
@@ -107,7 +107,7 @@ function rod(ctx: Ctx, butt: Point, tip: Point, bobber: Point) {
     colors.gold,
     0.2,
   );
-  line(ctx, tip, bobber, colors.snowLit, 0.12, 0.8);
+  if (bobber) line(ctx, tip, bobber, colors.snowLit, 0.12, 0.8);
 }
 
 /** How the visitor sits: in which chair, how high their rod is raised, and where they look. */
@@ -119,12 +119,12 @@ export interface Sitter {
 
 /**
  * Chair `k`, its rod and whoever sits in it: the `sitter` when it is theirs,
- * glowing softly when `hovered`. `bobber` is where its line ends.
+ * glowing softly when `hovered`. `bobber` is where its line ends, if it is in the water.
  */
 export function chair(
   ctx: Ctx,
   k: number,
-  bobber: Point,
+  bobber: Point | undefined,
   hovered: boolean,
   sitter: Sitter | undefined,
   time: number,

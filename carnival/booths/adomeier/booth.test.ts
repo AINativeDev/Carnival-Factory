@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import booth from './booth';
 import { spoutOf } from './barrels';
-import { rodTip } from './chairs';
+import { chair, rodTip } from './chairs';
 import { notices, wagOf } from './dog';
 import { drawnLength } from './fish';
 import { castLine, SHOW } from './game';
@@ -39,7 +39,10 @@ class DrawingTally {
   rect = this.ignore;
   roundRect = this.ignore;
   clip = this.ignore;
-  stroke = this.ignore;
+  strokes = 0;
+  stroke = () => {
+    this.strokes += 1;
+  };
   fillRect = this.ignore;
   drawImage = this.ignore;
   fill = () => {
@@ -140,5 +143,14 @@ describe('the scene’s small rules', () => {
     expect(spoutOf(1).y).toBeLessThan(barrel.y + BARREL.rx / 2);
     expect(rodTip(0, 0, true).y).toBeLessThan(rodTip(0, 0, false).y);
     expect(rodTip(0, 2, true).y).toBe(rodTip(0, 0, true).y - 2);
+  });
+
+  it('draws a rod with no line into the water once its fish is reeled in', () => {
+    const strokesOf = (bobber?: { x: number; y: number }) => {
+      const tally = new DrawingTally();
+      chair(tally as unknown as CanvasRenderingContext2D, 0, bobber, false, undefined, 0);
+      return tally.strokes;
+    };
+    expect(strokesOf(undefined)).toBe(strokesOf(HOLES.at(0)) - 1);
   });
 });

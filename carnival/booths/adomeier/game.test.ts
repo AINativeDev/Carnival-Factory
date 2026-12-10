@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chance } from './catch';
+import { chance, fishFor } from './catch';
 import {
   advance,
   BITE_CHANCE,
@@ -96,6 +96,14 @@ describe('Barrel Brews and Fishing', () => {
     const game = advance(newGame(0), 500, chair(0), SIZE);
     expect(game.chair).toBeUndefined();
     expect(game.outcome).toEqual({ kind: 'nudge', at: 500 });
+  });
+
+  it('drops the nudge once a stout is picked, but keeps a catch on show', () => {
+    const nudged = advance(newGame(0), 500, chair(0), SIZE);
+    expect(advance(nudged, 800, barrel(1), SIZE).outcome).toBeUndefined();
+    const fish = fishFor(0, 0);
+    const landed: Game = { ...nudged, outcome: { kind: 'caught', fish, at: 600 } };
+    expect(advance(landed, 800, barrel(1), SIZE).outcome).toEqual(landed.outcome);
   });
 
   it('jigs the line on a tap once seated, on the rod or the visitor’s own chair', () => {

@@ -4,7 +4,7 @@
  * a landed fish held up on the line, and the fish that leap on their own.
  */
 import { canvasFont, theme } from '../../../src/northpole/theme';
-import { landed, rodPose } from './angling';
+import { landed, reeledIn, rodPose } from './angling';
 import { stout } from './barrels';
 import { chair, rodTip } from './chairs';
 import { drawnLength, fish } from './fish';
@@ -74,13 +74,14 @@ export function fishing(ctx: Ctx, game: Game, time: number) {
     const dip = mine ? pose.dip : 0;
     // On a jig the bobber hops up a little with the rod.
     const hop = mine && pose.lift > 0 ? pose.lift * 0.3 : 0;
-    const floatAt = bobberAt(k, time, dip, hop);
+    // A landed fish has the line out of the water, so its line and bobber go with it.
+    const out = mine && reeledIn(game, time);
+    const floatAt = out ? undefined : bobberAt(k, time, dip, hop);
     const band = BARRELS.at(game.stout ?? 0)?.band ?? colors.gold;
     const sitter = mine ? { chair: k, lift, look: game.look } : undefined;
     chair(ctx, k, floatAt, hovered === k, sitter, time);
     if (mine) stir(ctx, game, k, time);
-    // A landed fish has the line out of the water, so the bobber goes with it.
-    if (!(mine && landed(game, time) && !game.line)) bobber(ctx, k, time, dip, hop);
+    if (!out) bobber(ctx, k, time, dip, hop);
     const seatAt = CHAIRS.at(k);
     if (mine && seatAt) stout(ctx, { x: seatAt.x - 3.6, y: seatAt.y + 0.8 }, band, 1);
   }

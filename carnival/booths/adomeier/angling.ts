@@ -26,13 +26,18 @@ export function landed(game: Game, time: number): { fish: Fish; age: number } | 
   return age <= SHOW ? { fish: outcome.fish, age } : undefined;
 }
 
+/** Whether the visitor's line is out of the water at `time`, holding a landed fish up. */
+export function reeledIn(game: Game, time: number): boolean {
+  return !game.line && landed(game, time) !== undefined;
+}
+
 /** The visitor's rod and bobber at `time`. */
 export function rodPose(game: Game, time: number): RodPose {
   const { line } = game;
   if (line && biting(line, time)) return { lift: -1.2 + Math.sin(time / 90) * 0.4, dip: 1 };
   if (line && time - line.jig <= JIG)
     return { lift: Math.sin(((time - line.jig) / JIG) * Math.PI) * 2.4, dip: 0 };
-  if (!line && landed(game, time)) return { lift: 4, dip: 0 };
+  if (reeledIn(game, time)) return { lift: 4, dip: 0 };
   return { lift: 0, dip: 0 };
 }
 

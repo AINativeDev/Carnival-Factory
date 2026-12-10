@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fishFor } from './catch';
 import { type Game, newGame, SHOW } from './game';
-import { JIG, landed, POUR, pourOf, rodPose } from './angling';
+import { JIG, landed, POUR, pourOf, reeledIn, rodPose } from './angling';
 
 const sat: Game = { ...newGame(0), stout: 1, poured: 0, chair: 2 };
 
@@ -29,6 +29,15 @@ describe('the visitor’s rod and line', () => {
     expect(rodPose(game, 1500)).toEqual({ lift: 4, dip: 0 });
     expect(landed(game, 1000 + SHOW + 1)).toBeUndefined();
     expect(landed({ ...game, outcome: { kind: 'quiet', at: 1000 } }, 1500)).toBeUndefined();
+  });
+
+  it('has the line out of the water only while a landed fish is on show', () => {
+    const fish = fishFor(0.5, 0.5);
+    const game: Game = { ...sat, outcome: { kind: 'caught', fish, at: 1000 } };
+    expect(reeledIn(game, 1500)).toBe(true);
+    expect(reeledIn({ ...game, line: { jig: 1400, seed: 3 } }, 1500)).toBe(false);
+    expect(reeledIn(game, 1000 + SHOW + 1)).toBe(false);
+    expect(reeledIn(sat, 1500)).toBe(false);
   });
 
   it('fills the stout glass over a moment after it is poured', () => {

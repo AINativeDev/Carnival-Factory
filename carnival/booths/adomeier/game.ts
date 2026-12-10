@@ -107,7 +107,11 @@ function jig(game: Game, time: number): Game {
 function press(game: Game, at: Point, time: number): Game {
   const next = { ...game, taps: [...game.taps.slice(-4), { ...at, at: time }] };
   const barrel = barrelAt(at);
-  if (barrel !== undefined) return { ...next, stout: barrel, poured: time };
+  if (barrel !== undefined) {
+    // A stout answers the nudge, so the hint moves on to the chair.
+    const outcome = next.outcome?.kind === 'nudge' ? undefined : next.outcome;
+    return { ...next, stout: barrel, poured: time, outcome };
+  }
   const chair = chairAt(at);
   const seated = next.stout !== undefined && next.chair !== undefined;
   if (chair !== undefined && chair !== next.chair) {
