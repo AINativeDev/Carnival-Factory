@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "login": "graifar-pub",
+    "issue": 477,
+    "spot": 15,
+    "stage": "building"
+  }
+]
