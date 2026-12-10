@@ -139,6 +139,26 @@ describe('a sandboxed square’s frame', () => {
     expect(frameOf('elf-0')?.dataset.state).toBe('loading');
   });
 
+  it('keeps every square in view running, however many, so none of them restarts', async () => {
+    const { sandboxedSquare, MAX_LIVE_FRAMES } = await sandbox();
+    const { canvas } = fakeContext();
+    const squares = Array.from({ length: MAX_LIVE_FRAMES + 3 }, (_, i) =>
+      sandboxedSquare('booth', `elf-${i}`),
+    );
+    // Every square on screen, drawn each frame: making room must not release
+    // one the next frame draws again, or the frames open and close for ever.
+    for (const square of squares) square.draw(canvas, 100, 0);
+    const opened = [...document.querySelectorAll('iframe')];
+    expect(opened).toHaveLength(MAX_LIVE_FRAMES + 3);
+    for (let frame = 0; frame < 3; frame++) {
+      vi.advanceTimersByTime(16);
+      for (const square of squares) square.draw(canvas, 100, 0);
+    }
+    const running = [...document.querySelectorAll('iframe')];
+    expect(running.filter((iframe, i) => iframe !== opened[i])).toEqual([]);
+    expect(running).toHaveLength(opened.length);
+  });
+
   it('keeps a broken square broken once its frame is released', async () => {
     const { sandboxedSquare, IDLE_RELEASE_MS } = await sandbox();
     const { ctx, canvas } = fakeContext();
@@ -153,10 +173,12 @@ describe('a sandboxed square’s frame', () => {
   });
 
   it('never times out a frame that was released before it opened', async () => {
-    const { sandboxedSquare, MAX_LIVE_FRAMES } = await sandbox();
+    const { sandboxedSquare, MAX_LIVE_FRAMES, IN_VIEW_MS } = await sandbox();
     const { ctx, canvas } = fakeContext();
     const first = sandboxedSquare('booth', 'elf-first');
     first.draw(canvas, 100, 0);
+    // Scrolled out of view, so the squares that come into view may take its place.
+    vi.advanceTimersByTime(IN_VIEW_MS + 1);
     for (let i = 0; i < MAX_LIVE_FRAMES; i++)
       sandboxedSquare('booth', `elf-${i}`).draw(canvas, 100, 0);
     expect(frameOf('elf-first')).toBeUndefined();

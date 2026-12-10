@@ -5,8 +5,9 @@
  * pointer, the claim and the play tests all aim at the same places.
  */
 import type { Locator } from '@playwright/test';
-import type { Page } from '../coverage';
-import type { Spot } from '../../src/northpole/world';
+import { expect, type Page } from '../coverage';
+import { worldToScreen } from '../../src/northpole/camera-view';
+import type { Spot, Tile } from '../../src/northpole/world';
 import { booths, present } from './carnival';
 
 /** The canvas's box on the page. */
@@ -53,6 +54,41 @@ export function nearestBooth(spots: Spot[], spot: Spot) {
 }
 
 /** Whether a point in the canvas's own pixels falls inside its box, where the pointer can reach it. */
-export function onCanvas(at: { x: number; y: number }, box: { width: number; height: number }) {
+function onCanvas(at: { x: number; y: number }, box: { width: number; height: number }) {
   return at.x >= 0 && at.y >= 0 && at.x <= box.width && at.y <= box.height;
+}
+
+/**
+ * The first of `aims`, points of the world on screen tried in order, where the
+ * mouse makes the map's tag name `spot` (`data-spot`, such as `open:15`), in the
+ * canvas's own pixels. Something standing in front, a landmark or a booth, can
+ * cover any one point of a spot as new booths move the free spots along the
+ * lanes, so a test that hovers or clicks a spot finds a point the map gives it.
+ */
+export async function pointOn(page: Page, spot: string, aims: readonly Tile[]) {
+  const canvas = page.locator('.map-canvas');
+  const tag = page.locator('.map-tag');
+  const { x, y, zoom } = await cameraOf(canvas);
+  const box = await boxOf(canvas);
+  for (const aim of aims) {
+    const at = worldToScreen(aim, box.width, box.height, { x, y }, zoom);
+    if (!onCanvas(at, box)) continue;
+    await page.mouse.move(box.x + at.x, box.y + at.y);
+    const named = await expect(tag)
+      .toHaveAttribute('data-spot', spot, { timeout: 500 })
+      .then(
+        () => true,
+        () => false,
+      );
+    if (named) return at;
+  }
+  throw new Error(`no point on the canvas where the map names ${spot}`);
+}
+
+/** Points down a spot's middle on screen, from `above` its ground up to the ground, then either side. */
+export function aimsDown(centre: Tile, above: number) {
+  const aims: Tile[] = [];
+  for (const dx of [0, -16, 16])
+    for (let up = above; up >= 0; up -= 20) aims.push({ x: centre.x + dx, y: centre.y - up });
+  return aims;
 }

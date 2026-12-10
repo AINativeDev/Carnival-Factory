@@ -143,3 +143,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0095](0095-one-assessors-question-goes-to-the-author.md) | One assessor's question goes to the author | Accepted |
 | [0096](0096-a-wider-frame-budget-for-the-map-on-ci.md) | A wider frame budget for the map on CI | Accepted |
 | [0097](0097-the-risk-check-holds-for-its-named-reasons.md) | The risk check holds a booth for its named reasons only | Accepted |
+| [0098](0098-squares-in-view-always-run.md) | Squares in view always run | Accepted |

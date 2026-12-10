@@ -63,7 +63,9 @@ page never runs a square's code: each runs in its own sandboxed frame and worker
   src/northpole/visit-scenes.test.ts, src/northpole/frame-protocol-stall.test.ts).
 - Each square's frame starts on its first draw. Until a frame arrives it shows
   "Opening…". A frame not drawn for 20 seconds is released and restarts when
-  drawn again. At most 24 frames run at once; the least recently drawn goes.
+  drawn again. At most 24 frames run at once; the least recently drawn of those
+  out of view goes. A square drawn in the last second is in view, and squares
+  in view all run, however many (ADR 0098).
 - A square that doesn't say it's ready within 10 seconds, errors 3 times in a
   row, or errors while loading, is broken and shows "Under construction".
 - Inside the frame, the square's code gets 1000 ms to load and 1000 ms per
@@ -111,7 +113,8 @@ base-uri 'none'`. No network, storage or access to the page (enforced by:
   1000 ms to load or draw a frame in the worker (not enforced yet: no test).
 - A square's frame starts only when the map draws it, so only squares in view
   wake. At most 24 frames run at once, and one not drawn for 20 seconds is
-  released; a released square keeps its name and last picture, and a broken
+  released; making room never releases a square drawn in the last second, so
+  more squares in view than that never take turns; a released square keeps its name and last picture, and a broken
   one stays broken (enforced by: src/northpole/sandbox.test.ts,
   src/northpole/sandbox-frames.test.ts).
 - A tap made while a frame is busy drawing is kept for its next draw request,
