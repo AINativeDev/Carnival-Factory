@@ -39,6 +39,7 @@ the release after 20 seconds unseen still hold for the rest.
   squares can run more than 24 frames for a moment. After it, the square may
   be released but need not be: making room, when another frame starts or the
   five-second check finds more than 24 running, releases only as many as it
-  takes to get back to 24, the least recently drawn first. Without that
-  pressure it keeps running until the five-second check finds it unseen for
-  more than 20 seconds.
+  takes to get back to 24, the least recently drawn first. Both of those
+  checks, a frame starting and the five-second one, also release every square
+  unseen for more than 20 seconds, however many are running, so an idle square
+  goes at the first check after its 20 seconds.
