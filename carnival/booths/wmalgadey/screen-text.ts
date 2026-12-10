@@ -1,8 +1,8 @@
 /**
  * The game's own words and effects on the cabinet's screen: the burst of
- * pixel sparks where the uppercut lands, the cue ring that closes on the
+ * pixel sparks where the uppercut cracks the ice, the cue ring that closes on the
  * hero's fist towards the beat, the combo and best along the top, and the
- * banners: how good the last hit was, "K.O.!" and "GAME OVER".
+ * banners: how good the last hit was, "SMASH!" and "GAME OVER".
  */
 import type { Point } from '../../../src/northpole/diorama';
 import { signFont, theme } from '../../../src/northpole/theme';
@@ -58,26 +58,26 @@ export function readoutText(stage: Stage): string {
   return stage.best ? `DEMO  BEST ${String(stage.best)}` : 'DEMO';
 }
 
-/** The line of words under the health bars. */
+/** The line of words under the ice bar. */
 export function readout(ctx: Ctx, stage: Stage) {
-  const at = { x: SCREEN.x + SCREEN.w / 2, y: SCREEN.y + 4.2 };
+  const at = { x: SCREEN.x + SCREEN.w / 2, y: SCREEN.y + 3.7 };
   lettering(ctx, readoutText(stage), at, 0.09, signFont('slab', 22), colors.cream, SCREEN.w - 3);
 }
 
-/** The banner across the screen, if any: the round lost, the wrestler down, or how good a hit just was. */
+/** The banner across the screen, if any: the round lost, the block smashed, or how good a hit just was. */
 export function bannerText(stage: Stage, sinceContact: number): string | undefined {
   if (stage.ended) return 'GAME OVER';
-  if (stage.knockedOut) return 'K.O.!';
+  if (stage.smashed) return 'SMASH!';
   if (stage.playing && stage.grade && sinceContact >= 0 && sinceContact < GRADE_SHOWS)
     return stage.grade === 'perfect' ? 'PERFECT!' : 'GOOD';
   return undefined;
 }
 
-/** Writes the banner over the fighters, with a dark drop behind its letters. */
+/** Writes the banner over the stage, with a dark drop behind its letters. */
 export function banner(ctx: Ctx, stage: Stage, sinceContact: number) {
   const words = bannerText(stage, sinceContact);
   if (!words) return;
-  const big = stage.ended || stage.knockedOut;
+  const big = stage.ended || stage.smashed;
   const at = { x: SCREEN.x + SCREEN.w / 2, y: SCREEN.y + (big ? 10 : 8) };
   const font = signFont('slab', big ? 40 : 26);
   const ink = stage.ended ? colors.gold : big ? colors.berry : colors.mint;

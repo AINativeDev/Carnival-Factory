@@ -68,7 +68,7 @@ describe('Combo Rush', () => {
     const demo = stageOf(idle, DEMO_FIRST + CONTACT);
     expect(demo.playing).toBe(false);
     expect(demo.since).toBe(CONTACT);
-    expect(demo.health).toBeCloseTo(0.75);
+    expect(demo.ice).toBeCloseTo(0.75);
     const started = advance(idle, 100, tap(), SIZE);
     expect(started.round).toEqual({ start: 100, combo: 0 });
     expect(started.taps).toHaveLength(1);
@@ -86,13 +86,21 @@ describe('Combo Rush', () => {
     expect(stage.grade).toBe('perfect');
     expect(stage.onBeat).toBe(false);
     expect(stageOf(game, beatAt(game.round ?? { start: 0, combo: 0 })).onBeat).toBe(true);
-    expect(stage.health).toBeCloseTo(1 - 3 / BOUT);
+    expect(stage.ice).toBeCloseTo(1 - 3 / BOUT);
+    expect(stage.best).toBe(3);
   });
 
-  it('knocks the wrestler out on every full bout', () => {
+  it('smashes the ice block on every full bout', () => {
     const game = onBeat(BOUT);
-    expect(stageOf(game, game.last).knockedOut).toBe(true);
-    expect(stageOf(game, game.last).health).toBe(0);
+    expect(stageOf(game, game.last).smashed).toBe(true);
+    expect(stageOf(game, game.last).ice).toBe(0);
+  });
+
+  it('shows a record being set in the best while the round is still on', () => {
+    const record = { ...onBeat(3), best: 2 };
+    expect(stageOf(record, record.last).best).toBe(3);
+    const short = { ...onBeat(1), best: 5 };
+    expect(stageOf(short, short.last).best).toBe(5);
   });
 
   it('ends the round on a tap too early, keeping the best', () => {
@@ -131,6 +139,14 @@ describe('Combo Rush', () => {
     expect(away.round).toBeUndefined();
     expect(away.best).toBe(1);
     expect(away.look).toBeUndefined();
+  });
+
+  it('goes back to the demo when the pointer returns after a long gap between frames', () => {
+    const game = onBeat(1);
+    const back = advance(game, game.seen + IDLE + 1, hover, SIZE);
+    expect(back.round).toBeUndefined();
+    expect(back.best).toBe(1);
+    expect(back.seen).toBe(game.seen + IDLE + 1);
   });
 
   it('lets each tap sparkle a moment, and starts over if time runs backwards', () => {

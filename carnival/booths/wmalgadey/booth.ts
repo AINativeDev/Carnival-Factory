@@ -30,17 +30,17 @@ export function buttonsLit(taps: readonly Tap[], time: number): number[] {
 
 /**
  * Neon Arcade: a dark arcade at the North Pole humming with neon, retro game
- * posters on its walls, and an elf at a big cabinet playing Frost Fighters, a
- * pixel fighting game in the spirit of the classics. On the screen a headband
- * hero faces a big bearded wrestler and every five seconds leaps into a rising
- * uppercut in a burst of sparks. Inside, Combo Rush: tap on the beat to chain
+ * posters on its walls, and an elf at a big cabinet playing Frost Smash, a
+ * pixel game in the spirit of the classics. On the screen a headband hero
+ * faces a big bearded wrestler, his cheering coach, and every five seconds
+ * leaps into a rising uppercut that cracks an ice block in a burst of sparks. Inside, Combo Rush: tap on the beat to chain
  * uppercuts into a combo.
  */
 const booth: NorthPoleSquare = {
   id: 'wmalgadey',
   name: 'Neon Arcade',
   description:
-    'A neon-lit arcade where an elf plays Frost Fighters: tap on the beat to chain rising uppercuts into a combo.',
+    'A neon-lit arcade where an elf plays Frost Smash: tap on the beat to chain rising uppercuts into a combo.',
   stall: { shape: 'kiosk', roof: 'violet', trim: 'mint' },
   draw(ctx, size, time, pointer) {
     game = advance(game ?? newGame(time), time, pointer, size);
@@ -68,7 +68,7 @@ const booth: NorthPoleSquare = {
     const stick = { x: 40.5 + lean.x, y: 53.4 + lean.y };
     const press = Math.max(0, ...lit);
     player(ctx, time, headTurn(look), stick, pressed?.at ?? stick, press);
-    penguin(ctx, time, pose.hurt, look);
+    penguin(ctx, time, pose.cheer, look);
     pointerGlow(ctx, look);
     tapBursts(ctx, taps, time);
     footer(ctx, stage);

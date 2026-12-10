@@ -1,8 +1,8 @@
 /**
  * The corner of the arcade on the right: a second, dimmer cabinet with
  * "INSERT COIN" glowing on its screen and a snowflake drifting down it, and a
- * penguin in front, watching the fight, who hops and waves its flippers when
- * the uppercut lands and looks round at the pointer.
+ * penguin in front, watching the game, who hops and waves its flippers when
+ * the uppercut cracks the ice and looks round at the pointer.
  */
 import { type Point, shadow } from '../../../src/northpole/diorama';
 import { signFont, theme } from '../../../src/northpole/theme';

@@ -1,6 +1,6 @@
 /**
  * The hero of the booth: a big upright arcade cabinet in the middle of the
- * room, with its "Frost Fighters" marquee and chasing bulbs, the screen's
+ * room, with its "Frost Smash" marquee and chasing bulbs, the screen's
  * bezel, a control panel with a joystick that leans towards the pointer and
  * three buttons that light up when tapped, and a coin door glowing low down.
  */
@@ -43,7 +43,7 @@ function marquee(ctx: Ctx, time: number) {
   rect(ctx, 34.2, 13.8, 31.6, 7.4, colors.cocoa);
   rect(ctx, 34.8, 14.4, 30.4, 6.2, colors.night);
   const font = signFont('slab', 30);
-  neon(ctx, 'FROST FIGHTERS', { x: 50, y: 17 }, 0.13, font, colors.gold, hum(time, 0.7), 28);
+  neon(ctx, 'FROST SMASH', { x: 50, y: 17 }, 0.13, font, colors.gold, hum(time, 0.7), 28);
   const bulbs = Array.from({ length: 9 }, (_, n) => ({ x: 36 + n * 3.5, y: 20.2 }));
   stringLights(ctx, bulbs, [colors.berry, colors.gold, colors.mint], time);
 }

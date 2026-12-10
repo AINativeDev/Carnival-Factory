@@ -8,7 +8,7 @@ describe('the rising uppercut', () => {
       expect(pose.rising).toBe(false);
       expect(pose.lift).toBe(0);
       expect(pose.spark).toBeUndefined();
-      expect(pose.hurt).toBe(0);
+      expect(pose.cheer).toBe(0);
     }
   });
 
@@ -23,11 +23,11 @@ describe('the rising uppercut', () => {
     expect(poseAt(MOVE - 1).rising).toBe(false);
   });
 
-  it('sparks and knocks the wrestler back from the moment the fist connects', () => {
+  it('sparks off the ice block and sets the wrestler cheering from the moment the fist connects', () => {
     expect(poseAt(CONTACT - 1).spark).toBeUndefined();
-    expect(poseAt(CONTACT - 1).hurt).toBe(0);
+    expect(poseAt(CONTACT - 1).cheer).toBe(0);
     expect(poseAt(CONTACT).spark).toBe(0);
-    expect(poseAt(CONTACT + 200).hurt).toBeGreaterThan(0.5);
+    expect(poseAt(CONTACT + 200).cheer).toBeGreaterThan(0.5);
   });
 });
 

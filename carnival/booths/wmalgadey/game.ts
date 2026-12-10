@@ -72,9 +72,10 @@ export interface Stage {
   /** Whether a tap now would land on the beat. */
   onBeat: boolean;
   grade: Grade | undefined;
-  /** The wrestler's health bar, from 1 down to 0. */
-  health: number;
-  knockedOut: boolean;
+  /** How much of the ice block is left, from 1 down to 0. */
+  ice: number;
+  /** Whether the bout's last uppercut has just shattered the block. */
+  smashed: boolean;
 }
 
 /** The game at the start of a visit: nobody playing, no best yet. */
@@ -141,16 +142,13 @@ export function advance(
 ): Game {
   if (time < game.last) return newGame(time);
   const look = pointer && { x: (pointer.x * 100) / size, y: (pointer.y * 100) / size };
-  let next = settle(
-    {
-      ...game,
-      last: time,
-      seen: pointer ? time : game.seen,
-      look,
-      taps: game.taps.filter((t) => time - t.at <= TAP_FADE),
-    },
+  // Judged against the pointer's last visit before this one, so a pointer
+  // coming back after a long gap still finds the abandoned round dropped.
+  const settled = settle(
+    { ...game, last: time, look, taps: game.taps.filter((t) => time - t.at <= TAP_FADE) },
     time,
   );
+  let next = { ...settled, seen: pointer ? time : game.seen };
   if (!look) return next;
   for (let n = 0; n < pointer.presses; n++) next = press(next, look, time);
   return next;
@@ -163,22 +161,23 @@ export function stageOf(game: Game, time: number): Stage {
     const hits = demoHits(time);
     const demo = { playing: false, ended: false, combo: 0, best, cue: undefined, onBeat: false };
     const since = demoSince(time);
-    return { ...demo, since, grade: undefined, health: 1 - hits / BOUT, knockedOut: hits === BOUT };
+    return { ...demo, since, grade: undefined, ice: 1 - hits / BOUT, smashed: hits === BOUT };
   }
   const { combo, last } = round;
   const ended = round.ended !== undefined;
   const bout = combo % BOUT;
-  const knockedOut = combo > 0 && bout === 0;
+  const smashed = combo > 0 && bout === 0;
   return {
     playing: true,
     ended,
     combo,
-    best,
+    // A round setting a record shows it as the best while it is still on.
+    best: Math.max(best, combo),
     since: last && time - last.at + CONTACT,
     cue: ended ? undefined : cueOf(round, time),
     onBeat: !ended && judge(time - beatAt(round)) !== undefined,
     grade: last?.grade,
-    health: knockedOut ? 0 : 1 - bout / BOUT,
-    knockedOut,
+    ice: smashed ? 0 : 1 - bout / BOUT,
+    smashed,
   };
 }

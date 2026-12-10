@@ -79,12 +79,7 @@ describe('Neon Arcade', () => {
     const first = frame(0);
     expect(first.fills).toBeGreaterThan(400);
     expect(first.text).toEqual(
-      expect.arrayContaining([
-        'NEON ARCADE',
-        'FROST FIGHTERS',
-        'DEMO',
-        'Tap to play Frost Fighters',
-      ]),
+      expect.arrayContaining(['NEON ARCADE', 'FROST SMASH', 'DEMO', 'Tap to play Frost Smash']),
     );
   });
 
@@ -116,13 +111,13 @@ describe('Neon Arcade', () => {
   });
 
   it('says what to do, the combo and the banners', () => {
-    expect(hint(resting)).toBe('Tap to play Frost Fighters');
+    expect(hint(resting)).toBe('Tap to play Frost Smash');
     const playing = { ...resting, playing: true, combo: 3 };
     expect(hint(playing)).toBe('Combo 3: keep tapping on the beat');
     expect(hint({ ...playing, ended: true })).toBe('Combo 3! Tap to play again');
     expect(readoutText({ ...resting, best: 4 })).toBe('DEMO  BEST 4');
     expect(bannerText({ ...playing, ended: true }, 0)).toBe('GAME OVER');
-    expect(bannerText({ ...resting, knockedOut: true }, 0)).toBe('K.O.!');
+    expect(bannerText({ ...resting, smashed: true }, 0)).toBe('SMASH!');
     expect(bannerText({ ...playing, grade: 'good' }, 10)).toBe('GOOD');
     expect(bannerText({ ...playing, grade: 'perfect' }, 10)).toBe('PERFECT!');
     expect(bannerText({ ...playing, grade: 'perfect' }, 5_000)).toBeUndefined();

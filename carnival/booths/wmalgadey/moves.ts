@@ -1,7 +1,9 @@
 /**
- * The hero's rising uppercut, the special move the cabinet's fighting game
- * shows off: a crouch to wind up, a leap with the fist up, a spark where it
- * connects and the wrestler knocked back. Every pose comes from how long ago
+ * The hero's rising uppercut, the special move the cabinet's game shows off:
+ * a crouch to wind up, a leap with the fist up into the ice block hanging over
+ * the stage, a spark where it cracks and the wrestler across the stage hopping
+ * to cheer. Nobody is ever hit: the block is the only target, as the house
+ * rules ask (no violence, nobody shown hurt). Every pose comes from how long ago
  * the move started, so it plays the same at any frame rate. With nobody
  * playing, the demo throws one every five seconds, as the request asked.
  */
@@ -14,18 +16,18 @@ const RISE = 420;
 const DROP = 320;
 /** The whole move, from crouch to landing, in ms. */
 export const MOVE = WIND_UP + RISE + DROP;
-/** When the fist meets the wrestler's chin, in ms into the move. */
+/** When the fist meets the ice block, in ms into the move. */
 export const CONTACT = WIND_UP + 120;
 /** How long a hit's pixel sparks fly, in ms. */
 const SPARK = 450;
-/** How long the wrestler reels back from a hit, in ms. */
-const REEL = 700;
+/** How long the wrestler hops to cheer a hit, in ms. */
+const CHEER = 700;
 
 /** How often the demo throws its uppercut, in ms. */
 export const DEMO_EVERY = 5_000;
 /** When the demo's first uppercut starts, in ms after the booth opens, so the first second has one. */
 export const DEMO_FIRST = 400;
-/** Uppercuts in one demo bout, after which the wrestler is knocked out and the bout starts again. */
+/** Uppercuts in one bout, after which the ice block shatters and a new one hangs in its place. */
 export const BOUT = 4;
 
 /** The hero and the wrestler at one moment of the move, in screen pixels. */
@@ -40,24 +42,24 @@ export interface Pose {
   forward: number;
   /** How far the hit's sparks have flown, from 0 to 1, while they fly. */
   spark?: number | undefined;
-  /** How far the wrestler reels back, from 0 to 1. */
-  hurt: number;
+  /** How high the wrestler hops to cheer, from 0 to 1. */
+  cheer: number;
 }
 
-/** The pose `since` ms into an uppercut, or the fighters at rest with none. */
+/** The pose `since` ms into an uppercut, or the hero and the wrestler at rest with none. */
 export function poseAt(since: number | undefined): Pose {
-  const rest: Pose = { rising: false, crouch: 0, lift: 0, forward: 0, hurt: 0 };
+  const rest: Pose = { rising: false, crouch: 0, lift: 0, forward: 0, cheer: 0 };
   if (since === undefined || since < 0) return rest;
   const air = (since - WIND_UP) / (RISE + DROP);
   const arc = air > 0 && air < 1 ? Math.sin(Math.PI * air) : 0;
-  const reel = (since - CONTACT) / REEL;
+  const hop = (since - CONTACT) / CHEER;
   return {
     rising: since >= WIND_UP && since < WIND_UP + RISE,
     crouch: since < WIND_UP ? since / WIND_UP : 0,
     lift: arc * 6,
     forward: arc * 2,
     spark: since >= CONTACT && since < CONTACT + SPARK ? (since - CONTACT) / SPARK : undefined,
-    hurt: reel >= 0 && reel < 1 ? Math.sin(Math.PI * reel) : 0,
+    cheer: hop >= 0 && hop < 1 ? Math.sin(Math.PI * hop) : 0,
   };
 }
 

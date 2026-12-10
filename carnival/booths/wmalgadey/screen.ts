@@ -1,14 +1,15 @@
 /**
- * Frost Fighters on the cabinet's screen: a pixel-art stage at night, the
- * headband hero and the bearded wrestler with their health bars, the rising
- * uppercut with its burst of pixel sparks, the cue ring that closes towards
+ * Frost Smash on the cabinet's screen: a pixel-art stage at night, the
+ * headband hero, an ice block hanging over the stage with its bar of ice left,
+ * the bearded wrestler across the stage cheering each hit, the rising
+ * uppercut cracking the block with a burst of pixel sparks, the cue ring that closes towards
  * each beat while someone plays, and the combo, the best and the banners.
  * Soft scanlines roll down the glass. All of it is clipped to the screen.
  */
 import { theme } from '../../../src/northpole/theme';
 import { type Ctx, rect, sprite } from './brushes';
 import { SCREEN } from './cabinet';
-import type { Stage } from './game';
+import { BOUT, type Stage } from './game';
 import { CONTACT, poseAt, type Pose } from './moves';
 import { HERO_GUARD, HERO_UPPERCUT, INKS, spriteSize, WRESTLER } from './sprites';
 import { banner, cueRing, readout, sparks } from './screen-text';
@@ -17,7 +18,7 @@ const { colors } = theme;
 
 /** Drawing units to one of the game's pixels. */
 const PX = 0.72;
-/** Where the fighters stand on the screen, and where each one starts. */
+/** Where the hero and the wrestler stand on the screen, and where each one starts. */
 export const STAGE_FLOOR = SCREEN.y + SCREEN.h - 3;
 const HERO_X = SCREEN.x + 2.4;
 const WRESTLER_X = SCREEN.x + 13.6;
@@ -30,7 +31,7 @@ export function fistOf(pose: Pose, bob: number) {
   return { x: x + 10.5 * PX, y: STAGE_FLOOR - 7.5 * PX + bob };
 }
 
-/** The stage behind the fighters: night sky, a pixel moon, snowy peaks and the ring's floor. */
+/** The stage behind the hero and the wrestler: night sky, a pixel moon, snowy peaks and the ring's floor. */
 function backdrop(ctx: Ctx) {
   const { x, y, w, h } = SCREEN;
   rect(ctx, x, y, w, h, colors.night);
@@ -44,19 +45,29 @@ function backdrop(ctx: Ctx) {
   rect(ctx, x, STAGE_FLOOR, w, 0.5, colors.snow);
 }
 
-/** The health bars along the top: the hero's full, the wrestler's down to `health`, emptying towards the middle. */
-function healthBars(ctx: Ctx, health: number) {
-  const { x, y } = SCREEN;
-  const [width, wrestlerLeft] = [10.1, x + 14.7];
-  for (const left of [x + 1.2, wrestlerLeft]) {
-    rect(ctx, left - 0.2, y + 1, width + 0.4, 1.4, colors.ink);
-    rect(ctx, left, y + 1.2, width, 1, colors.berry);
-  }
-  rect(ctx, x + 1.2, y + 1.2, width, 1, colors.gold);
-  rect(ctx, wrestlerLeft + width * (1 - health), y + 1.2, width * health, 1, colors.gold);
+/** The bar along the top: how much of the ice block is left, `ice` from 1 to 0, emptying from the right. */
+function iceBar(ctx: Ctx, ice: number) {
+  const { x, y, w } = SCREEN;
+  const [left, width] = [x + 2, w - 4];
+  rect(ctx, left - 0.2, y + 1, width + 0.4, 1.4, colors.ink);
+  rect(ctx, left, y + 1.2, width, 1, colors.surface);
+  rect(ctx, left, y + 1.2, width * ice, 1, colors.ice);
 }
 
-/** The hero, guarding or rising, knocked back when the round was lost. */
+/** The ice block hanging where the uppercut meets it, cracked once for each hit of the bout, gone once smashed. */
+function iceBlock(ctx: Ctx, ice: number, smashed: boolean) {
+  if (smashed) return;
+  const fist = fistOf(poseAt(CONTACT), 0);
+  const [side, left, top] = [3.2, fist.x - 1.6, fist.y - 3.4];
+  rect(ctx, left, top, side, side, colors.ice);
+  rect(ctx, left, top, side, 0.6, colors.snow);
+  rect(ctx, left + side - 0.6, top + 0.6, 0.6, side - 0.6, colors.snowShade);
+  const cracks = Math.round((1 - ice) * BOUT);
+  for (let k = 0; k < cracks; k++)
+    rect(ctx, left + 0.6 + k * 0.7, top + 0.9 + ((k * 3) % 4) * 0.5, 0.3, 1.6, colors.ink, 0.7);
+}
+
+/** The hero, guarding or rising, slipping over on the ice when the round was lost. */
 function hero(ctx: Ctx, pose: Pose, bob: number, stumbled: boolean) {
   const rows = pose.rising ? HERO_UPPERCUT : HERO_GUARD;
   const { h } = spriteSize(rows);
@@ -72,15 +83,11 @@ function hero(ctx: Ctx, pose: Pose, bob: number, stumbled: boolean) {
   ctx.restore();
 }
 
-/** The wrestler, reeling back from a hit, or down on one knee once knocked out. */
-function wrestler(ctx: Ctx, pose: Pose, bob: number, knockedOut: boolean) {
-  const { w, h } = spriteSize(WRESTLER);
-  const feet = { x: WRESTLER_X + (w * PX) / 2 + pose.hurt * 1.4, y: STAGE_FLOOR };
-  ctx.save();
-  ctx.translate(feet.x, feet.y);
-  ctx.rotate(knockedOut ? 0.5 : pose.hurt * 0.2);
-  sprite(ctx, WRESTLER, (-w * PX) / 2, -h * PX - bob + (knockedOut ? 1.5 : 0), PX, INKS);
-  ctx.restore();
+/** The wrestler, the hero's cheering coach, hopping at each hit and bouncing for joy once the block is smashed. */
+function wrestler(ctx: Ctx, pose: Pose, bob: number, smashed: boolean, time: number) {
+  const { h } = spriteSize(WRESTLER);
+  const hop = smashed ? Math.abs(Math.sin(time / 180)) * 1.4 : pose.cheer * 1.6;
+  sprite(ctx, WRESTLER, WRESTLER_X, STAGE_FLOOR - h * PX - bob - hop, PX, INKS);
 }
 
 /** Soft scanlines over the glass, and a faint brighter band rolling down it. */
@@ -95,7 +102,7 @@ function scanlines(ctx: Ctx, time: number) {
 /** The whole game on the screen at `time`, as `stage` has it. */
 export function screen(ctx: Ctx, stage: Stage, time: number) {
   const pose = poseAt(stage.since);
-  // The fighters bounce on their toes a pixel at a time, out of step with each other.
+  // The hero and the wrestler bounce on their toes a pixel at a time, out of step with each other.
   const bob = Math.sin(time / 320) > 0 ? 0 : PX / 2;
   const sway = Math.sin(time / 410 + 1) > 0 ? 0 : PX / 2;
   ctx.save();
@@ -103,8 +110,9 @@ export function screen(ctx: Ctx, stage: Stage, time: number) {
   ctx.rect(SCREEN.x, SCREEN.y, SCREEN.w, SCREEN.h);
   ctx.clip();
   backdrop(ctx);
-  healthBars(ctx, stage.health);
-  wrestler(ctx, pose, sway, stage.knockedOut);
+  iceBar(ctx, stage.ice);
+  iceBlock(ctx, stage.ice, stage.smashed);
+  wrestler(ctx, pose, sway, stage.smashed, time);
   hero(ctx, pose, pose.lift ? 0 : bob, stage.ended);
   const fist = fistOf(pose, bob);
   if (pose.spark !== undefined) sparks(ctx, fist, pose.spark);

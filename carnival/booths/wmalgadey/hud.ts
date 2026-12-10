@@ -12,7 +12,7 @@ const { colors } = theme;
 
 /** What the line at the foot says: how to start, what to tap for, or how the round ended. */
 export function hint(stage: Stage): string {
-  if (!stage.playing) return 'Tap to play Frost Fighters';
+  if (!stage.playing) return 'Tap to play Frost Smash';
   if (stage.ended) return `Combo ${String(stage.combo)}! Tap to play again`;
   if (stage.combo === 0) return 'Tap as the ring closes on the fist!';
   return `Combo ${String(stage.combo)}: keep tapping on the beat`;

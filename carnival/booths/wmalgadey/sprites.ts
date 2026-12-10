@@ -1,9 +1,9 @@
 /**
- * The fighters of Frost Fighters, the cabinet's own game, as pixel art: each
+ * The two characters of Frost Smash, the cabinet's own game, as pixel art: each
  * sprite a list of rows, one letter a pixel, painted in the colour `INKS`
  * gives it. They are original characters in the spirit of the arcade
  * classics: a martial artist in a headband, facing right, and a big bearded
- * wrestler, facing left.
+ * wrestler, facing left, who cheers the hero on.
  */
 import { theme } from '../../../src/northpole/theme';
 
