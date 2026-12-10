@@ -13,7 +13,7 @@ import { SPIRIT_MS } from './story';
 const { colors } = theme;
 
 /** A spot on the right-hand wall, `u` along it from the back corner and `v` up it. */
-export const onWall = (u: number, v: number): Point => ({ x: 50 + u, y: 44 + u / 2 - v });
+const onWall = (u: number, v: number): Point => ({ x: 50 + u, y: 44 + u / 2 - v });
 
 /** Where the first star shines, in the window. */
 export const STAR: Point = onWall(26, 30);

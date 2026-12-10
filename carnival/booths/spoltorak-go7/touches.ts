@@ -10,7 +10,7 @@ import type { Burst } from './story';
 const { colors } = theme;
 
 /** How long a tap's burst of chaff lasts, in ms. */
-export const BURST_MS = 700;
+const BURST_MS = 700;
 
 /** Snow falling slowly over the whole square, each flake on its own drift. */
 export function snowfall(ctx: CanvasRenderingContext2D, time: number, flakes = 30) {

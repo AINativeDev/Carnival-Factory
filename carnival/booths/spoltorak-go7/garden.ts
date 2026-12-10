@@ -95,13 +95,7 @@ export function grain(ctx: CanvasRenderingContext2D) {
 }
 
 /** A bird at `at`, `peck` from 0 (head up) to 1 (head down), facing right or left. */
-export function bird(
-  ctx: CanvasRenderingContext2D,
-  at: Point,
-  kind: Bird,
-  peck: number,
-  facing: 1 | -1,
-) {
+function bird(ctx: CanvasRenderingContext2D, at: Point, kind: Bird, peck: number, facing: 1 | -1) {
   ctx.save();
   ctx.translate(at.x, at.y);
   ctx.scale(facing * 1.6, 1.6);

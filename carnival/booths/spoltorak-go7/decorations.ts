@@ -10,7 +10,7 @@ import { theme } from '../../../src/northpole/theme';
 const { colors } = theme;
 
 /** The three kinds of decoration, hung in turn. */
-export const KINDS = ['viburnum', 'ribbon', 'flower'] as const;
+const KINDS = ['viburnum', 'ribbon', 'flower'] as const;
 /** One kind of decoration. */
 export type Kind = (typeof KINDS)[number];
 
@@ -28,7 +28,7 @@ export const PLACES: readonly (readonly [x: number, y: number])[] = [
 ];
 
 /** How long a new decoration takes to settle into its place, in ms. */
-export const SETTLE_MS = 500;
+const SETTLE_MS = 500;
 
 /** The kind of decoration `n`. */
 export function kindOf(n: number): Kind {

@@ -78,7 +78,7 @@ function ear(ctx: CanvasRenderingContext2D, x: number, y: number, tilt: number, 
 }
 
 /** A bundle: a fan of ears on short straw, bound below them with red thread. */
-export function bundle(ctx: CanvasRenderingContext2D, x: number, y: number, tilt: number) {
+function bundle(ctx: CanvasRenderingContext2D, x: number, y: number, tilt: number) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(tilt);
