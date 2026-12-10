@@ -15,7 +15,7 @@ const { colors } = theme;
 const ROCKET_SCALE = 1.22;
 
 /** How long, in ms, the plume of snow at liftoff takes to billow out and settle. */
-export const PLUME_FOR = 2_600;
+const PLUME_FOR = 2_600;
 
 /** The flame under the nozzle, longer the harder it burns, flickering only a little. */
 function flame(ctx: Ctx, thrust: number, time: number) {

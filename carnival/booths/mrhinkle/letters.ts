@@ -14,11 +14,11 @@ const { colors } = theme;
 const DEPTH = { x: 2.4, y: -1.6 };
 
 /** The A's outline, round its outside and back in round the space the rocket stands in. */
-export const LETTER_A = pts(24, 66, 39.5, 26, 48.5, 26, 64, 66, 55, 66, 44, 37, 33, 66);
+const LETTER_A = pts(24, 66, 39.5, 26, 48.5, 26, 64, 66, 55, 66, 44, 37, 33, 66);
 /** The I's outline. */
-export const LETTER_I = pts(68, 26, 76, 26, 76, 66, 68, 66);
+const LETTER_I = pts(68, 26, 76, 26, 76, 66, 68, 66);
 /** Where each countdown lantern hangs on the I, from the top one down. */
-export const LANTERN_SPOTS: readonly Point[] = [31, 38, 45, 52, 59].map((y) => ({ x: 72, y }));
+const LANTERN_SPOTS: readonly Point[] = [31, 38, 45, 52, 59].map((y) => ({ x: 72, y }));
 
 /** The timber pad: planks on a low slab of packed snow, under both letters. */
 export function pad(ctx: Ctx) {

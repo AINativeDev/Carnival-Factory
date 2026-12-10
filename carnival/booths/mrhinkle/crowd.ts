@@ -50,7 +50,7 @@ export const CROWD: readonly Onlooker[] = [
 ];
 
 /** How far, in the drawing's units, the pointer may be from someone for them to notice it. */
-export const NOTICE = 4.5;
+const NOTICE = 4.5;
 
 /** Where someone's middle is, as the pointer finds them. */
 export function middleOf(onlooker: Point): Point {
