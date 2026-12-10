@@ -4,10 +4,10 @@
  * plume of sparkling snow it kicks up at liftoff and the trail it leaves
  * among the stars.
  */
-import { glow } from '../../../src/northpole/diorama';
+import { glow, type Point } from '../../../src/northpole/diorama';
 import { theme } from '../../../src/northpole/theme';
 import { blob, type Ctx, disc, face, pts, sparkle } from './brushes';
-import { ASCENT, PAD, rocketAt, type RocketPose } from './flight';
+import { ASCENT, behind, PAD, rocketAt, type RocketPose } from './flight';
 
 const { colors } = theme;
 
@@ -17,9 +17,27 @@ const ROCKET_SCALE = 1.22;
 /** How long, in ms, the plume of snow at liftoff takes to billow out and settle. */
 const PLUME_FOR = 2_600;
 
-/** The flame under the nozzle, longer the harder it burns, flickering only a little. */
+/** Where the nozzle sits below the rocket's middle, in its drawn shape. */
+const NOZZLE = 8.3;
+
+/** How far the flame reaches past the nozzle, longer the harder it burns, flickering only a little. */
+function flameReach(thrust: number, time: number) {
+  return (4 + 7 * thrust) * (1 + 0.07 * Math.sin(time / 170) + 0.04 * Math.sin(time / 90));
+}
+
+/** The far tip of the flame on the square, so the loop can be kept low enough to show all of it. */
+export function flameTip(pose: RocketPose, time: number): Point {
+  return behind(pose, (NOZZLE + flameReach(pose.thrust, time)) * ROCKET_SCALE);
+}
+
+/** The soft glow round the exhaust while the rocket burns: where it sits and how far it reaches. */
+export function exhaustGlow(pose: RocketPose): Point & { r: number } {
+  return { ...behind(pose, 14), r: 8 };
+}
+
+/** The flame under the nozzle, shimmering gently as it burns. */
 function flame(ctx: Ctx, thrust: number, time: number) {
-  const reach = (4 + 7 * thrust) * (1 + 0.07 * Math.sin(time / 170) + 0.04 * Math.sin(time / 90));
+  const reach = flameReach(thrust, time);
   const sway = 0.3 * Math.sin(time / 160);
   const tongue = (scale: number, colour: string) => {
     face(
@@ -27,13 +45,13 @@ function flame(ctx: Ctx, thrust: number, time: number) {
       colour,
       pts(
         -2.4 * scale,
-        8.3,
+        NOZZLE,
         2.4 * scale,
-        8.3,
+        NOZZLE,
         1.6 * scale + sway,
-        8.3 + reach * scale * 0.55,
+        NOZZLE + reach * scale * 0.55,
         sway,
-        8.3 + reach * scale,
+        NOZZLE + reach * scale,
       ),
     );
   };
@@ -72,8 +90,10 @@ function body(ctx: Ctx) {
 /** The rocket at `pose`, with its flame when it burns and a soft halo when the pointer is on it at rest. */
 export function rocket(ctx: Ctx, pose: RocketPose, time: number, hovered: boolean) {
   if (hovered) glow(ctx, pose.x, pose.y, 13, 0.9 + 0.1 * Math.sin(time / 400));
-  if (pose.thrust > 0)
-    glow(ctx, pose.x - Math.sin(pose.tilt) * 14, pose.y + Math.cos(pose.tilt) * 14, 8, pose.thrust);
+  if (pose.thrust > 0) {
+    const halo = exhaustGlow(pose);
+    glow(ctx, halo.x, halo.y, halo.r, pose.thrust);
+  }
   ctx.save();
   ctx.translate(pose.x, pose.y);
   ctx.rotate(pose.tilt);
@@ -91,8 +111,7 @@ export function trail(ctx: Ctx, since: number) {
     const p = rocketAt(back);
     if (p.thrust === 0) return;
     const fade = 1 - k / 8;
-    const x = p.x - Math.sin(p.tilt) * 10;
-    const y = p.y + Math.cos(p.tilt) * 10;
+    const { x, y } = behind(p, 10);
     blob(ctx, x, y, 1.6 + k * 0.35, 1.3 + k * 0.3, colors.snow, 0.35 * fade);
     if (k % 2) sparkle(ctx, x + 1.5, y - 0.5, 0.9, colors.gold, 0.8 * fade);
   }

@@ -98,6 +98,22 @@ describe('catching presents', () => {
     expect(again.taken.filter((n) => n === target.n)).toHaveLength(1);
   });
 
+  it('catches a present by its parachute as well as its box', () => {
+    const since = DROP_FROM + 100;
+    const present = presentsAt(since, []).at(0);
+    expect(present).toBeDefined();
+    if (!present) return;
+    const { x, y } = present;
+    for (const at of [
+      { x, y: y - 8.5 },
+      { x: x - 4.5, y: y - 6.5 },
+      { x: x + 4.5, y: y - 6.5 },
+      { x: x + 1.4, y: y + 1.1 },
+    ])
+      expect(presentHit(since, [], at)?.n).toBe(present.n);
+    expect(presentHit(since, [], { x, y: y - 12 })).toBeUndefined();
+  });
+
   it('misses with a tap on the open sky, and the count stays', () => {
     const start = newGame(0);
     const time = start.liftoff + DROP_FROM + 700;

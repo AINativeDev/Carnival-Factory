@@ -27,9 +27,9 @@ export const LANTERNS = 5;
 /** Where the rocket's middle stands on the pad, inside the A. */
 export const PAD: Point = { x: 44, y: 54 };
 /** The height its middle climbs to before it loops. */
-export const TOP = 21;
+export const TOP = 26;
 /** How far round its loop reaches. */
-export const LOOP_RADIUS = 9;
+export const LOOP_RADIUS = 7;
 
 /** Where the rocket is, which way it points (0 is straight up, turning clockwise) and how hard it burns, 0 to 1. */
 export interface RocketPose extends Point {
@@ -56,6 +56,11 @@ export function rocketAt(since: number): RocketPose {
   }
   const u = (since - ASCENT - LOOP) / DESCENT;
   return { x: PAD.x, y: TOP + (PAD.y - TOP) * (1 - (1 - u) * (1 - u)), tilt: 0, thrust: 0.45 };
+}
+
+/** The point `back` units behind the rocket's middle, along the way its nozzle points. */
+export function behind(pose: RocketPose, back: number): Point {
+  return { x: pose.x - Math.sin(pose.tilt) * back, y: pose.y + Math.cos(pose.tilt) * back };
 }
 
 /** Whether the rocket is off the pad `since` ms after liftoff. */

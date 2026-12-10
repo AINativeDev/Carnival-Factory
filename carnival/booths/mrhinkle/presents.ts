@@ -19,8 +19,10 @@ const FALL = 0.018;
 export const SNOWLINE = 77;
 /** How long, in ms, a landed present takes to sink into the snow. */
 export const SINK = 400;
-/** How near, in the drawing's units, a tap must land to a present to catch it. */
-const REACH = 5.5;
+/** How far above its box a present's catch circle sits, halfway up to its parachute. */
+const CATCH_ABOVE = 4;
+/** How near, in the drawing's units, a tap must land to that circle: enough to take in the box and the whole canopy. */
+const REACH = 6;
 
 /** One present in the air: which drop it is, where its box hangs, and how far it has sunk, 0 to 1. */
 export interface Present extends Point {
@@ -62,6 +64,7 @@ export function presentHit(
   at: Point,
 ): Present | undefined {
   return presentsAt(since, taken).find(
-    (present) => present.sunk === 0 && Math.hypot(present.x - at.x, present.y - 2 - at.y) < REACH,
+    (present) =>
+      present.sunk === 0 && Math.hypot(present.x - at.x, present.y - CATCH_ABOVE - at.y) < REACH,
   );
 }
