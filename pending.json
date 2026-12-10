@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "login": "spoltorak-go7",
+    "issue": 488,
+    "spot": 20,
+    "stage": "building"
+  }
+]
