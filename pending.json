@@ -4,5 +4,11 @@
     "issue": 488,
     "spot": 20,
     "stage": "checks"
+  },
+  {
+    "login": "birgitta410",
+    "issue": 490,
+    "spot": 21,
+    "stage": "building"
   }
 ]
