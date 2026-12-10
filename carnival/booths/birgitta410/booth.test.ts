@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import booth from './booth';
 import { hint, litresText } from './hud';
-import { swingPeriod } from './ladle';
+import { APPROACH, swingPeriod } from './ladle';
 import { POUR } from './pour';
 import { bowlAt } from './pourer';
 
@@ -80,10 +80,11 @@ describe('the Feuerzangenbowle booth', () => {
 
   it('plays a pour from the first tap, and the queue says Prost when the sugarloaf is done', () => {
     const start = 100_000;
-    expect(frame(start, { x: 50, y: 50, presses: 1 }).text).toContain(
+    expect(frame(start, { x: 50, y: 50, presses: 1 }).text).toContain('Sugarloaf · 0 of 5');
+    expect(frame(start + APPROACH, { x: 50, y: 50, presses: 0 }).text).toContain(
       'Tap when the ladle is over the sugar!',
     );
-    const poured = start + swingPeriod(0) / 4;
+    const poured = start + APPROACH + swingPeriod(0) / 4;
     frame(poured, { x: 50, y: 50, presses: 1 });
     expect(frame(poured + POUR + 3_000, { x: 61, y: 39, presses: 0 }).text).toContain(
       'Soaked! A big flame · 1 of 5',

@@ -6,6 +6,7 @@ import {
   IDLE,
   litresOf,
   newGame,
+  pourableAt,
   readyAt,
   stageOf,
   TAP_FADE,
@@ -23,7 +24,7 @@ function playRound(started: Game, when: (loaf: number) => number) {
   for (let loaf = 0; loaf < ROUND; loaf++) {
     const round = game.round;
     if (!round) throw new Error('no round');
-    const at = readyAt(round) + when(loaf);
+    const at = pourableAt(round) + when(loaf);
     game = advance(game, at, tap(), SIZE);
   }
   return game;
@@ -43,17 +44,34 @@ describe('Ladle Pour', () => {
 
   it('judges a tap by where the swinging ladle is, a quarter swing in being right over the sugar', () => {
     const start = advance(newGame(0), 0, tap(), SIZE);
-    const good = advance(start, swingPeriod(0) / 4, tap(), SIZE);
+    const good = advance(start, APPROACH + swingPeriod(0) / 4, tap(), SIZE);
     expect(good.round?.pours[0]?.quality).toBe('good');
-    const miss = advance(start, swingPeriod(0) / 2, tap(), SIZE);
+    const miss = advance(start, APPROACH + swingPeriod(0) / 2, tap(), SIZE);
     expect(miss.round?.pours[0]?.quality).toBe('miss');
+  });
+
+  it('pours only once the ladle is over the kettle, where the tap is judged as it is seen', () => {
+    const start = advance(newGame(0), 0, tap(), SIZE);
+    const coming = stageOf(start, 250);
+    expect(coming.ready).toBe(false);
+    expect(coming.ladle.offset).toBe(1);
+    expect(advance(start, 250, tap(), SIZE).round?.pours).toEqual([]);
+    expect(advance(start, APPROACH - 1, tap(), SIZE).round?.pours).toEqual([]);
+    const at = APPROACH + swingPeriod(0) / 8;
+    const seen = stageOf(start, at);
+    expect(seen.ready).toBe(true);
+    expect(seen.ladle.over).toBe(1);
+    const poured = advance(start, at, tap(), SIZE).round?.pours[0];
+    expect(poured?.offset).toBeCloseTo(seen.ladle.offset);
+    expect(poured?.offset).toBeCloseTo(Math.SQRT1_2);
+    expect(advance(start, APPROACH, tap(), SIZE).round?.pours[0]?.offset).toBe(1);
   });
 
   it('pours once per sugarloaf, ignoring taps while it burns, however many come in a frame', () => {
     const start = advance(newGame(0), 0, tap(), SIZE);
-    const poured = advance(start, swingPeriod(0) / 4, tap(3), SIZE);
+    const poured = advance(start, APPROACH + swingPeriod(0) / 4, tap(3), SIZE);
     expect(poured.round?.pours).toHaveLength(1);
-    const during = advance(poured, swingPeriod(0) / 4 + 1_000, tap(), SIZE);
+    const during = advance(poured, APPROACH + swingPeriod(0) / 4 + 1_000, tap(), SIZE);
     expect(during.round?.pours).toHaveLength(1);
   });
 
@@ -83,8 +101,8 @@ describe('Ladle Pour', () => {
   it('swings the ladle in from the barrel at each new sugarloaf', () => {
     const start = advance(newGame(0), 0, tap(), SIZE);
     expect(stageOf(start, APPROACH / 2).ladle.over).toBeCloseTo(0.5);
-    const poured = advance(start, swingPeriod(0) / 4, tap(), SIZE);
-    const stage = stageOf(poured, swingPeriod(0) / 4 + 100);
+    const poured = advance(start, APPROACH + swingPeriod(0) / 4, tap(), SIZE);
+    const stage = stageOf(poured, APPROACH + swingPeriod(0) / 4 + 100);
     expect(stage.pour?.quality).toBe('good');
     expect(stage.poured).toBe(1);
   });
@@ -93,6 +111,13 @@ describe('Ladle Pour', () => {
     const start = advance(newGame(0), 0, tap(), SIZE);
     expect(advance(start, IDLE - 1, undefined, SIZE).round).toBeDefined();
     expect(advance(start, IDLE + 1, undefined, SIZE).round).toBeUndefined();
+  });
+
+  it('keeps the best of a finished round when a late frame also finds it abandoned', () => {
+    const perfect = playRound(advance(newGame(0), 0, tap(), SIZE), (loaf) => swingPeriod(loaf) / 4);
+    const late = advance(perfect, perfect.seen + IDLE + 1, undefined, SIZE);
+    expect(late.round).toBeUndefined();
+    expect(late.best).toBe(GOAL);
   });
 
   it('lets tap sparkles fade, and starts afresh when time runs backwards', () => {

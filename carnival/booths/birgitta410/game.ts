@@ -66,6 +66,11 @@ export function readyAt(round: Round): number {
   return last ? last.at + pourLength(last.quality) : round.start;
 }
 
+/** When a tap pours the round's ladle: once it has swung in from the barrel over the kettle, so a tap is judged where it is seen. */
+export function pourableAt(round: Round): number {
+  return readyAt(round) + APPROACH;
+}
+
 /** The litres the round's drips have added to the board by `time`. */
 export function litresOf(round: Round, time: number): number {
   return round.pours.reduce((sum, pour) => sum + dripsLanded(pour, time) * LITRES, 0);
@@ -73,10 +78,17 @@ export function litresOf(round: Round, time: number): number {
 
 /** The game brought up to `time`: a round whose last flame is done ends, and an abandoned one is dropped. */
 function settle(game: Game, time: number): Game {
+  const ended = endRound(game, time);
+  // A pour needs the pointer, and the longest pour is shorter than IDLE, so a
+  // round's last flame is always done before it is abandoned: ending it first
+  // keeps its best even when a late frame reaches both moments at once.
+  return time - game.seen > IDLE ? { ...ended, round: undefined } : ended;
+}
+
+/** The game with its round ended, its litres counted towards the best, once its last flame is done by `time`. */
+function endRound(game: Game, time: number): Game {
   const { round } = game;
-  if (!round) return game;
-  if (time - game.seen > IDLE) return { ...game, round: undefined };
-  if (round.ended !== undefined || round.pours.length < ROUND) return game;
+  if (!round || round.ended !== undefined || round.pours.length < ROUND) return game;
   const done = readyAt(round);
   if (time < done) return game;
   return {
@@ -92,9 +104,9 @@ function press(game: Game, at: Point, time: number): Game {
   const { round } = game;
   if (!round || (round.ended !== undefined && time - round.ended > AGAIN))
     return { ...next, round: { start: time, pours: [] } };
-  const ready = readyAt(round);
-  if (round.ended !== undefined || time < ready) return next;
-  const offset = swingOffset(ready, round.pours.length, time);
+  const from = pourableAt(round);
+  if (round.ended !== undefined || time < from) return next;
+  const offset = swingOffset(from, round.pours.length, time);
   const pour = { at: time, quality: judge(offset), offset };
   return { ...next, round: { ...round, pours: [...round.pours, pour] } };
 }
@@ -134,7 +146,9 @@ export function stageOf(game: Game, time: number): Stage {
   const pour = round.pours.at(-1);
   const ready = readyAt(round);
   const ended = round.ended !== undefined;
-  const swing = ended ? 0 : swingOffset(ready, round.pours.length, time);
+  const from = pourableAt(round);
+  // The ladle comes in at the swing's starting side, and swings once it is over the kettle.
+  const swing = ended ? 0 : swingOffset(from, round.pours.length, Math.max(time, from));
   // Once the round is over the ladle rests by the barrel, as before the next pour.
   const ladle = ladleAt(pour, ended ? time + AUTO + APPROACH : ready, swing, time);
   const litres = litresOf(round, time);
@@ -147,6 +161,6 @@ export function stageOf(game: Game, time: number): Stage {
     best,
     poured,
     ended,
-    ready: !ended && time >= ready,
+    ready: !ended && time >= from,
   };
 }
