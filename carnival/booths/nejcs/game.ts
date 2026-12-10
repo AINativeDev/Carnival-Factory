@@ -8,7 +8,7 @@
 import type { Point } from '../../../src/northpole/diorama';
 import type { SquarePointer } from '../../../src/northpole/square';
 import { PICK_LIFE } from './flight';
-import { appleUnder, orderFor, TREE_APPLES } from './orchard';
+import { type AppleColour, appleUnder, orderFor, TREE_APPLES } from './orchard';
 
 /** How long a round lasts, in ms. */
 export const ROUND = 30_000;
@@ -115,13 +115,13 @@ function endOnTime(game: Game, time: number): Game {
   return { ...game, phase: 'over', endedAt: end, best: Math.max(game.best, game.score) };
 }
 
-/** A tap at `point` during a round: picks the ripe apple under it, or just scatters a little sugar. */
-function tapAt(game: Game, time: number, point: Point): Game {
+/** A tap at `point` during a round: picks the ripe apple under it, judged against `order`, or just scatters a little sugar. */
+function tapAt(game: Game, time: number, point: Point, order: AppleColour): Game {
   const n = appleUnder(point);
   const apple = n === undefined ? undefined : TREE_APPLES.at(n);
   if (n === undefined || !apple || ripeness(game.picks, n, time) < 1)
     return { ...game, taps: [...game.taps, { at: time, ...point, hit: false }] };
-  const good = apple.colour === orderFor(game.score);
+  const good = apple.colour === order;
   return {
     ...game,
     score: good ? game.score + 1 : game.score,
@@ -153,7 +153,9 @@ export function advance(
   };
   if (!pointer || pointer.presses < 1) return next;
   if (next.phase === 'over' && time - next.endedAt < OVER_HOLD) return next;
+  // The tap that starts a round answers the order the bubble showed before it, not the new round's first.
+  const order = wanted(next, time);
   if (next.phase !== 'playing')
     next = { ...next, phase: 'playing', roundStart: time, score: 0, picks: [] };
-  return tapAt(next, time, { x: (pointer.x * 100) / size, y: (pointer.y * 100) / size });
+  return tapAt(next, time, { x: (pointer.x * 100) / size, y: (pointer.y * 100) / size }, order);
 }

@@ -17,10 +17,11 @@ coated in cinnamon and sugar on a wooden stick, and is handed over the counter.
 - **Tap an apple** to pick it: a puff of cinnamon sugar, and off it goes
   through the pot and onto its stick.
 - **The game**: the first tap starts a 30-second round. The elf's speech
-  bubble shows the colour they want, red or yellow. Pick that colour and their
-  candy apple reaches them for a point, then a new elf steps up with a new
-  order. Pick the wrong one and it is glazed all the same but goes on the rack,
-  and the elf shakes their head. A picked apple takes a moment to grow back.
+  bubble shows the colour they want, red or yellow. Pick that colour for a
+  point: the score goes up at once and a new elf steps up with a new order,
+  while the candy apple is glazed and handed over the counter. Pick the wrong
+  one and it is glazed all the same but goes on the rack, and the elf shakes
+  their head. A picked apple takes a moment to grow back.
   The score, the best of this visit and the time left show at the foot of the
   scene, and a tap after the round plays again. Nothing is stored.
 

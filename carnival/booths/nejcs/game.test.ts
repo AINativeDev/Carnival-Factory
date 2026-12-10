@@ -50,6 +50,23 @@ describe('a round at the candy apple stand', () => {
     expect(wanted(g, 1_000)).toBe(orderFor(1));
   });
 
+  it('judges the starting tap against the colour the bubble showed at rest', () => {
+    const shown = wanted(newGame(0), 4_000);
+    expect(shown).not.toBe(orderFor(0));
+    const g = advance(newGame(0), 4_000, tapColour(shown), SIZE);
+    expect(g.score).toBe(1);
+    expect(g.picks[0]?.good).toBe(true);
+  });
+
+  it('judges the tap that plays again against the order still showing', () => {
+    let g = advance(newGame(0), 1_000, tapColour(orderFor(0)), SIZE);
+    g = advance(g, 1_000 + ROUND + OVER_HOLD, undefined, SIZE);
+    const shown = wanted(g, g.last);
+    expect(shown).not.toBe(orderFor(0));
+    g = advance(g, g.last + 10, tapColour(shown), SIZE);
+    expect(g.score).toBe(1);
+  });
+
   it('glazes the wrong colour all the same, for no point and a shake of the head', () => {
     const other = orderFor(0) === 'red' ? 'yellow' : 'red';
     const g = advance(newGame(0), 1_000, tapColour(other), SIZE);
