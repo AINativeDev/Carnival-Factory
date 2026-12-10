@@ -34,5 +34,8 @@ the release after 20 seconds unseen still hold for the rest.
 - A wide view zoomed out over many squares runs a frame for each of them, a
   worker and a frame per square. That is what the view shows, and it is no
   more than the map has squares.
-- One second is long enough for the slowest frame the map draws, and short
-  enough that a square scrolled away makes room at once.
+- One second is long enough for the slowest frame the map draws. A square
+  scrolled away is still in view for that second, so a quick scroll onto new
+  squares can run more than 24 frames for a moment. After it, the square goes
+  when another frame starts or the five-second check finds too many running,
+  and after 20 seconds unseen in any case.
