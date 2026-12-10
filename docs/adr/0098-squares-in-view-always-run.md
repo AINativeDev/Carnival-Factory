@@ -36,6 +36,9 @@ the release after 20 seconds unseen still hold for the rest.
   more than the map has squares.
 - One second is long enough for the slowest frame the map draws. A square
   scrolled away is still in view for that second, so a quick scroll onto new
-  squares can run more than 24 frames for a moment. After it, the square goes
-  when another frame starts or the five-second check finds too many running,
-  and after 20 seconds unseen in any case.
+  squares can run more than 24 frames for a moment. After it, the square may
+  be released but need not be: making room, when another frame starts or the
+  five-second check finds more than 24 running, releases only as many as it
+  takes to get back to 24, the least recently drawn first. Without that
+  pressure it keeps running until the five-second check finds it unseen for
+  more than 20 seconds.
