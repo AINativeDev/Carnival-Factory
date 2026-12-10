@@ -18,6 +18,10 @@ const WAGON = { gx: -20, gy: -20, long: 30, deep: 12, lift: 7, tall: 21 };
 /** The open side's face, the gy the storefront and its wheels sit on. */
 const FRONT = WAGON.gy + WAGON.deep;
 const EAVE = WAGON.lift + WAGON.tall;
+/** Where the awning hangs from: right under the roof's eave, so the upper shelf shows beneath it. */
+export const AWNING_TOP = EAVE;
+/** How far a found artifact on the shelves reaches from its middle. */
+export const SHELF_ICON = 1.8;
 
 /** The barrel roof's profile: from the front eave over the ridge to the back eave, as (gy, z). */
 function roofProfile() {
@@ -88,7 +92,7 @@ function walls(ctx: Ctx) {
 /** Where each artifact sits on the shelves: two shelves of six, by its place in the collection. */
 export function shelfSpot(index: number): { u: number; z: number } {
   const row = index < 6 ? 0 : 1;
-  return { u: -14.8 + (index % 6) * 3.6, z: WAGON.lift + (row ? 8.6 : 14.4) };
+  return { u: -14.8 + (index % 6) * 3.6, z: WAGON.lift + (row ? 7.4 : 11.8) };
 }
 
 /** The open storefront: its dark inside, two shelves and every artifact found, glowing in its place. */
@@ -106,7 +110,7 @@ function storefront(ctx: Ctx, found: readonly number[], time: number) {
   face(ctx, colors.violet, [at(-17, z0), at(4, z0), at(4, z1), at(-17, z1)], 0.14);
   const warm = at(-6.5, z0 + 7);
   halo(ctx, warm.x, warm.y, 9, colors.lantern, 0.7 + 0.2 * Math.sin(time / 1_300));
-  for (const z of [WAGON.lift + 6.8, WAGON.lift + 12.6]) {
+  for (const z of [WAGON.lift + 5.6, WAGON.lift + 10]) {
     face(ctx, colors.wood, [at(-17, z), at(4, z), at(4, z + 0.6), at(-17, z + 0.6)]);
   }
   ARTIFACTS.forEach((one, index) => {
@@ -114,7 +118,7 @@ function storefront(ctx: Ctx, found: readonly number[], time: number) {
     const p = at(spot.u, spot.z);
     if (found.includes(index)) {
       halo(ctx, p.x, p.y, 3, colors.mint, 0.9);
-      artifact(ctx, one.shape, p.x, p.y, 1.8, time);
+      artifact(ctx, one.shape, p.x, p.y, SHELF_ICON, time);
     } else {
       sparkle(ctx, p.x, p.y, 0.7, colors.violet, 0.25 + 0.15 * Math.sin(time / 900 + index));
     }
@@ -133,7 +137,7 @@ export function wagon(ctx: Ctx, found: readonly number[], time: number) {
   walls(ctx);
   endDoor(ctx, gx + long, gy, lift);
   storefront(ctx, found, time);
-  awning(ctx, FRONT, EAVE - 1.5, time);
+  awning(ctx, FRONT, AWNING_TOP, time);
   roof(ctx);
   wheel(ctx, gx + 4, FRONT + 0.5, colors.gold, time);
   wheel(ctx, gx + long - 4, FRONT + 0.5, colors.gold, time);

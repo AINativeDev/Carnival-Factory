@@ -4,7 +4,8 @@ import booth from './booth';
 import { delight, gaze, ghostAt } from './characters';
 import { brightness, CRYSTAL, crystalAt } from './crystal';
 import { risen } from './reveal';
-import { shelfSpot } from './wagon';
+import { AWNING_TOP, SHELF_ICON, shelfSpot } from './wagon';
+import { awningHem } from './wagon-parts';
 
 /** A stand-in canvas that accepts every drawing call, counting the shapes filled and the words written. */
 class DrawingTally {
@@ -121,6 +122,11 @@ describe('the wagon and its reveals', () => {
     const places = ARTIFACTS.map((_, n) => shelfSpot(n));
     expect(new Set(places.map((p) => `${String(p.u)},${String(p.z)}`)).size).toBe(ARTIFACTS.length);
     expect(shelfSpot(0).z).toBeGreaterThan(shelfSpot(6).z);
+  });
+
+  it('keeps every artifact on the upper shelf clear of the awning over it', () => {
+    const tallest = Math.max(...ARTIFACTS.map((_, n) => shelfSpot(n).z));
+    expect(tallest + SHELF_ICON).toBeLessThan(awningHem(AWNING_TOP));
   });
 
   it('raises an artifact quickly at first and slows as it arrives', () => {

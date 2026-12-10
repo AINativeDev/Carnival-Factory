@@ -48,9 +48,22 @@ export function wheel(ctx: Ctx, gx: number, gy: number, rim: string, time: numbe
   ctx.restore();
 }
 
+/** How far the awning drops from the wall to its front edge, how far it reaches out at most, and how low its scallops hang. */
+const AWNING = { drop: 2.5, reach: 3.25, scallop: 1.4 };
+
+/**
+ * The lowest height on the wall the awning hung from `z` hides, its
+ * scallops at full reach included: anything on the storefront's shelves
+ * must stay under it to be seen.
+ */
+export function awningHem(z: number) {
+  return z - AWNING.drop - AWNING.reach - AWNING.scallop;
+}
+
 /** The violet and gold striped awning over the storefront at `gy`, from `z` on the wall, stirring slightly. */
 export function awning(ctx: Ctx, gy: number, z: number, time: number) {
-  const reach = 3 + Math.sin(time / 1_700) * 0.25;
+  const reach = AWNING.reach - 0.25 + Math.sin(time / 1_700) * 0.25;
+  const low = z - AWNING.drop;
   for (let k = 0; k < 11; k++) {
     const u0 = -18 + k * 2.1;
     const u1 = u0 + 2.1;
@@ -58,13 +71,13 @@ export function awning(ctx: Ctx, gy: number, z: number, time: number) {
     face(ctx, colour, [
       iso(u0, gy, z),
       iso(u1, gy, z),
-      iso(u1, gy + reach, z - 2.5),
-      iso(u0, gy + reach, z - 2.5),
+      iso(u1, gy + reach, low),
+      iso(u0, gy + reach, low),
     ]);
     // A scalloped edge hangs from each stripe.
-    const a = iso(u0, gy + reach, z - 2.5);
-    const b = iso(u1, gy + reach, z - 2.5);
-    face(ctx, colour, [a, b, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + 1.4 }]);
+    const a = iso(u0, gy + reach, low);
+    const b = iso(u1, gy + reach, low);
+    face(ctx, colour, [a, b, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + AWNING.scallop }]);
   }
   face(
     ctx,
