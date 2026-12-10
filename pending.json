@@ -10,5 +10,11 @@
     "issue": 493,
     "spot": 23,
     "stage": "checks"
+  },
+  {
+    "login": "adomeier",
+    "issue": 495,
+    "spot": 24,
+    "stage": "building"
   }
 ]
