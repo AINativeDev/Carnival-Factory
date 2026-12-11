@@ -451,6 +451,10 @@ small game with a goal when the idea leaves room
    its own square by relative paths from where it sits. These rules catch the
    plain ways out, not every one, so never look for a way around them: the
    house-rules review lens looks for exactly that.
+   The static code check (`scripts/square-code.ts`) also rejects `obj[key]`
+   unless `key` is a number: look up by a string with a `switch`, a ternary
+   or an array indexed by number, and take colours as `theme.colors.<name>`
+   values rather than by name.
 5. A `stall` that says how its stall on the map looks, as plain data:
    `stall: { shape: 'lighthouse', roof: 'berry', trim: 'snow' }`. `shape` is
    one of `STALL_SHAPES` in `src/northpole/square.ts`: `'stall'` (a market

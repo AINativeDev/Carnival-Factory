@@ -83,6 +83,10 @@ commit it.
 
 - Split by concern into files under 200 lines, pure rules in plain exported
   functions with a `booth.test.ts` or similar beside them.
+- The static code check (`scripts/square-code.ts`) rejects `obj[key]` unless
+  `key` is a number: look up by a string with a `switch`, a ternary or an
+  array indexed by number, and take colours as `theme.colors.<name>` values
+  rather than by name.
 - `README.md` says what the booth shows, how to play, and stays true to the code.
 - Before you finish, look at the first second again, as a visitor would, and
   fix whatever falls short of the checklist.
