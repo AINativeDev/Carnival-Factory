@@ -2,13 +2,7 @@
   {
     "login": "darkflib",
     "issue": 481,
-    "spot": 23,
-    "stage": "almost"
-  },
-  {
-    "login": "thetechoddbug",
-    "issue": 499,
     "spot": 25,
-    "stage": "checks"
+    "stage": "almost"
   }
 ]
