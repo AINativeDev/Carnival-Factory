@@ -2,11 +2,12 @@
  * Guide the penguins home: the round, the beam's aim, the flare, the lanterns
  * and the best of this visit. The booth keeps one `Game` between frames, its
  * only state, and `advance` moves it on. A late frame first plays the time it
- * missed in small steps, so each bathtub is judged where it was then, and only
- * then lets the frame's taps act (the snowball toss's `land` is the pattern).
+ * missed in small steps, so each bathtub is judged where it was then, with the
+ * beam steered as it was then, and only then lets the frame's taps act (the
+ * snowball toss's `land` is the pattern).
  */
 import type { SquarePointer } from '../../../src/northpole/square';
-import { arrived, type Boat, lightUp, newBoat, onScreen, strayed } from './boats';
+import { type Boat, fateAt, lightUp, newBoat, onScreen } from './boats';
 import { aimAt, type Flare, flareReady, idleAim, inBeam, inFlare, turnToward } from './harbour';
 
 /** How long a round lasts, in ms, before the dawn ends it. */
@@ -40,6 +41,8 @@ export interface Game {
   /** When this round started, on the clock. */
   start: number;
   aim: number;
+  /** Where the pointer had the beam turning at the last frame, or null when it was away. */
+  steer: number | null;
   boats: Boat[];
   nextSeed: number;
   home: number;
@@ -63,6 +66,7 @@ export function newRound(time: number, clock: number, best: number, played: bool
     last: time,
     start: clock,
     aim: idleAim(time),
+    steer: null,
     boats,
     nextSeed: FLEET + 1,
     home: 0,
@@ -79,28 +83,38 @@ export function newRound(time: number, clock: number, best: number, played: bool
 /** The game at the start of a visit: a round on its own, for the map. */
 export const newGame = (time: number): Game => newRound(time, 0, 0, false);
 
-/** The harbour `ms` on, at `clock`: each bathtub lit or not, turned, tied up or lost, and the round's end. */
+/** The round after bathtub `n`, `boat`, met its fate at `at`: tied up or lost, and a new one sent out. */
+function settle(game: Game, n: number, boat: Boat, at: number): Game {
+  const fresh = newBoat(game.nextSeed, at);
+  const boats = game.boats.map((old, m) => (m === n ? fresh : old));
+  const next = { ...game, boats, nextSeed: game.nextSeed + 1 };
+  if (boat.turned) return { ...next, home: game.home + 1, lastHome: at };
+  const bumps = [...game.bumps.slice(-2), { ...onScreen(boat, at), at }];
+  return { ...next, lost: game.lost + 1, bumps, endedAt: game.lost + 1 >= LANTERNS ? at : null };
+}
+
+/**
+ * The harbour `ms` on, at `clock`: each bathtub lit or not, then the ones whose
+ * course ended in the step tied up or lost in the order they happened, and the
+ * round's end. Nothing after the dawn or the last lantern counts.
+ */
 function stepHarbour(game: Game, ms: number, clock: number): Game {
-  let { home, lost, nextSeed, lastHome, bumps } = game;
-  const boats = game.boats.map((boat) => {
-    if (arrived(boat, clock)) {
-      home += 1;
-      lastHome = clock;
-      return newBoat(nextSeed++, clock);
-    }
-    if (strayed(boat, clock)) {
-      lost += 1;
-      bumps = [...bumps.slice(-2), { ...onScreen(boat, clock), at: clock }];
-      return newBoat(nextSeed++, clock);
-    }
+  const dawn = game.start + ROUND;
+  if (clock > dawn) return { ...stepHarbour(game, ms - (clock - dawn), dawn), clock };
+  const lit = (boat: Boat) => {
     const spot = onScreen(boat, clock);
-    const lit = inBeam(game.aim, spot) || inFlare(game.flare, spot, clock);
-    return lightUp(boat, lit, ms, clock);
-  });
-  const over = lost >= LANTERNS || clock - game.start >= ROUND;
-  const endedAt = over ? clock : null;
-  const best = over && game.played ? Math.max(game.best, home) : game.best;
-  return { ...game, clock, boats, home, lost, nextSeed, lastHome, bumps, endedAt, best };
+    return inBeam(game.aim, spot) || inFlare(game.flare, spot, clock);
+  };
+  const boats = game.boats.map((boat) => lightUp(boat, lit(boat), ms, clock));
+  const due = boats
+    .map((boat, n) => ({ boat, n, at: fateAt(boat) }))
+    .filter(({ at }) => at <= clock)
+    .sort((a, b) => a.at - b.at);
+  let next: Game = { ...game, clock, boats };
+  for (const { boat, n, at } of due) if (next.endedAt === null) next = settle(next, n, boat, at);
+  const endedAt = next.endedAt ?? (clock >= dawn ? clock : null);
+  const best = endedAt !== null && game.played ? Math.max(game.best, next.home) : game.best;
+  return { ...next, endedAt, best };
 }
 
 /** The pointer's place in the square's 0 to 100 units. */
@@ -137,16 +151,26 @@ export function advance(
   if (time < game.last) return newRound(time, game.clock, game.best, false);
   const gap = Math.min(MAX_GAP, time - game.last);
   const steps = Math.ceil(gap / STEP);
-  // In a round of your own the keeper holds the beam where you left it.
-  const holding = game.played && game.endedAt === null;
-  const target = pointer ? aimAt(unitsOf(pointer, size)) : holding ? game.aim : idleAim(time);
+  const sample = pointer ? aimAt(unitsOf(pointer, size)) : null;
   let next: Game = { ...game, last: time };
   for (let n = 1; n <= steps; n++) {
     const ms = gap / steps;
     const clock = game.clock + ms * n;
+    // Only the step that ends now turns by the pointer as it is now: the time
+    // missed before it keeps the steering it had, so a late sample never
+    // changes what already happened.
+    const steer = n === steps ? sample : game.steer;
+    // In a round of your own the keeper holds the beam where you left it.
+    const holding = next.played && next.endedAt === null;
+    const target = steer ?? (holding ? next.aim : idleAim(time - gap + ms * n));
     next = { ...next, aim: turnToward(next.aim, target, ms / 1_000) };
     next = next.endedAt === null ? stepHarbour(next, ms, clock) : { ...next, clock };
   }
+  return { ...afterSteps(next, time, pointer, size), steer: sample };
+}
+
+/** The game once the missed time has played: this frame's taps, or a demo round starting over. */
+function afterSteps(next: Game, time: number, pointer: SquarePointer | undefined, size: number) {
   if (pointer && pointer.presses > 0) return tapped(next, time, pointer, size);
   if (!next.played && next.endedAt !== null && next.clock - next.endedAt >= DEMO_REST) {
     return { ...newRound(time, next.clock, next.best, false), aim: next.aim };

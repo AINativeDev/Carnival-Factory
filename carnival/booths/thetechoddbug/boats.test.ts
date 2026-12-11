@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   arrived,
   boatAt,
+  fateAt,
   floesFor,
   laneOf,
   lightUp,
@@ -80,6 +81,18 @@ describe('a bathtub', () => {
     expect(lightUp(newBoat(1, -SAIL_IN), false, 500, 500).light).toBe(0);
   });
 
+  it('turns at the moment the light has had a second, and never once it reached the floes', () => {
+    const boat = { ...newBoat(3, 0), light: SPOT_TIME - 40 };
+    const deadline = fateAt(boat);
+    expect(deadline).toBe(WANDER);
+    expect(lightUp(boat, true, 50, deadline + 5).turned?.at).toBe(deadline - 5);
+    expect(strayed(lightUp(boat, true, 50, deadline + 5), deadline + 5)).toBe(false);
+    const late = lightUp(boat, true, 50, deadline + 20);
+    expect(late.turned).toBeNull();
+    expect(strayed(late, deadline + 20)).toBe(true);
+    expect(lightUp(boat, true, 50, deadline + 10).turned?.at).toBe(deadline);
+  });
+
   it('paddles straight to the dock and ties up there, never straying once turned', () => {
     let boat = lightUp(newBoat(4, 0), true, SPOT_TIME, SAIL_IN + 200);
     const turned = boat.turned;
@@ -94,6 +107,7 @@ describe('a bathtub', () => {
     expect(boatAt(boat, at + trip * 3)).toEqual(DOCK);
     expect(arrived(boat, at + trip - 1)).toBe(false);
     expect(arrived(boat, at + trip + 1)).toBe(true);
+    expect(fateAt(boat)).toBe(at + trip);
     boat = { ...boat, born: -WANDER * 2 };
     expect(strayed(boat, 10_000)).toBe(false);
     expect(arrived(newBoat(1, 0), 99_999)).toBe(false);

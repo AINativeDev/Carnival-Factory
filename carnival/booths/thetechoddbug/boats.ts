@@ -99,24 +99,35 @@ export function onScreen(boat: Boat, clock: number): Point {
   return iso(spot.gx, spot.gy);
 }
 
+/**
+ * When a bathtub's course ends: tied up at the dock once it turned for home,
+ * or in the floes if it never did. A step judges each bathtub at this time,
+ * not at the step's end, so what happens first counts first.
+ */
+export function fateAt(boat: Boat): number {
+  return boat.turned ? boat.turned.at + tripHome(boat.turned) : boat.born + WANDER;
+}
+
 /** Whether a bathtub that turned for home has tied up at the dock by `clock`. */
 export function arrived(boat: Boat, clock: number): boolean {
-  return boat.turned !== null && clock - boat.turned.at >= tripHome(boat.turned);
+  return boat.turned !== null && clock >= fateAt(boat);
 }
 
 /** Whether a bathtub left in the dark has wandered into the floes by `clock`. */
 export function strayed(boat: Boat, clock: number): boolean {
-  return boat.turned === null && clock - boat.born >= WANDER;
+  return boat.turned === null && clock >= fateAt(boat);
 }
 
 /**
  * The bathtub after `ms` more with the light on it or not, once it has sailed
- * in: turned for home when it has had enough.
+ * in: turned for home when it has had enough, at the moment it had, so long
+ * as that came before it reached the floes.
  */
 export function lightUp(boat: Boat, lit: boolean, ms: number, clock: number): Boat {
   if (boat.turned) return boat;
   const light =
     lit && sailedIn(boat, clock) === 1 ? boat.light + ms : Math.max(0, boat.light - 4 * ms);
-  if (light < SPOT_TIME) return { ...boat, light };
-  return { ...boat, light, turned: { ...wanderAt(boat, clock), at: clock } };
+  const at = clock - (light - SPOT_TIME);
+  if (light < SPOT_TIME || at > fateAt(boat)) return { ...boat, light };
+  return { ...boat, light, turned: { ...wanderAt(boat, at), at } };
 }

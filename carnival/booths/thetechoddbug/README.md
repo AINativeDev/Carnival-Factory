@@ -54,7 +54,10 @@ The rules are plain functions, each with its tests beside it:
 - `boats.ts`: each bathtub setting out, wandering, spotting the dock and
   paddling home or straying into the floes (`boats.test.ts`).
 - `game.ts`: the round, the lanterns, the flare, the score and the best, and
-  playing a late frame's missed time before its taps (`game.test.ts`).
+  playing a late frame's missed time before its taps (`game.test.ts`). A late
+  frame steers the time it missed as the beam was steered then, and each step
+  judges the bathtubs, the dawn and the last lantern in the order they happened
+  (`timing.test.ts`).
 
 The drawing is split by what it shows: `sky.ts` (night, aurora, snow, dawn),
 `water.ts` (water, floes, buoys, the beam and the flare), `lighthouse.ts`,
