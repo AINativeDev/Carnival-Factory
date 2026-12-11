@@ -3,8 +3,8 @@
  * and the best of this visit. The booth keeps one `Game` between frames, its
  * only state, and `advance` moves it on. A late frame first plays the time it
  * missed in small steps, so each bathtub is judged where it was then, with the
- * beam steered as it was then, and only then lets the frame's taps act (the
- * snowball toss's `land` is the pattern).
+ * beam steered as it was then, and only then lets the frame's taps act and
+ * its pointer steer the next (the snowball toss's `land` is the pattern).
  */
 import type { SquarePointer } from '../../../src/northpole/square';
 import { type Boat, fateAt, lightUp, newBoat, onScreen } from './boats';
@@ -156,13 +156,12 @@ export function advance(
   for (let n = 1; n <= steps; n++) {
     const ms = gap / steps;
     const clock = game.clock + ms * n;
-    // Only the step that ends now turns by the pointer as it is now: the time
-    // missed before it keeps the steering it had, so a late sample never
-    // changes what already happened.
-    const steer = n === steps ? sample : game.steer;
+    // The whole gap, its last step included, keeps the steering it had: the
+    // pointer as it is now only turns the beam from the next frame, so a new
+    // sample never changes what already happened.
     // In a round of your own the keeper holds the beam where you left it.
     const holding = next.played && next.endedAt === null;
-    const target = steer ?? (holding ? next.aim : idleAim(time - gap + ms * n));
+    const target = game.steer ?? (holding ? next.aim : idleAim(time - gap + ms * n));
     next = { ...next, aim: turnToward(next.aim, target, ms / 1_000) };
     next = next.endedAt === null ? stepHarbour(next, ms, clock) : { ...next, clock };
   }

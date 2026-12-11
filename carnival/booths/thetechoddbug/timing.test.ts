@@ -28,13 +28,15 @@ const at = (x: number, y: number) => ({
 });
 
 describe('a late frame', () => {
-  it('plays the time it missed with the steering it had, and turns by the new pointer only at the end', () => {
+  it('plays the time it missed with the steering it had, and turns by the new pointer from the next frame', () => {
     const g: Game = { ...newRound(0, 0, 0, true), aim: 0.5, steer: 0.5, boats: [] };
     const late = advance(g, 1_000, at(99, LAMP.y), SIZE);
     const target = aimAt({ x: 99, y: LAMP.y });
-    expect(late.aim).toBeCloseTo(turnToward(0.5, target, 0.05));
+    expect(late.aim).toBe(0.5);
     expect(late.steer).toBe(target);
-    expect(advance(late, 1_050, undefined, SIZE).steer).toBeNull();
+    const next = advance(late, 1_050, undefined, SIZE);
+    expect(next.aim).toBeCloseTo(turnToward(0.5, target, 0.05));
+    expect(next.steer).toBeNull();
   });
 
   it('still rescues a bathtub the beam was on, though the pointer moved away before the frame', () => {
@@ -43,6 +45,15 @@ describe('a late frame', () => {
     const g: Game = { ...newRound(0, 0, 0, true), aim, steer: aim, boats: [boat] };
     const late = advance(g, 1_000, at(99, LAMP.y), SIZE);
     expect(late.boats[0]?.turned?.at).toBe(300);
+  });
+
+  it('never lets the newest pointer undo a rescue inside the frame that brought it', () => {
+    // The beam lights the bathtub from near its edge, and the new pointer turns it away.
+    const boat = { ...newBoat(2, -SAIL_IN), light: SPOT_TIME - 20 };
+    const aim = aimAt(onScreen(boat, 0)) - 0.1;
+    const g: Game = { ...newRound(0, 0, 0, true), aim, steer: aim, boats: [boat] };
+    const frame = advance(g, 50, at(99, LAMP.y), SIZE);
+    expect(frame.boats[0]?.turned?.at).toBe(20);
   });
 });
 

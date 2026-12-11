@@ -55,7 +55,8 @@ The rules are plain functions, each with its tests beside it:
   paddling home or straying into the floes (`boats.test.ts`).
 - `game.ts`: the round, the lanterns, the flare, the score and the best, and
   playing a late frame's missed time before its taps (`game.test.ts`). A late
-  frame steers the time it missed as the beam was steered then, and each step
+  frame steers all the time it missed as the beam was steered then, and its
+  pointer turns the beam from the next frame on. Each step
   judges the bathtubs, the dawn and the last lantern in the order they happened
   (`timing.test.ts`).
 
