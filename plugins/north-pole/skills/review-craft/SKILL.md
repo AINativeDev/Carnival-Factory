@@ -47,6 +47,10 @@ ADR 0023:
   pull request, including what enforces any rule it adds (ADR 0001, ADR 0016).
 - A new rule comes with what enforces it; a choice a future reader would
   question, or one that reverses an earlier ADR, adds an ADR (ADR 0001).
+- A new or changed record that replaces, reverses or narrows part of an
+  earlier one, or settles a **Proposed** one, changes that record's `Status:`
+  line and its row in `docs/adr/README.md` in the same pull request. Flag one
+  that doesn't. Not a finding: a record that only adds to an earlier one.
 
 ## Not findings
 

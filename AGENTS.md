@@ -95,6 +95,15 @@ code says spot too, so the page and the code use one word
 - A change that makes a choice a future reader would question, or reverses an
   earlier one, adds the next numbered ADR, and marks any record it replaces
   **Superseded by** it. Never rewrite an accepted record.
+- Mark a record replaced wholly or in part by changing only its `Status:` line
+  and its row in [`docs/adr/README.md`](docs/adr/README.md), as ADR 0037's
+  Status line does for a part. The rest of it is never rewritten.
+- Before adding a record, look in `docs/adr/README.md` for a **Proposed** one
+  on the same question. A new record that settles it marks it **Superseded
+  by** itself, or the Proposed one is accepted in place instead.
+- A record's Consequences claim only what the change enforces. A time bound,
+  an absolute ("never", "always") or a ratio names what enforces it, or
+  states its limit.
 - Track decisions as they're made: a decision a maintainer takes on an issue
   or in discussion gets its ADR the same day, and an open question with
   options gets a **Proposed** one, which becomes **Accepted** when it's settled.
