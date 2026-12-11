@@ -132,6 +132,29 @@ code says spot too, so the page and the code use one word
   ([ADR 0026](docs/adr/0026-end-to-end-tests.md)).
 - **Strict types.** No non-null assertions, no unsafe `any`, and index access
   that may miss is handled ([ADR 0027](docs/adr/0027-strict-typescript.md)).
+- **A failed read is not an answer.** Only a clear "not there", an HTTP 404
+  or a path missing from a commit that exists, counts as absent; any other
+  failure stops the step or throws. Read with `get` (404 is none) or `need`
+  (404 throws too) in `scripts/github-api.ts`. A workflow assigns a lookup on
+  its own line, `x=$(gh ...)`, so a failure stops the step. A local file whose
+  absence is harmless, like a booth's `spot.json`, may still read as none.
+- **Read every page.** Code that looks for, counts or decides a GitHub list is
+  empty reads every page: `getAll` in `scripts/github-api.ts` or
+  `scripts/merge-gate-github.ts`, `gh api --paginate`, or a GraphQL loop on
+  `pageInfo`. Only a read that wants the newest few stops at one page, with a
+  comment saying why.
+- **Reading CI results.** A skipped run checked nothing, and never hides an
+  older run that did. A question about `main` reads the runs of the commit
+  `main` points at, counts only `push` and `workflow_dispatch` runs, and
+  looks past a cancelled or never-started one too: see `checksMain` in
+  `scripts/merge-gate-check-main.ts` and `guardStep` in
+  `scripts/main-broken.ts`. A pull request's required check is stricter: a
+  cancelled one is not a pass, so it counts as failed, as `checkStates` in
+  `scripts/merge-gate-facts.ts` does.
+- **Guards fail closed.** A check that reads workflow, `tessl.json` or `gh`
+  command text reads only the plain form this repository writes, and fails on
+  any other, never passes what it can't read: see `triggersOf` and
+  `checkoutProblems` in `scripts/workflow-triggers.ts`.
 
 A booth or level request follows the size, type and test rules for its own
 folder only: it never edits a baseline or a doc outside it.
@@ -267,6 +290,8 @@ plugins/north-pole/         the factory's own skills: assessing booth requests,
                             welcoming feedback and ideas, and the house-rules
                             review lens
 scripts/
+  github-api.ts             the scripts' reader of the GitHub API: get, need, getAll
+                            and GraphQL, where only a 404 reads as not there
   flashing.ts               the smoke test's flashing check (plain functions)
   ownership.ts              the booth ownership rule (plain functions)
   check-booth-ownership.ts  the CI check that enforces it
