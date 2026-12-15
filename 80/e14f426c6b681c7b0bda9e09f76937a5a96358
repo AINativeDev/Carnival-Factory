@@ -1,0 +1,23 @@
+.github/workflows/preview-build.yml
+  s_02256b515e28b8::t_bde7e4859863b0 52
+docs/specs/checks-and-tests.md
+  s_02256b515e28b8::t_985f45fd97908b 12-14
+scripts/workflow-hygiene.test.ts
+  s_02256b515e28b8::t_a02f60cb43f424 80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "80e14f426c6b681c7b0bda9e09f76937a5a96358",
+  "prompts": {},
+  "sessions": {
+    "s_02256b515e28b8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27a41-a2d3-7e90-80da-042a4d47a8aa",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Joe Holdcroft <joe@tessl.io>"
+    }
+  }
+}
