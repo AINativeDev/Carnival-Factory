@@ -64,6 +64,37 @@ describe('the workflows', () => {
     }
   });
 
+  it('reserve the required check name for CI', () => {
+    const checks = workflows.flatMap(({ name, text }) =>
+      jobsOf(text)
+        .filter(({ job, body }) => (/^ {4}name: (.+)$/m.exec(body)?.[1] ?? job) === 'check')
+        .map(() => name),
+    );
+    expect(checks).toEqual(['ci.yml']);
+  });
+
+  it('bound PR work and keep package install scripts out of builds', () => {
+    for (const { name, text } of workflows) {
+      if (!['ci.yml', 'preview-build.yml'].includes(name)) continue;
+      for (const { job, body } of jobsOf(text)) {
+        expect(body, job).toMatch(/^ {4}timeout-minutes: (15|90|120)$/m);
+        for (const [install] of body.matchAll(/npm ci\b[^\n]*/g)) {
+          expect(install, job).toContain('--ignore-scripts');
+        }
+      }
+    }
+  });
+
+  it('disable package caching in write jobs', () => {
+    for (const { name, text } of workflows) {
+      for (const { job, body } of jobsOf(text)) {
+        if (!body.includes(': write') || !body.includes('uses: actions/setup-node@')) continue;
+        expect(body, name + job).toContain('package-manager-cache: false');
+        expect(body, name + job).not.toMatch(/^ +cache:/m);
+      }
+    }
+  });
+
   it('run no install scripts in a job that may write to the repository', () => {
     const writing = workflows.flatMap(({ name, text }) => {
       // Permissions set for the whole workflow, above its jobs, reach every job.

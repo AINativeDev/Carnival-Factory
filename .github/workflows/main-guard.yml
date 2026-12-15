@@ -27,7 +27,9 @@ jobs:
   main-broken:
     # A fork's pull request from a branch called main wakes this too; the
     # decision never reads such a run, but there's no need to start for it.
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request')
     # One handoff at a time, so two runs can't both relabel the issue for the
     # same work (docs/adr/0074-ticket-handoff.md).
     concurrency:
@@ -38,9 +40,6 @@ jobs:
       contents: read
       issues: write
       actions: read
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,19 +49,29 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+          package-manager-cache: false
       # What CI says about the commit main points at now, read afresh, never
       # from the run that woke this: a late or older result can't undo a newer
       # one (scripts/main-broken.ts, guardStep).
       - name: Decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: node scripts/main-broken.ts decide >> "$GITHUB_ENV"
       - name: Close the main-broken issue, since main is green
         if: env.GUARD_STEP == 'close'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           for number in $(gh issue list --label main-broken --state open --json number --jq '.[].number'); do
             gh issue close "$number" --comment "CI passes on \`main\` again: $GUARD_RUN_URL"
           done
       - name: File or update the main-broken issue
         if: env.GUARD_STEP == 'file'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           node scripts/main-broken.ts body > "$RUNNER_TEMP/broken.md"
           gh label create main-broken --color B60205 \
