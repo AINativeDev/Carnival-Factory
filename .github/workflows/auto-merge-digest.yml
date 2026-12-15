@@ -13,6 +13,7 @@ permissions:
 
 jobs:
   digest:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       issues: write
