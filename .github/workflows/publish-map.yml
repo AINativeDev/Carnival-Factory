@@ -1,0 +1,74 @@
+name: Publish live map
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  map:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      checks: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Gather the live map data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/write-square-history.ts
+          timeout 2m node scripts/write-pending.ts public/pending.json
+          timeout 2m node scripts/season-data.ts > season.json
+      - run: node scripts/download-avatars.ts
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+        env:
+          VITE_POSTHOG_KEY: ${{ vars.POSTHOG_KEY }}
+          VITE_POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    needs: map
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Confirm the approved commit is still main and passed full CI
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          gh api "$repo/actions/workflows/ci.yml/runs?branch=main&head_sha=$GITHUB_SHA&per_page=100" |
+            jq -es --arg sha "$GITHUB_SHA" '
+              [.[0].workflow_runs[] | select(.head_sha == $sha and .head_branch == "main")
+                | select(.event == "push" or .event == "workflow_dispatch")]
+              | max_by(.id) | .status == "completed" and .conclusion == "success"'
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

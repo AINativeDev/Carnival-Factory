@@ -106,3 +106,17 @@ the page never calls GitHub.
 `scripts/share-pages.test.ts`, `scripts/avatars.test.ts`,
 `src/updates.test.ts`, `scripts/square-history.test.ts`. The workflows have
 no automated test.
+
+## Publishing the live map by itself
+
+When the regular deploy is disabled, a maintainer can run **Publish live map**
+on `main` after full CI passes. Use only one publisher at a time. The manual
+workflow builds the selected commit in a fresh directory and publishes only
+`dist/`. A failed data step stops this publication, leaving the old site live.
+The deploy job uses the `github-pages` environment and checks that the commit
+is still current and its latest full CI run passed.
+
+This replaces the whole site. Preview links and old asset URLs stop working
+until a regular deploy restores them. A visitor with a cached page may need
+to refresh. The manual publish leaves the regular deploy's branch untouched
+([ADR 0099](../adr/0099-live-map.md), enforced by: scripts/publish-map.test.ts).
