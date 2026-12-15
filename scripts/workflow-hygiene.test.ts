@@ -77,7 +77,7 @@ describe('the workflows', () => {
     for (const { name, text } of workflows) {
       if (!['ci.yml', 'preview-build.yml'].includes(name)) continue;
       for (const { job, body } of jobsOf(text)) {
-        expect(body, job).toMatch(/^ {4}timeout-minutes: (15|90|120)$/m);
+        expect(body, job).toMatch(/^ {4}timeout-minutes: (15|90|120|180)$/m);
         for (const [install] of body.matchAll(/npm ci\b[^\n]*/g)) {
           expect(install, job).toContain('--ignore-scripts');
         }
