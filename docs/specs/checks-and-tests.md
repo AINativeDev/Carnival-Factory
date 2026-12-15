@@ -9,8 +9,9 @@ What runs on every pull request, and what each check guarantees.
   Vitest with coverage. CI runs it and `npm run build` on every pull request
   and push to main.
 - CI and Preview build skip package install scripts. Checks and builds have
-  90 minutes, browser jobs 120 and the shell checks 15. Jobs with write
-  access turn off setup-node's package cache (enforced by:
+  90 minutes and shell checks 15. Browser jobs have 120 minutes on main and
+  180 on pull requests. Jobs with write access turn off setup-node's package
+  cache (enforced by:
   scripts/workflow-hygiene.test.ts).
 - The main guard, override cleanup, docs check and daily digest run only on
   the main branch, including when started by hand.
