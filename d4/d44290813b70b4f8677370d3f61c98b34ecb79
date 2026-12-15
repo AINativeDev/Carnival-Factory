@@ -1,0 +1,50 @@
+docs/specs/previews-and-deploy.md
+  s_02256b515e28b8::t_6fa44de9177708 15-16
+docs/specs/checks-and-tests.md
+  s_02256b515e28b8::t_14111e3f906806 11-16
+.github/workflows/mutation.yml
+  s_02256b515e28b8::t_14111e3f906806 94
+.github/workflows/assessment.yml
+  s_02256b515e28b8::t_14111e3f906806 48
+.github/workflows/auto-merge-digest.yml
+  s_02256b515e28b8::t_14111e3f906806 16
+.github/workflows/main-guard.yml
+  s_02256b515e28b8::t_14111e3f906806 30-32,52,57-59,63-65,72-74
+.github/workflows/auto-merge-booths.yml
+  s_02256b515e28b8::t_14111e3f906806 75
+.github/workflows/ci.yml
+  s_02256b515e28b8::t_5e20608c42e646 82
+  s_02256b515e28b8::t_14111e3f906806 17,29,76,92,101
+scripts/workflow-hygiene.test.ts
+  s_02256b515e28b8::t_5e20608c42e646 67-69,71-75
+  s_02256b515e28b8::t_4cf3c9523a972d 70,80
+  s_02256b515e28b8::t_dbf6f4815c3a8b 76-79,81-97
+.github/workflows/maintenance.yml
+  s_02256b515e28b8::t_14111e3f906806 25,37,40
+.github/workflows/tessl-docs.yml
+  s_02256b515e28b8::t_14111e3f906806 25
+  s_02256b515e28b8::t_a75b07c5827c63 37
+.github/workflows/pages.yml
+  s_02256b515e28b8::t_14111e3f906806 118
+  s_02256b515e28b8::t_6fa44de9177708 40
+.github/workflows/preview-build.yml
+  s_02256b515e28b8::t_14111e3f906806 27,39,52,64
+.github/workflows/request-progress.yml
+  s_02256b515e28b8::t_14111e3f906806 48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d4d44290813b70b4f8677370d3f61c98b34ecb79",
+  "prompts": {},
+  "sessions": {
+    "s_02256b515e28b8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27a41-a2d3-7e90-80da-042a4d47a8aa",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Joe Holdcroft <joe@tessl.io>"
+    }
+  }
+}
