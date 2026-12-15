@@ -1,0 +1,29 @@
+.github/workflows/publish-map.yml
+  s_02256b515e28b8::t_c2892468fe6f0e 1-61,63-68,71-74
+  s_02256b515e28b8::t_b889a0cad70c2d 62,69-70
+docs/adr/README.md
+  s_02256b515e28b8::t_c2892468fe6f0e 147
+docs/specs/previews-and-deploy.md
+  s_02256b515e28b8::t_c2892468fe6f0e 109-122
+docs/adr/0099-live-map.md
+  s_02256b515e28b8::t_c2892468fe6f0e 1-22
+scripts/publish-map.test.ts
+  s_02256b515e28b8::t_da14c4472ab6a0 1-5,10-31
+  s_02256b515e28b8::t_9fbb3713a9050a 6-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "27b4af278090b34e10897139552a4f9ab0633719",
+  "prompts": {},
+  "sessions": {
+    "s_02256b515e28b8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27a41-a2d3-7e90-80da-042a4d47a8aa",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Joe Holdcroft <joe@tessl.io>"
+    }
+  }
+}
