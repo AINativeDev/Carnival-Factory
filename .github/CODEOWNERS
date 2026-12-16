@@ -1,4 +1,10 @@
-# Every change needs a review from a maintainer before it merges. Turn on
-# "Require review from Code Owners" in the main branch's protection rule for
-# this to block merging. The maintainers are also listed in scripts/ownership.ts.
-* @jedi4ever
+# A change outside carnival/booths/ needs a review from one of these code
+# owners before it merges, once "Require review from Code Owners" is on in the
+# Protect main ruleset. Nobody can approve their own pull request, so more
+# than one is listed. Who may open a pull request that changes shared files is
+# a separate rule: MAINTAINERS in scripts/ownership.ts.
+* @jedi4ever @joeholdcroft @bigevilbeard @sjmaple @fernandezbaptiste @chandler767 @pstember
+
+# Booths have no code owner: the ownership check and the auto-merge gate judge
+# them, so a booth request can reach the map with nobody approving it.
+/carnival/booths/
