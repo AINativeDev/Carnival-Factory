@@ -28,6 +28,11 @@ full CI on the current commit of `main`, with a way to retry by hand.
 - While the answer is no, the root stays as published and the run still
   reconciles and publishes the previews. When GitHub can't be asked, the run
   stops and changes nothing.
+- A root is kept only when this workflow put it there. If someone else
+  pushed `gh-pages` last ([ADR 0079](0079-the-deploy-trusts-only-its-own-state.md))
+  and `main` hasn't passed, the run publishes nothing: every run used to
+  replace the root, and a run that leaves it must not publish one it can't
+  vouch for.
 - A run by hand is the retry. It publishes under the same rule: there is no
   way to publish a commit that hasn't passed.
 - The deploy records the commit it published beside the page, and reads the

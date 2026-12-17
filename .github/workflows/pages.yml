@@ -146,7 +146,8 @@ jobs:
       # it whole. If anyone else pushed it last, nothing on it is taken on
       # trust: the previews, the older assets and the copied history are
       # dropped and made again (docs/adr/0079-the-deploy-trusts-only-its-own-state.md).
-      - name: Trust gh-pages only as this workflow left it
+      - id: trust
+        name: Trust gh-pages only as this workflow left it
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -155,6 +156,7 @@ jobs:
           # A lookup that fails stops the deploy here: only a clear answer that
           # someone else pushed may drop what is published.
           verdict=$(node main/scripts/pages-state.ts trust "$head")
+          echo "state=$verdict" >> "$GITHUB_OUTPUT"
           case "$verdict" in
             trusted) ;;
             untrusted)
@@ -171,12 +173,16 @@ jobs:
       # checks only its folder, so only main's run shows the whole map still
       # works. The commit asked about is the one checked out above, which is
       # the one built below. While its run is missing, running or failed, the
-      # root stays as published and the previews are still reconciled.
+      # root stays as published and the previews are still reconciled. That
+      # holds only for a root this workflow put there: on a gh-pages someone
+      # else pushed, the root is theirs and its assets were just dropped, and
+      # only a build of main replaces it. So that run publishes nothing.
       - id: main
         name: Publish main only once full CI passed on it
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          TRUST: ${{ steps.trust.outputs.state }}
         run: |
           sha=$(git -C main rev-parse HEAD)
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
@@ -186,6 +192,10 @@ jobs:
               echo "publish=true" >> "$GITHUB_OUTPUT"
               ;;
             waiting)
+              if [ "$TRUST" != trusted ]; then
+                echo "::error title=Nothing safe to publish::gh-pages changed outside this workflow, and full CI hasn't passed on main at ${sha::7} to rebuild the map from. Nothing was changed or published. Re-run this workflow once CI passes."
+                exit 1
+              fi
               echo "publish=false" >> "$GITHUB_OUTPUT"
               echo "::notice title=The live map waits for CI::Full CI hasn't passed on main at ${sha::7}, so the map stays as published. It publishes when CI passes; re-run this workflow to retry."
               ;;

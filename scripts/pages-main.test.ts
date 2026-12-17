@@ -67,7 +67,9 @@ describe('the deploy of the live map', () => {
     expect(ask).toContain('sha=$(git -C main rev-parse HEAD)');
     expect(ask).toContain('verdict=$(node main/scripts/pages-state.ts publish "$sha")');
     expect(ask).toContain('passed)\n              echo "publish=true" >> "$GITHUB_OUTPUT"');
-    expect(ask).toContain('waiting)\n              echo "publish=false" >> "$GITHUB_OUTPUT"');
+    expect(ask.slice(ask.indexOf('waiting)'), ask.indexOf('*)'))).toContain(
+      'echo "publish=false" >> "$GITHUB_OUTPUT"',
+    );
     // Any other answer stops the run: nothing is published on a guess.
     const otherwise = ask.slice(ask.indexOf('*)'));
     expect(otherwise).toContain('exit 1');
@@ -77,6 +79,22 @@ describe('the deploy of the live map', () => {
     expect(at('name: Publish main only once full CI passed on it')).toBeGreaterThan(
       at('name: Trust gh-pages only as this workflow left it'),
     );
+  });
+
+  it('publishes nothing when main waits and gh-pages isn’t as this workflow left it', () => {
+    // The root left on an untrusted branch is anyone's, and only a build of main replaces it.
+    const trust = step('Trust gh-pages only as this workflow left it');
+    expect(workflow).toContain(
+      '- id: trust\n        name: Trust gh-pages only as this workflow left it',
+    );
+    expect(trust).toContain('echo "state=$verdict" >> "$GITHUB_OUTPUT"');
+    const ask = step('Publish main only once full CI passed on it');
+    expect(ask).toContain('TRUST: ${{ steps.trust.outputs.state }}');
+    const waiting = ask.slice(ask.indexOf('waiting)'), ask.indexOf('*)'));
+    const refuse = waiting.indexOf('if [ "$TRUST" != trusted ]; then');
+    expect(refuse).toBeGreaterThan(-1);
+    expect(waiting.slice(refuse, waiting.indexOf('fi', refuse))).toContain('exit 1');
+    expect(waiting.indexOf('echo "publish=false"')).toBeGreaterThan(waiting.indexOf('fi', refuse));
   });
 
   it('gathers main’s data and builds the root only on that answer', () => {

@@ -22,8 +22,12 @@ the page never calls GitHub.
   succeeded. Only then does it gather main's data and build main into the
   root, and it records that commit in `main-sha.txt` beside the page. While
   that run is missing, running or failed, the root stays as published, a
-  notice says so, and the previews are still reconciled and published. When
-  GitHub can't be asked, the run stops and changes nothing. A run by hand
+  notice says so, and the previews are still reconciled and published. That
+  holds only for a root this workflow put there: when `gh-pages` was last
+  pushed by anyone else and `main` can't be built, the run stops and
+  publishes nothing, since the root left there is theirs and only a build of
+  `main` replaces it. When GitHub can't be asked, the run stops and changes
+  nothing. A run by hand
   retries: it publishes main under the same rule (enforced by:
   scripts/pages-state.test.ts, scripts/pages-main.test.ts).
 - Its steps, from main's own code: read every square's history and the
