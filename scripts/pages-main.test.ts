@@ -43,7 +43,7 @@ describe('the deploy of the live map', () => {
       'issues',
       'workflow_dispatch',
     ]);
-    expect(workflow).toContain('workflows: [CI, Preview build]');
+    expect(workflow).toContain('workflows: [CI, Preview build, Merge policy wake]');
   });
 
   it('lets in CI’s run only as a success of main’s own push or dispatch', () => {

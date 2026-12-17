@@ -127,6 +127,42 @@ describe('the deploy workflow', () => {
     );
   });
 
+  it('asks whether a code owner must approve first, by main’s own code, once the rule passed', () => {
+    const rule = at('node main/scripts/check-booth-ownership.ts');
+    const ask = at('node main/scripts/preview-approval.ts) || continue');
+    const after = at('after=$(gh pr view "$number"');
+    expect(ask).toBeGreaterThan(rule);
+    expect(ask).toBeLessThan(after);
+    const asked = workflow.slice(workflow.lastIndexOf('if [ "$owned" = yes ]; then', ask), after);
+    expect(asked).toContain('PR_NUMBER="$number" HEAD_SHA="$sha"');
+    expect(asked).toContain('publish) ;;');
+    expect(asked).toContain('wait) approved=no ;;');
+    // Any other answer changes nothing, and the next run asks again.
+    expect(asked).toContain('*) continue ;;');
+  });
+
+  it('says a preview waits for a code owner, and downloads nothing for it', () => {
+    const waiting = at('if [ "$approved" = no ]; then');
+    const download = at('gh run download "$run" --name preview');
+    expect(waiting).toBeLessThan(download);
+    const block = workflow.slice(waiting, download);
+    expect(block).toContain('a code owner has to approve it first');
+    expect(block).toContain('continue\n            fi');
+    expect(block).not.toContain('.preview-');
+  });
+
+  it('keeps a preview only with its own record that the approval rule let that commit through', () => {
+    expect(workflow).toContain('[ "$(cat "$dir/.preview-cleared" 2>/dev/null)" = "$sha" ]');
+    expect(at('echo "$sha" > "$dir/.preview-cleared"')).toBeGreaterThan(
+      at('gh run download "$run" --name preview'),
+    );
+  });
+
+  it('runs again when a review changes, so an approval publishes the preview', () => {
+    expect(workflow).toContain('workflows: [CI, Preview build, Merge policy wake]');
+    expect(workflow).toContain("github.event.workflow_run.name == 'Merge policy wake' ||");
+  });
+
   it('touches no checked preview until the rule and both lookups are in', () => {
     const loop = at('[ "$after" = "$sha" ] || continue');
     const remove = workflow.indexOf('rm -rf "$dir"', loop);

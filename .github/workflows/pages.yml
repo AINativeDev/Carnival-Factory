@@ -25,7 +25,7 @@ name: Deploy to GitHub Pages
 # workflows, so the gate dispatches this one when it puts that label on.
 on:
   workflow_run:
-    workflows: [CI, Preview build]
+    workflows: [CI, Preview build, Merge policy wake]
     types: [completed]
   pull_request_target:
     types: [closed, labeled, unlabeled]
@@ -48,6 +48,8 @@ jobs:
     # closed unmerged. Issue events only matter for booth requests, which move
     # a construction site. CI counts only as main's own push or dispatch: a
     # pull request's run, even from a fork's branch called main, is not it.
+    # A review wakes it too, so a code owner's approval publishes a preview
+    # that was waiting for one.
     if: >-
       (github.event_name == 'pull_request_target' &&
        ((github.event.action == 'closed' && !github.event.pull_request.merged) ||
@@ -61,6 +63,7 @@ jobs:
        ((github.event.workflow_run.name == 'CI' &&
          github.event.workflow_run.head_branch == 'main' &&
          github.event.workflow_run.event != 'pull_request') ||
+        github.event.workflow_run.name == 'Merge policy wake' ||
         (github.event.workflow_run.name == 'Preview build' &&
          github.event.workflow_run.pull_requests[0].number)))
     runs-on: ubuntu-latest
@@ -368,6 +371,7 @@ jobs:
             # passed for this very commit: a preview from before that record
             # is checked once more.
             if [ "$(cat "$dir/.preview-sha" 2>/dev/null)" = "$sha" ] &&
+              [ "$(cat "$dir/.preview-cleared" 2>/dev/null)" = "$sha" ] &&
               [ "$(cat "$dir/.preview-owned" 2>/dev/null)" = "$sha" ]; then
               # Already the head's build: just make sure the visible marker
               # exists, for previews placed before it was added.
@@ -402,6 +406,21 @@ jobs:
               grep -q '^::error ' <<<"$verdict" || continue
               owned=no
             fi
+            # A booth's code runs in the sandbox, so its preview needs nobody's
+            # approval. Anything else can change the page or the sandbox
+            # itself, and needs a code owner to merge: its preview waits for
+            # that approval of this commit, as main's own code reads it
+            # (docs/adr/0101-previews-of-shared-code-wait-for-a-code-owner.md).
+            approved=yes
+            if [ "$owned" = yes ]; then
+              answer=$(GITHUB_TOKEN="$GH_TOKEN" GITHUB_REPOSITORY="$GH_REPO" PR_NUMBER="$number" HEAD_SHA="$sha" \
+                node main/scripts/preview-approval.ts) || continue
+              case "$answer" in
+                publish) ;;
+                wait) approved=no ;;
+                *) continue ;;
+              esac
+            fi
             after=$(gh pr view "$number" --json headRefOid --jq .headRefOid) || continue
             [ "$after" = "$sha" ] || continue
             rm -rf "$dir"
@@ -410,6 +429,14 @@ jobs:
               printf '%s\n' '<!doctype html>' '<meta charset="utf-8" />' \
                 '<title>Carnival Factory</title>' '<meta name="robots" content="noindex" />' \
                 '<p>This preview is not published: its pull request has to pass the ownership check first.</p>' \
+                > "$dir/index.html"
+              continue
+            fi
+            if [ "$approved" = no ]; then
+              mkdir -p "$dir"
+              printf '%s\n' '<!doctype html>' '<meta charset="utf-8" />' \
+                '<title>Carnival Factory</title>' '<meta name="robots" content="noindex" />' \
+                '<p>This preview is not published yet: its pull request changes more than a booth, so a code owner has to approve it first.</p>' \
                 > "$dir/index.html"
               continue
             fi
@@ -425,6 +452,7 @@ jobs:
             fi
             echo "$sha" > "$dir/.preview-sha"
             echo "$sha" > "$dir/.preview-owned"
+            echo "$sha" > "$dir/.preview-cleared"
             # The Pages artifact leaves out hidden files, so publish it visibly too.
             echo "$sha" > "$dir/preview-sha.txt"
             placed+=("$number:$sha")

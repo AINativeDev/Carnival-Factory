@@ -10,7 +10,8 @@ the page never calls GitHub.
   builds `dist/` and uploads it, another runs the smoke test and uploads its
   screenshots. Pull requests from forks get no preview.
 - **Deploy to GitHub Pages** runs when CI succeeds on main (its push's run or
-  a dispatched one), on a successful Preview build, a pull request closed
+  a dispatched one), on a successful Preview build, when a review changes
+  (through **Merge policy wake**), a pull request closed
   unmerged or `needs-human` going on or off one, an issue event on a
   `booth-request` issue, and by hand. It no longer runs on the push itself. It
   skips with a note when Pages is off. Its first job appears as **Pages
@@ -84,6 +85,22 @@ the page never calls GitHub.
   or a check that fails changes nothing, and the next run tries again
   (enforced by:
   scripts/pages-workflow.test.ts).
+- A preview of anything but booths waits for a code owner
+  ([ADR 0101](../adr/0101-previews-of-shared-code-wait-for-a-code-owner.md)).
+  A pull request whose every changed file is under `carnival/booths/`, a
+  renamed file at both its paths, gets its preview with nobody approving: a
+  booth's code runs in the sandbox, and the booth merges the same way. Any
+  other pull request can change the page or the sandbox itself, and needs a
+  code owner's approval to merge, so its preview is published only once a
+  code owner on `main`'s `CODEOWNERS` default line, other than its author,
+  approved the commit it shows. Until then its address says the preview
+  waits for a code owner. A pull request with more files than GitHub lists
+  waits too. The deploy asks after the ownership rule passes and before it
+  reads the head again; a lookup that fails changes nothing. A preview is
+  kept only with the deploy's own record that this rule let its commit
+  through, so one placed before the rule is asked about once more (enforced
+  by: scripts/preview-approval.ts, scripts/preview-approval.test.ts,
+  scripts/pages-workflow.test.ts).
 - The workflows hold their tokens close
   ([ADR 0078](../adr/0078-workflows-hold-their-tokens-close.md)): every
   checkout keeps the token out of `.git/config` (`persist-credentials: false`),
@@ -114,7 +131,7 @@ the page never calls GitHub.
 ## Where it lives
 
 `.github/workflows/pages.yml`, `.github/workflows/preview-build.yml`,
-`scripts/pages-state.ts`, `vite.config.ts`, `scripts/write-square-history.ts`, `scripts/write-pending.ts`,
+`scripts/pages-state.ts`, `scripts/preview-approval.ts`, `vite.config.ts`, `scripts/write-square-history.ts`, `scripts/write-pending.ts`,
 `scripts/download-avatars.ts`, `scripts/season-data.ts`,
 `scripts/share-pages.ts`, `src/updates.ts`.
 
@@ -122,6 +139,7 @@ the page never calls GitHub.
 
 `scripts/share-pages.test.ts`, `scripts/avatars.test.ts`,
 `src/updates.test.ts`, `scripts/square-history.test.ts`,
-`scripts/pages-state.test.ts`, `scripts/pages-workflow.test.ts`,
+`scripts/pages-state.test.ts`, `scripts/preview-approval.test.ts`,
+`scripts/pages-workflow.test.ts`,
 `scripts/pages-main.test.ts` and `scripts/deploy-history.test.ts` (the deploy
 workflow's wiring). The Preview build has no automated test.

@@ -310,6 +310,8 @@ scripts/
   main-broken.ts            the issue the main guard files when CI fails on main
   pages-state.ts            what the deploy may trust of the gh-pages branch it builds on,
                             and whether full CI passed on the commit of main it publishes
+  preview-approval.ts       whether a pull request's preview may be published: a booth's
+                            at once, anything else once a code owner approved it
   request-progress.ts       the one comment that tells a requester how far their request is
   write-pending.ts          reads the accepted booth requests from the GitHub API and
                             writes pending.json before the deploy's build (previews have none)

@@ -146,3 +146,4 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0098](0098-squares-in-view-always-run.md) | Squares in view always run | Accepted |
 | [0099](0099-github-enforces-the-merge-decision.md) | GitHub enforces the merge decision, through one status | Proposed |
 | [0100](0100-the-map-publishes-after-full-ci.md) | The live map publishes after full CI passes on main | Proposed |
+| [0101](0101-previews-of-shared-code-wait-for-a-code-owner.md) | Previews of shared code wait for a code owner | Proposed |
