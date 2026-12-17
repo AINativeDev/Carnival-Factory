@@ -191,6 +191,11 @@ they agree on, and the factory builds the accepted ones.
   counts, by the time signed with it. The votes' branches are deleted once the request
   is settled (enforced by: scripts/assessment-vote.test.ts,
   scripts/assessment-vote-sound.test.ts, scripts/assessment-settle.test.ts).
+- An accepted request's reply ends with a hidden line holding the fingerprint
+  of the request it accepted, so the [merge policy](merge-policy.md) can tell
+  a request that changed afterwards (enforced by:
+  scripts/assessment-consensus.ts, scripts/assessment-consensus.test.ts,
+  scripts/assessment-request.test.ts).
 - The reply on a request is the workflow's own words. An accepted request's
   reply holds nothing an assessor wrote; a question or a decline holds the
   first listed assessor's few words, length-capped and made plain text with
