@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HttpFailure, scriptedGitHub, type Routes } from './merge-gate-fake-github.ts';
 import { SHA } from './merge-gate-world.ts';
 import { defaultOwners } from './merge-policy-approval.ts';
-import { approval, passingBooth, pull, REPOSITORY } from './merge-policy-world.ts';
+import { approval, passingBooth, pull, REPOSITORY } from './test-support/merge-policy-world.ts';
 
 const API = 'https://api.github.test';
 const [maintainer = '', other = ''] = defaultOwners(

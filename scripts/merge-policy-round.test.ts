@@ -17,7 +17,7 @@ import {
   runsOf,
   statusOf,
   STATUSES,
-} from './merge-policy-world.ts';
+} from './test-support/merge-policy-world.ts';
 
 const PASSED = {
   context: 'carnival/merge-policy',

@@ -7,15 +7,19 @@
 import type { CheckState } from './booth-gate.ts';
 import { get, type GitHub } from './merge-gate-github.ts';
 
-/** Each required check and the workflow file whose job of that name it is. */
-export const REQUIRED_JOBS: Readonly<Record<string, readonly string[]>> = {
+/**
+ * Each required check and the workflow file whose job of that name it is. A
+ * function, so the list is read each time it is asked for.
+ */
+export const requiredJobs = (): Readonly<Record<string, readonly string[]>> => ({
   'ci.yml': ['check'],
   'booth-ownership.yml': ['ownership'],
   'preview-build.yml': ['build', 'smoke'],
-};
+});
 
-/** The events a workflow runs on for a pull request: a push's or a dispatch's run checks a branch. */
-const FOR_A_PULL_REQUEST = new Set(['pull_request', 'pull_request_target']);
+/** Whether a workflow ran on `event` for a pull request: a push's or a dispatch's run checks a branch. */
+const forAPullRequest = (event: string) =>
+  event === 'pull_request' || event === 'pull_request_target';
 
 interface Run {
   id: number;
@@ -44,13 +48,13 @@ export async function workflowChecks(
   sha: string,
 ): Promise<Record<string, CheckState>> {
   const states: Record<string, CheckState> = {};
-  for (const [workflow, jobs] of Object.entries(REQUIRED_JOBS)) {
+  for (const [workflow, jobs] of Object.entries(requiredJobs())) {
     const { workflow_runs } = await get<{ workflow_runs: Run[] }>(
       github,
       `actions/workflows/${workflow}/runs?head_sha=${sha}&per_page=100`,
     );
     const newestFirst = workflow_runs
-      .filter((run) => FOR_A_PULL_REQUEST.has(run.event))
+      .filter((run) => forAPullRequest(run.event))
       .sort((a, b) => b.id - a.id);
     const waiting = new Set(jobs);
     for (const run of newestFirst) {

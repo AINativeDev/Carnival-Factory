@@ -5,7 +5,14 @@
 import { describe, expect, it } from 'vitest';
 import { HttpFailure } from './merge-gate-fake-github.ts';
 import { SHA } from './merge-gate-world.ts';
-import { approval, passingBooth, pull, request, runRound, statusOf } from './merge-policy-world.ts';
+import {
+  approval,
+  passingBooth,
+  pull,
+  request,
+  runRound,
+  statusOf,
+} from './test-support/merge-policy-world.ts';
 
 const PASSED = {
   context: 'carnival/merge-policy',

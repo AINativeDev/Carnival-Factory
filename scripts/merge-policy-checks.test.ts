@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { scriptedGitHub, type Routes } from './merge-gate-fake-github.ts';
-import { REQUIRED_JOBS, workflowChecks } from './merge-policy-checks.ts';
+import { requiredJobs, workflowChecks } from './merge-policy-checks.ts';
 
 const SHA = 'a'.repeat(40);
 const runs = (workflow: string) => `GET actions/workflows/${workflow}/runs?head_sha=${SHA}`;
@@ -27,7 +27,7 @@ const read = async (change: Routes = {}) => {
 
 describe('workflowChecks', () => {
   it('requires each check from the workflow that owns it', () => {
-    expect(REQUIRED_JOBS).toEqual({
+    expect(requiredJobs()).toEqual({
       'ci.yml': ['check'],
       'booth-ownership.yml': ['ownership'],
       'preview-build.yml': ['build', 'smoke'],

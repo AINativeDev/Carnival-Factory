@@ -107,5 +107,5 @@ and posts the status. `.github/workflows/merge-policy.yml` and
 (the code owners), `scripts/merge-policy-checks.test.ts` (the required checks),
 `scripts/merge-policy-round.test.ts` and `scripts/merge-policy-others.test.ts`
 (a round, end to end against the scripted GitHub of
-`scripts/merge-policy-world.ts`), `scripts/report-merge-policy.test.ts` (the
+`scripts/test-support/merge-policy-world.ts`), `scripts/report-merge-policy.test.ts` (the
 runner) and `scripts/merge-policy-workflow.test.ts` (the workflows).

@@ -6,11 +6,11 @@
  * A test changes one route, then runs a round against it.
  */
 import { expect, vi } from 'vitest';
-import { DECISION_MARKER } from './assessment-consensus.ts';
-import { requestFingerprint, requestIssue, type ApiIssue } from './assessment-request.ts';
-import { scriptedGitHub, type Routes } from './merge-gate-fake-github.ts';
-import { boothPull, boothRequest, mergeableBooth, SHA } from './merge-gate-world.ts';
-import { reportMergePolicy } from './merge-policy-round.ts';
+import { DECISION_MARKER } from '../assessment-consensus.ts';
+import { requestFingerprint, requestIssue, type ApiIssue } from '../assessment-request.ts';
+import { scriptedGitHub, type Routes } from '../merge-gate-fake-github.ts';
+import { boothPull, boothRequest, mergeableBooth, SHA } from '../merge-gate-world.ts';
+import { reportMergePolicy } from '../merge-policy-round.ts';
 
 export const REPOSITORY = 'elves/carnival';
 /** CODEOWNERS' default line in this world: the maintainer and two more. */
