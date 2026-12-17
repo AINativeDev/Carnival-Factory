@@ -5,7 +5,7 @@
  * the head commit, who accepted the request, and a branch level with main.
  * A test changes one route, then runs a round against it.
  */
-import { vi } from 'vitest';
+import { expect, vi } from 'vitest';
 import { DECISION_MARKER } from './assessment-consensus.ts';
 import { requestFingerprint, requestIssue, type ApiIssue } from './assessment-request.ts';
 import { scriptedGitHub, type Routes } from './merge-gate-fake-github.ts';
@@ -101,9 +101,11 @@ export async function runRound(routes: Routes, { dryRun = false } = {}) {
 export async function statusOf(routes: Routes) {
   const run = await runRound(routes);
   const writes = run.writes();
-  const write = writes.at(0);
-  if (writes.length > 1) throw new Error('The round wrote more than one thing');
-  if (write && (write.method !== 'POST' || write.path !== `statuses/${SHA}`))
-    throw new Error(`The round wrote ${write.method} ${write.path}`);
-  return write?.body as { context: string; state: string; description: string } | undefined;
+  // Whatever a round decides, a status on the head commit is all it may write, and once.
+  const elsewhere = writes
+    .map(({ method, path }) => `${method} ${path}`)
+    .filter((write) => write !== `POST statuses/${SHA}`);
+  expect(elsewhere).toEqual([]);
+  expect(writes.length).toBeLessThanOrEqual(1);
+  return writes.at(0)?.body as { context: string; state: string; description: string } | undefined;
 }
