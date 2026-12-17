@@ -11,9 +11,11 @@ Some of the rules live in the repository's settings, not its code:
 - A ruleset, **Protect main**, requires a pull request and the **check** (from
   **CI**) and **ownership** (from **Booth ownership**) status checks, and blocks
   force pushes and deleting `main`. It requires no approvals for now, so a
-  maintainer can merge a green pull request straight away. To require one, set
-  the ruleset's required approvals to 1 and turn on **Require review from Code
-  Owners**.
+  maintainer can merge a green pull request straight away. To require a review
+  of every change outside `carnival/booths/`, turn on **Require review from
+  Code Owners** and leave the required approvals at 0:
+  [`.github/CODEOWNERS`](.github/CODEOWNERS) lists who may approve, and gives
+  booths no owner, so a booth still merges on its own.
 - **Settings → Actions → General** requires approval for workflows from all
   outside contributors, not only first-time ones, and the workflow token is
   read-only by default.
@@ -58,6 +60,11 @@ To add a maintainer, find their numeric GitHub user id
 `MAINTAINERS` in `scripts/ownership.ts` with that id, and add the id to each
 `event.sender.id` list in `tessl.json`. Maintainers are checked by id, because
 a login can be renamed and taken by someone else.
+
+A code owner is not a maintainer. The people on `.github/CODEOWNERS`' first
+line may approve a change to shared files, and that is all: they can't open
+one themselves, and they don't steer the factory. Adding one needs write
+access to the repository and their login on that line.
 
 To let the factory build a participant's issue that changes more than their
 booth, such as the map's scenery, add `tessl` to it yourself: the **Booth

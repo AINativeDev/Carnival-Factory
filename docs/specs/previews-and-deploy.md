@@ -12,7 +12,8 @@ the page never calls GitHub.
 - **Deploy to GitHub Pages** runs on a push to main, a successful Preview
   build, a pull request closed unmerged or `needs-human` going on or off one,
   an issue event on a `booth-request` issue, and by hand. It
-  skips with a note when Pages is off.
+  skips with a note when Pages is off. Its first job appears as **Pages
+  availability**, leaving the required `check` name to CI.
 - Its steps, from main's own code: read every square's history and the
   factory's numbers, afresh only on a push or a publish by hand or by the gate
   after its merge, and otherwise reused from the `square-history.json` the
