@@ -14,7 +14,7 @@ import { reportMergePolicy } from '../merge-policy-round.ts';
 
 export const REPOSITORY = 'elves/carnival';
 /** CODEOWNERS' default line in this world: the maintainer and two more. */
-export const OWNERS = ['jedi4ever', 'joe', 'stuart'];
+const OWNERS = ['jedi4ever', 'joe', 'stuart'];
 export const ACTIONS = 41898282;
 export const MAINTAINER = 70908;
 const HOLLY = 7;
