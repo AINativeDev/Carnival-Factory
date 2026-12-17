@@ -16,6 +16,13 @@ Some of the rules live in the repository's settings, not its code:
   Code Owners** and leave the required approvals at 0:
   [`.github/CODEOWNERS`](.github/CODEOWNERS) lists who may approve, and gives
   booths no owner, so a booth still merges on its own.
+- The **Merge policy** workflow reports a third status, `carnival/merge-policy`,
+  on every pull request ([spec](docs/specs/merge-policy.md),
+  [ADR 0099](docs/adr/0099-github-enforces-the-merge-decision.md)). It is not
+  required yet. To require it, add `carnival/merge-policy` to the ruleset's
+  status checks, with **GitHub Actions** as its source. From then on, if the
+  reporter breaks, nothing can merge, its own fix included: take the status
+  off the ruleset, merge the fix, see it report again, and put it back.
 - **Settings → Actions → General** requires approval for workflows from all
   outside contributors, not only first-time ones, and the workflow token is
   read-only by default.
