@@ -34,8 +34,8 @@ function jobsOf(text: string): { job: string; body: string }[] {
  * workflow's, and a job without one inherits them, so write access set above
  * the jobs counts for every job that doesn't narrow it.
  */
-function writingJobs(): { where: string; body: string }[] {
-  return workflows.flatMap(({ name, text }) => {
+function writingJobs(among = workflows): { where: string; body: string }[] {
+  return among.flatMap(({ name, text }) => {
     const [above = ''] = text.split(/^jobs:\n/m);
     const inherited = /: write\b/.test(above);
     return jobsOf(text)
@@ -121,6 +121,25 @@ describe('the workflows', () => {
       expect(body, where).toContain('package-manager-cache: false');
       expect(body, where).not.toMatch(/^ +cache:/m);
     }
+  });
+
+  it('read a job’s write access from its own permissions first, and its workflow’s otherwise', () => {
+    const jobs = [
+      '  inherits:\n    runs-on: ubuntu-latest',
+      '  narrows:\n    permissions:\n      contents: read',
+      '  drops:\n    permissions: {}',
+      '  widens:\n    permissions:\n      issues: write',
+    ].join('\n');
+    const writing = {
+      name: 'writing.yml',
+      text: `permissions:\n  contents: write\njobs:\n${jobs}`,
+    };
+    const reading = { name: 'reading.yml', text: `permissions:\n  contents: read\njobs:\n${jobs}` };
+    expect(writingJobs([writing, reading]).map(({ where }) => where)).toEqual([
+      'writing.yml inherits',
+      'writing.yml widens',
+      'reading.yml widens',
+    ]);
   });
 
   it('run no install scripts in a job that may write to the repository', () => {
