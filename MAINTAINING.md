@@ -62,9 +62,13 @@ To add a maintainer, find their numeric GitHub user id
 a login can be renamed and taken by someone else.
 
 A code owner is not a maintainer. The people on `.github/CODEOWNERS`' first
-line may approve a change to shared files, and that is all: they can't open
-one themselves, and they don't steer the factory. Adding one needs write
-access to the repository and their login on that line.
+line may approve a change to shared files. That gives them none of a
+maintainer's standing with the factory: the **Booth ownership** check still
+fails a pull request of theirs that changes shared files, and the factory
+doesn't act on their labels or comments. It is no limit on what GitHub lets
+them do, though. A code owner needs write access to the repository, and write
+access can push branches and merge any pull request that meets the ruleset, so
+list only people you'd trust with both.
 
 To let the factory build a participant's issue that changes more than their
 booth, such as the map's scenery, add `tessl` to it yourself: the **Booth
