@@ -44,12 +44,19 @@ export const labelled = (by: number | null) => ({
   actor: by === null ? null : { id: by },
 });
 
-/** A code owner's review of `sha`. */
-export const approval = (login: string, state = 'APPROVED', sha = SHA) => ({
-  user: { login },
-  state,
-  commit_id: sha,
-  body: '',
+/** A code owner's review of `sha`, given at `submitted_at`. */
+export const approval = (
+  login: string,
+  state = 'APPROVED',
+  sha = SHA,
+  submitted_at = '2026-12-01T11:30:00Z',
+) => ({ user: { login }, state, commit_id: sha, body: '', submitted_at });
+
+/** `needs-human` going onto a pull request at `created_at`. */
+export const held = (created_at: string) => ({
+  event: 'labeled',
+  label: { name: 'needs-human' },
+  created_at,
 });
 
 const passed = (...names: string[]) => ({

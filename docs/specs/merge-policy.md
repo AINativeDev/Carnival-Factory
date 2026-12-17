@@ -44,7 +44,12 @@ scripts/merge-policy.test.ts):
    (approve, request changes, or a dismissal) must be an approval of exactly
    the head commit. A team on that line counts for nobody. This holds for any
    pull request, a held booth included: the code owner is the person a hold
-   waits for (enforced by: scripts/merge-policy-approval.ts,
+   waits for. On a pull request that carries `needs-human`, only an approval
+   given after the label last went on counts, so a hold put on an approved
+   pull request holds it until a code owner approves again or the label comes
+   off; a hold with no record of when it went on outlasts every approval
+   (enforced by: scripts/merge-policy-facts.ts,
+   scripts/merge-policy-others.test.ts, scripts/merge-policy-approval.ts,
    scripts/merge-policy-approval.test.ts).
 2. **Pending**, waiting for a code owner, for any other pull request that is
    not the factory's for a booth request: one by `tessl-app[bot]` from a
@@ -57,9 +62,10 @@ scripts/merge-policy.test.ts):
    - Each required check comes from the workflow that owns it, by file:
      `check` from `ci.yml`, `ownership` from `booth-ownership.yml`, `build`
      and `smoke` from `preview-build.yml`. It is the job of that name in the
-     newest run of that workflow for a pull request on the head commit in
-     which the job ran, at the run's latest attempt. A skipped job says
-     nothing, and neither does a job of that name anywhere else (enforced by:
+     newest run of that workflow for a pull request on the head commit, at
+     the run's latest attempt, and in no older run. A job that run skipped or
+     never had counts as not passed yet: it inherits no earlier run's pass.
+     A job of that name anywhere else says nothing (enforced by:
      scripts/merge-policy-checks.ts, scripts/merge-policy-checks.test.ts).
    - The request must have been accepted as it reads now, going by whoever
      last added `tessl`, by numeric id. A maintainer's own label accepts it.

@@ -74,30 +74,38 @@ describe('workflowChecks', () => {
     });
   });
 
-  it('goes by the newest run in which the job ran, however GitHub orders them', async () => {
-    const { states } = await read({
+  it('goes by the newest run for the pull request, however GitHub orders them, and reads no older one', async () => {
+    const { states, requests } = await read({
       [runs('ci.yml')]: { workflow_runs: [run(4), run(9), run(6)] },
       [jobs(9)]: { jobs: [job('check', 'failure')] },
       [jobs(6)]: { jobs: [job('check')] },
       [jobs(4)]: { jobs: [job('check')] },
     });
     expect(states.check).toBe('failure');
+    const read9 = 'actions/runs/9/jobs?filter=latest&per_page=100';
+    expect(
+      requests.map(({ path }) => path).filter((path) => path.startsWith('actions/runs/')),
+    ).toEqual([
+      read9,
+      'actions/runs/2/jobs?filter=latest&per_page=100',
+      'actions/runs/3/jobs?filter=latest&per_page=100',
+    ]);
   });
 
-  it('looks past a run that skipped the job, to the newest one that ran it', async () => {
+  it('lets a job the newest run skipped, or never had, inherit no older run’s pass', async () => {
     const { states, requests } = await read({
-      [runs('preview-build.yml')]: { workflow_runs: [run(8), run(7), run(5)] },
-      [jobs(8)]: { jobs: [job('build'), job('smoke', 'skipped')] },
-      [jobs(7)]: { jobs: [job('build', 'failure'), job('smoke', 'failure')] },
-      [jobs(5)]: { jobs: [job('smoke')] },
+      [runs('preview-build.yml')]: { workflow_runs: [run(7), run(8), run(5)] },
+      [jobs(8)]: { jobs: [job('build', 'skipped')] },
+      [jobs(7)]: { jobs: [job('build'), job('smoke')] },
+      [jobs(5)]: { jobs: [job('build'), job('smoke')] },
     });
-    expect(states).toMatchObject({ build: 'success', smoke: 'failure' });
-    expect(requests.map(({ path }) => path)).not.toContain(
-      'actions/runs/5/jobs?filter=latest&per_page=100',
-    );
+    expect(states).toEqual({ check: 'success', ownership: 'success' });
+    const asked = requests.map(({ path }) => path);
+    expect(asked).not.toContain('actions/runs/7/jobs?filter=latest&per_page=100');
+    expect(asked).not.toContain('actions/runs/5/jobs?filter=latest&per_page=100');
   });
 
-  it('leaves out a check that was only ever skipped, or whose workflow never ran', async () => {
+  it('leaves out a check its only run skipped, or whose workflow never ran', async () => {
     const { states } = await read({
       [jobs(3)]: { jobs: [job('build'), job('smoke', 'skipped')] },
       [runs('booth-ownership.yml')]: { workflow_runs: [] },

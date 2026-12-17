@@ -37,7 +37,10 @@ them.
   commit of its base, so its checks ran on what a merge would make.
 - A code owner's approval of the head commit passes any pull request, a held
   booth included. Without that, a booth the gate holds could never merge once
-  the status is required.
+  the status is required. The approval has to come after the hold:
+  `needs-human` put on an approved pull request holds it again.
+- A required check counts only from the newest run of its workflow on the
+  head commit. A job that run skipped inherits no older run's pass.
 - A status belongs to a commit, so pull requests that share a head commit
   share one status: the strictest of theirs. Whichever was read last would
   otherwise speak for all of them.

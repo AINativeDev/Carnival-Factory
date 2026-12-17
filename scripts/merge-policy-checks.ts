@@ -40,8 +40,10 @@ function stateOf(job: Job | undefined): CheckState | undefined {
 
 /**
  * Each required check's state on `sha`: from the newest run of its workflow
- * for a pull request in which that job ran, at that run's latest attempt. A
- * check with no such run is left out, which the gate reads as not passed yet.
+ * for a pull request, at that run's latest attempt, and from no older run. A
+ * job that run skipped or never had is left out, as is a check whose workflow
+ * never ran, which the gate reads as not passed yet: a skip inherits no
+ * earlier pass.
  */
 export async function workflowChecks(
   github: GitHub,
@@ -53,23 +55,18 @@ export async function workflowChecks(
       github,
       `actions/workflows/${workflow}/runs?head_sha=${sha}&per_page=100`,
     );
-    const newestFirst = workflow_runs
+    const newest = workflow_runs
       .filter((run) => forAPullRequest(run.event))
-      .sort((a, b) => b.id - a.id);
-    const waiting = new Set(jobs);
-    for (const run of newestFirst) {
-      // Stryker disable next-line ConditionalExpression: reading older runs once every job is found changes no state.
-      if (waiting.size === 0) break;
-      const attempt = await get<{ jobs: Job[] }>(
-        github,
-        `actions/runs/${String(run.id)}/jobs?filter=latest&per_page=100`,
-      );
-      for (const name of [...waiting]) {
-        const state = stateOf(attempt.jobs.find((job) => job.name === name));
-        if (state === undefined) continue;
-        states[name] = state;
-        waiting.delete(name);
-      }
+      .sort((a, b) => b.id - a.id)
+      .at(0);
+    if (!newest) continue;
+    const attempt = await get<{ jobs: Job[] }>(
+      github,
+      `actions/runs/${String(newest.id)}/jobs?filter=latest&per_page=100`,
+    );
+    for (const name of jobs) {
+      const state = stateOf(attempt.jobs.find((job) => job.name === name));
+      if (state !== undefined) states[name] = state;
     }
   }
   return states;

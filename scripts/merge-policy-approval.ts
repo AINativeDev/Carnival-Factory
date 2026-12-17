@@ -28,6 +28,7 @@ export interface Review {
   user: { login: string } | null;
   state: string;
   commit_id: string;
+  submitted_at?: string | undefined;
 }
 
 /** The review states that say where a reviewer stands; a plain comment leaves it as it was. */
@@ -37,12 +38,20 @@ const STANDS = new Set(['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED']);
  * The code owners whose approval counts for `sha`, in CODEOWNERS' order: each
  * one's latest stand is an approval, of that commit and no earlier one, and
  * they did not open the pull request. `reviews` come oldest first, as GitHub
- * lists them.
+ * lists them. On a pull request held with `needs-human` since `heldSince`,
+ * only an approval given after that counts: a hold put on an approved pull
+ * request holds it until a code owner approves again or the hold comes off.
  */
 export function independentApprovers(
   reviews: readonly Review[],
-  { owners, author, sha }: { owners: readonly string[]; author: string; sha: string },
+  options: {
+    owners: readonly string[];
+    author: string;
+    sha: string;
+    heldSince: string | undefined;
+  },
 ): string[] {
+  const { owners, author, sha, heldSince } = options;
   const stands = new Map<string, Review>();
   for (const review of reviews) {
     const login = review.user?.login.toLowerCase();
@@ -50,6 +59,8 @@ export function independentApprovers(
   }
   return owners.filter((owner) => {
     const stand = stands.get(owner);
-    return owner !== author.toLowerCase() && stand?.state === 'APPROVED' && stand.commit_id === sha;
+    if (owner === author.toLowerCase() || stand?.state !== 'APPROVED') return false;
+    if (heldSince !== undefined && !((stand.submitted_at ?? '') > heldSince)) return false;
+    return stand.commit_id === sha;
   });
 }

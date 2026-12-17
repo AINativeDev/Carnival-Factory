@@ -12,7 +12,7 @@ const review = (login: string | null, state: string, commit_id = SHA): Review =>
   commit_id,
 });
 const approvers = (reviews: Review[], author = 'patrick') =>
-  independentApprovers(reviews, { owners: OWNERS, author, sha: SHA });
+  independentApprovers(reviews, { owners: OWNERS, author, sha: SHA, heldSince: undefined });
 
 describe('defaultOwners', () => {
   it('reads the people on the line for everything, in lower case and in order', () => {
@@ -73,5 +73,21 @@ describe('independentApprovers', () => {
   it('keeps an approval through the owner’s later plain comment', () => {
     expect(approvers([review('joe', 'APPROVED'), review('joe', 'COMMENTED')])).toEqual(['joe']);
     expect(approvers([review('joe', 'COMMENTED')])).toEqual([]);
+  });
+
+  it('counts, on a held pull request, only an approval given after the hold went on', () => {
+    const at = (submitted_at?: string): Review[] => [
+      { ...review('joe', 'APPROVED'), submitted_at },
+    ];
+    const held = (reviews: Review[], heldSince?: string) =>
+      independentApprovers(reviews, { owners: OWNERS, author: 'patrick', sha: SHA, heldSince });
+    const hold = '2026-12-01T12:00:00Z';
+    expect(held(at('2026-12-01T12:00:01Z'), hold)).toEqual(['joe']);
+    expect(held(at('2026-12-01T11:59:59Z'), hold)).toEqual([]);
+    expect(held(at(hold), hold)).toEqual([]);
+    expect(held(at(), hold)).toEqual([]);
+    // Not held: when it was approved doesn't matter.
+    expect(held(at('2026-12-01T11:59:59Z'))).toEqual(['joe']);
+    expect(held(at())).toEqual(['joe']);
   });
 });

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { SHA } from './merge-gate-world.ts';
 import {
   approval,
+  held,
   passingBooth,
   pull,
   request,
@@ -72,16 +73,58 @@ describe('a pull request that isn’t the factory’s booth', () => {
     expect(await statusOf(only(unlinked))).toEqual(NEEDS_OWNER);
   });
 
-  it('lets a code owner’s approval pass a held booth, without gating it again', async () => {
-    const run = await runRound(
-      withRoutes({
-        'GET pulls?state=open': [pull({ labels: [{ name: 'needs-human' }] })],
-        'GET pulls/7/reviews': [approval('stuart')],
-      }),
-    );
+  const HELD = [{ name: 'needs-human' }];
+  const HOLD = '2026-12-01T11:45:00Z';
+  const heldBooth = (reviewedAt: string, events: object[] = [held(HOLD)]) =>
+    withRoutes({
+      'GET pulls?state=open': [pull({ labels: HELD })],
+      'GET pulls/7/reviews': [approval('stuart', 'APPROVED', SHA, reviewedAt)],
+      'GET issues/7/events': events,
+    });
+
+  it('lets a code owner’s approval after the hold pass a held booth, without gating it again', async () => {
+    const run = await runRound(heldBooth('2026-12-01T11:50:00Z'));
     expect(run.writes().map(({ body }) => body)).toEqual([
       { ...PASSED, description: 'Approved at this commit by code owner stuart' },
     ]);
     expect(run.requests.map(({ path }) => path)).not.toContain('issues/5');
+  });
+
+  it('holds a booth again when needs-human goes on after the approval', async () => {
+    const failed = {
+      ...PASSED,
+      state: 'failure',
+      description: 'Held for a maintainer: No one has asked to hold it',
+    };
+    expect(await statusOf(heldBooth('2026-12-01T11:40:00Z'))).toEqual(failed);
+    // Held again later: only the last time the label went on counts.
+    const twice = [held('2026-12-01T11:35:00Z'), held(HOLD)];
+    expect(await statusOf(heldBooth('2026-12-01T11:40:00Z', twice))).toEqual(failed);
+    // The label with no record of when it went on outlasts any approval.
+    const other = {
+      event: 'labeled',
+      label: { name: 'tessl' },
+      created_at: '2026-12-01T10:00:00Z',
+    };
+    const off = { ...held('2026-12-01T10:00:00Z'), event: 'unlabeled' };
+    expect(await statusOf(heldBooth('2026-12-01T11:50:00Z', [other, off]))).toEqual(failed);
+  });
+
+  it('holds any other pull request the same way, and reads no events for one that isn’t held', async () => {
+    const mine = { ...person, labels: HELD };
+    const routes = (reviewedAt: string) =>
+      only(mine, {
+        'GET pulls/7/reviews': [approval('joe', 'APPROVED', SHA, reviewedAt)],
+        'GET issues/7/events': [held(HOLD)],
+      });
+    expect(await statusOf(routes('2026-12-01T11:40:00Z'))).toEqual(NEEDS_OWNER);
+    expect(await statusOf(routes('2026-12-01T11:50:00Z'))).toEqual({
+      ...PASSED,
+      description: 'Approved at this commit by code owner joe',
+    });
+    const free = await runRound(only(person, { 'GET pulls/7/reviews': [approval('joe')] }));
+    expect(free.requests.map(({ path }) => path)).not.toContain(
+      'issues/7/events?per_page=100&page=1',
+    );
   });
 });
