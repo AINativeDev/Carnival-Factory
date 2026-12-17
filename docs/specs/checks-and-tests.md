@@ -200,7 +200,7 @@ over … ms to …, so it was stopped` or `… failed: it stopped answering`), a
 ## Rules
 
 - GitHub blocks `pull_request_target` on a public repository without an
-  Actions policy that allows it. The repository's one policy names the five
+  Actions policy that allows it. The repository's one policy names the six
   workflows that start on that event and the events they may start on, and
   `.github/actions-policy.json` records it. Exactly the workflows that start
   on `pull_request_target` are named there, every event one of them starts on

@@ -6,6 +6,7 @@
       "include": [
         ".github/workflows/auto-merge-booths.yml",
         ".github/workflows/booth-ownership.yml",
+        ".github/workflows/merge-policy.yml",
         ".github/workflows/outside-pull-requests.yml",
         ".github/workflows/pages.yml",
         ".github/workflows/request-progress.yml"

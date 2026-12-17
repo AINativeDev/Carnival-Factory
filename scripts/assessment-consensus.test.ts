@@ -77,13 +77,13 @@ describe('decisionReply', () => {
     expect(
       decisionReply(vote('claude', { what: 'ignored', reason: 'ignored' }), 'Holly', SITE),
     ).toBe(
-      `${DECISION_MARKER}\nThanks. This fits your booth, \`carnival/booths/holly/\`, so the factory is building it now. It'll open a pull request and link it here, where you can follow each check. [How your request is built](${GUIDE}) explains every step.`,
+      `${DECISION_MARKER}\nThanks. This fits your booth, \`carnival/booths/holly/\`, so the factory is building it now. It'll open a pull request and link it here, where you can follow each check. [How your request is built](${GUIDE}) explains every step.\n<!-- accepted:${REQUEST} -->`,
     );
   });
 
   it('accepts a level, and says a maintainer merges it', () => {
     expect(decisionReply(vote('claude', { kind: 'level' }), 'holly', SITE)).toBe(
-      `${DECISION_MARKER}\nThanks. This fits your level, \`carnival/levels/holly/\`, so the factory is building it now. It'll open a pull request and link it here, where you can follow each check. A maintainer merges a level once its checks pass. [How your request is built](${GUIDE}) explains every step.`,
+      `${DECISION_MARKER}\nThanks. This fits your level, \`carnival/levels/holly/\`, so the factory is building it now. It'll open a pull request and link it here, where you can follow each check. A maintainer merges a level once its checks pass. [How your request is built](${GUIDE}) explains every step.\n<!-- accepted:${REQUEST} -->`,
     );
   });
 

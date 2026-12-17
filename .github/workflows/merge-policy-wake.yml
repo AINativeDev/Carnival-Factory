@@ -1,0 +1,19 @@
+name: Merge policy wake
+
+# A review changes what the merge policy says, but GitHub runs a review's
+# workflow from the pull request's own copy of it, which nothing may trust.
+# So this one does nothing and may do nothing: it has no permissions. Its
+# finishing starts merge-policy.yml, which runs main's own code
+# (docs/specs/merge-policy.md).
+on:
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+
+permissions: {}
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "A review changed. The merge policy reports next."

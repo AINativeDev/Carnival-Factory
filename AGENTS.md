@@ -286,6 +286,12 @@ scripts/
                             (plain functions)
   assessment-apply.ts       the Assessment workflow's command: settles every request
                             with votes waiting
+  merge-policy.ts           what the carnival/merge-policy status says about a pull
+                            request (plain functions); merge-policy-facts.ts,
+                            merge-policy-approval.ts and merge-policy-checks.ts gather
+                            what it decides on
+  report-merge-policy.ts    the Merge policy workflow's command: posts that status on
+                            every open pull request
   square-size.ts            the size budget for every square
   share-pages.ts            the link-preview page the build writes for every square,
                             and for the factory's numbers

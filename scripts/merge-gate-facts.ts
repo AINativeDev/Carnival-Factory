@@ -18,9 +18,9 @@ import {
   type Pull,
   type User,
 } from './merge-gate-github.ts';
+import { FACTORY } from './merge-gate-requests.ts';
 import { checkSquareCode, spotFileProblems } from './square-code.ts';
 
-export const FACTORY = 'tessl-app[bot]';
 const REVIEWER = 'tessl-reviewer[bot]';
 
 type ChangedFile = { filename: string; status: string; previous_filename?: string };
