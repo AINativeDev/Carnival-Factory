@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keptAssets, trustedState, type Push } from './pages-state.ts';
+import { keptAssets, passedFullCi, trustedState, type CiRun, type Push } from './pages-state.ts';
 
 const HEAD = 'a'.repeat(40);
 const push = (change: Partial<Push> = {}): Push => ({
@@ -58,5 +58,56 @@ describe('keptAssets', () => {
       '',
     ];
     expect(keptAssets(odd.join('\n'), today)).toBe('');
+  });
+});
+
+describe('passedFullCi', () => {
+  const run = (change: Partial<CiRun> = {}): CiRun => ({
+    id: 10,
+    head_sha: HEAD,
+    head_branch: 'main',
+    event: 'push',
+    status: 'completed',
+    conclusion: 'success',
+    ...change,
+  });
+
+  it('passes main’s commit once its push’s or a dispatch’s CI run succeeded', () => {
+    expect(passedFullCi([run()], HEAD)).toBe(true);
+    expect(passedFullCi([run({ event: 'workflow_dispatch' })], HEAD)).toBe(true);
+  });
+
+  it('waits when no full run has checked the commit', () => {
+    expect(passedFullCi([], HEAD)).toBe(false);
+    for (const other of [
+      // A pull request's run may check one booth's folder only, even from a branch called main.
+      run({ event: 'pull_request' }),
+      run({ head_branch: 'fix-docs' }),
+      run({ head_branch: null }),
+      run({ head_sha: 'b'.repeat(40) }),
+    ])
+      expect(passedFullCi([other], HEAD)).toBe(false);
+  });
+
+  it.each([
+    ['still running', run({ status: 'in_progress', conclusion: null })],
+    ['failed', run({ conclusion: 'failure' })],
+    ['cancelled', run({ conclusion: 'cancelled' })],
+    ['marked a success before it completed', run({ status: 'queued' })],
+  ])('waits when the run %s', (_why, latest) => {
+    expect(passedFullCi([latest], HEAD)).toBe(false);
+  });
+
+  it('goes by the newest full run, in whatever order GitHub lists them', () => {
+    const failedLater = run({ id: 12, conclusion: 'failure' });
+    expect(passedFullCi([run(), failedLater], HEAD)).toBe(false);
+    expect(passedFullCi([failedLater, run()], HEAD)).toBe(false);
+    const passedLater = run({ id: 12 });
+    const failed = run({ conclusion: 'failure' });
+    expect(passedFullCi([failed, passedLater], HEAD)).toBe(true);
+    expect(passedFullCi([passedLater, failed], HEAD)).toBe(true);
+    // A newer run that isn't a full check of main says nothing about it.
+    const pull = run({ id: 15, event: 'pull_request', conclusion: 'failure' });
+    expect(passedFullCi([run(), pull], HEAD)).toBe(true);
   });
 });

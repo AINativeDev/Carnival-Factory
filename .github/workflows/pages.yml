@@ -9,8 +9,13 @@ name: Deploy to GitHub Pages
 # replaced by the successful
 # "Preview build" of the pull request's current head commit. So a run GitHub
 # drops from the queue, or a build that finishes late, is put right by the
-# next one. Every run also rebuilds the root from main. Nothing here checks out or
-# runs a pull request's code: it only copies the files its build made.
+# next one. Nothing here checks out or runs a pull request's code: it only
+# copies the files its build made.
+#
+# The root is rebuilt from main only once full CI passed on main's current
+# commit, so it starts when CI finishes, not on the push itself; until then
+# the root stays as published, and a run by hand retries it
+# (docs/adr/0100-the-map-publishes-after-full-ci.md).
 #
 # An issue labelled, unlabelled or closed also runs it, from main's own code,
 # so a booth request that's just been accepted shows its construction site on
@@ -19,10 +24,8 @@ name: Deploy to GitHub Pages
 # "Waiting for a maintainer" stage; the auto-merge gate's own token starts no
 # workflows, so the gate dispatches this one when it puts that label on.
 on:
-  push:
-    branches: [main]
   workflow_run:
-    workflows: [Preview build]
+    workflows: [CI, Preview build]
     types: [completed]
   pull_request_target:
     types: [closed, labeled, unlabeled]
@@ -40,21 +43,26 @@ jobs:
     name: Pages availability
     permissions:
       pages: read
-    # A merged pull request also pushes to main, and that run retires its
-    # preview too, so the close event only publishes for one closed unmerged.
-    # One run instead of two puts a merged booth on the map sooner. Issue
-    # events only matter for booth requests, which move a construction site.
+    # A merged pull request also pushes to main, and the run after its CI
+    # retires its preview too, so the close event only publishes for one
+    # closed unmerged. Issue events only matter for booth requests, which move
+    # a construction site. CI counts only as main's own push or dispatch: a
+    # pull request's run, even from a fork's branch called main, is not it.
     if: >-
       (github.event_name == 'pull_request_target' &&
        ((github.event.action == 'closed' && !github.event.pull_request.merged) ||
         github.event.label.name == 'needs-human')) ||
       (github.event_name == 'issues' &&
        contains(github.event.issue.labels.*.name, 'booth-request')) ||
-      github.event_name == 'push' || github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'workflow_run' &&
        github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_repository.full_name == github.repository &&
-       github.event.workflow_run.pull_requests[0].number)
+       ((github.event.workflow_run.name == 'CI' &&
+         github.event.workflow_run.head_branch == 'main' &&
+         github.event.workflow_run.event != 'pull_request') ||
+        (github.event.workflow_run.name == 'Preview build' &&
+         github.event.workflow_run.pull_requests[0].number)))
     runs-on: ubuntu-latest
     outputs:
       enabled: ${{ steps.pages.outputs.enabled }}
@@ -159,21 +167,51 @@ jobs:
               ;;
           esac
 
+      # The live map is main as full CI passed it: a booth's own pull request
+      # checks only its folder, so only main's run shows the whole map still
+      # works. The commit asked about is the one checked out above, which is
+      # the one built below. While its run is missing, running or failed, the
+      # root stays as published and the previews are still reconciled.
+      - id: main
+        name: Publish main only once full CI passed on it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha=$(git -C main rev-parse HEAD)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          verdict=$(node main/scripts/pages-state.ts publish "$sha")
+          case "$verdict" in
+            passed)
+              echo "publish=true" >> "$GITHUB_OUTPUT"
+              ;;
+            waiting)
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+              echo "::notice title=The live map waits for CI::Full CI hasn't passed on main at ${sha::7}, so the map stays as published. It publishes when CI passes; re-run this workflow to retry."
+              ;;
+            *)
+              echo "::error title=Couldn't read main's CI::Nothing was changed or published. Re-run this workflow."
+              exit 1
+              ;;
+          esac
+
       # How every square was built, for its "How was this built?" panel: read
       # from the public issues and pull requests, and bundled into the page by
       # the build. Without it the site still publishes, with no timelines.
       # Reading them all is the costliest call these workflows make on the API
-      # budget they share, and only a merge changes a square's history: a push,
-      # or the gate's publish after its own merge. Any other deploy, such as a
-      # label putting up a booth being built, reuses the published copy
-      # (docs/adr/0054-history-only-after-a-merge.md).
+      # budget they share, and only a merge changes a square's history: so it
+      # is read for a commit of main not published yet, or on a run by hand.
+      # Any other deploy, such as a label putting up a booth being built,
+      # reuses the published copy (docs/adr/0054-history-only-after-a-merge.md).
       - name: Read every square's history
+        if: steps.main.outputs.publish == 'true'
         working-directory: main
         env:
           GITHUB_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
+          MAIN_SHA: ${{ steps.main.outputs.sha }}
         run: |
-          if [ "$EVENT" != push ] && [ "$EVENT" != workflow_dispatch ] && [ -s ../site/square-history.json ]; then
+          if [ "$(cat ../site/main-sha.txt 2>/dev/null)" = "$MAIN_SHA" ] && [ "$EVENT" != workflow_dispatch ] && [ -s ../site/square-history.json ]; then
             cp ../site/square-history.json square-history.json
             echo "Reused the published square history: nothing merged since it was read."
           else
@@ -186,6 +224,7 @@ jobs:
       # copies public/pending.json beside the page. Without it, the build
       # writes an empty list and the map shows no construction sites.
       - name: List the booths being built
+        if: steps.main.outputs.publish == 'true'
         working-directory: main
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -199,6 +238,7 @@ jobs:
       # bundled into the site so visitors make no requests to GitHub. An owner
       # without one gets the elf-silhouette fallback.
       - name: Download the booth owners' avatars
+        if: steps.main.outputs.publish == 'true'
         working-directory: main
         run: |
           node scripts/download-avatars.ts ||
@@ -208,6 +248,7 @@ jobs:
       # count still running after two minutes, leaves the season empty rather
       # than stopping or holding up the deploy.
       - name: Count the season
+        if: steps.main.outputs.publish == 'true'
         working-directory: main
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -217,10 +258,11 @@ jobs:
             rm -f season.json
           }
 
-      # Every run rebuilds the root from main, not only a push: GitHub keeps one
-      # pending run per group and drops the rest, so a push's run can be
-      # replaced by the next event, and that run must still publish main.
+      # Every run that may publish main rebuilds the root, not only the one CI
+      # started: GitHub keeps one pending run per group and drops the rest, so
+      # that run can be replaced by the next event, which must still publish main.
       - name: Build main into the root
+        if: steps.main.outputs.publish == 'true'
         working-directory: main
         # Analytics switch on when both repository variables are set, and only
         # for the live site: previews are built elsewhere and never get them
@@ -228,6 +270,7 @@ jobs:
         env:
           VITE_POSTHOG_KEY: ${{ vars.POSTHOG_KEY }}
           VITE_POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
+          MAIN_SHA: ${{ steps.main.outputs.sha }}
         run: |
           npm ci --ignore-scripts
           npm run build
@@ -249,6 +292,8 @@ jobs:
           find ../site -mindepth 1 -maxdepth 1 ! -name .git ! -name previews ! -name .nojekyll \
             ! -name assets ! -name assets-kept.txt -exec rm -rf {} +
           cp -R dist/. ../site/
+          # The commit this root is, so the next deploy knows whether main moved on.
+          echo "$MAIN_SHA" > ../site/main-sha.txt
           # Published beside the page, so the next deploy that merged nothing reuses it.
           if [ -s square-history.json ]; then cp square-history.json ../site/; fi
           # This build's files are current as of today; drop files unused for a week.
@@ -379,8 +424,11 @@ jobs:
           # A preview build has no history of its own, so every preview gets the
           # live site's beside it, which its visit panel reads to tell how each
           # square was built (docs/specs/visit-panel-and-history.md).
-          if [ -f main/square-history.json ]; then
-            for dir in site/previews/pr-*/; do cp main/square-history.json "$dir"; done
+          # A run that left the root alone read none: the published one serves.
+          history=main/square-history.json
+          [ -f "$history" ] || history=site/square-history.json
+          if [ -f "$history" ]; then
+            for dir in site/previews/pr-*/; do cp "$history" "$dir"; done
           fi
 
       - name: Commit and push gh-pages

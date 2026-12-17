@@ -9,14 +9,26 @@ the page never calls GitHub.
 - **Preview build** runs on a pull request from this repository: one job
   builds `dist/` and uploads it, another runs the smoke test and uploads its
   screenshots. Pull requests from forks get no preview.
-- **Deploy to GitHub Pages** runs on a push to main, a successful Preview
-  build, a pull request closed unmerged or `needs-human` going on or off one,
-  an issue event on a `booth-request` issue, and by hand. It
+- **Deploy to GitHub Pages** runs when CI succeeds on main (its push's run or
+  a dispatched one), on a successful Preview build, a pull request closed
+  unmerged or `needs-human` going on or off one, an issue event on a
+  `booth-request` issue, and by hand. It no longer runs on the push itself. It
   skips with a note when Pages is off. Its first job appears as **Pages
   availability**, leaving the required `check` name to CI.
+- The live map is main as full CI passed it
+  ([ADR 0100](../adr/0100-the-map-publishes-after-full-ci.md)). Each run asks
+  whether full CI passed on the commit of main it checked out: the newest CI
+  run of that commit from a push or a dispatch on main, completed and
+  succeeded. Only then does it gather main's data and build main into the
+  root, and it records that commit in `main-sha.txt` beside the page. While
+  that run is missing, running or failed, the root stays as published, a
+  notice says so, and the previews are still reconciled and published. When
+  GitHub can't be asked, the run stops and changes nothing. A run by hand
+  retries: it publishes main under the same rule (enforced by:
+  scripts/pages-state.test.ts, scripts/pages-main.test.ts).
 - Its steps, from main's own code: read every square's history and the
-  factory's numbers, afresh only on a push or a publish by hand or by the gate
-  after its merge, and otherwise reused from the `square-history.json` the
+  factory's numbers, afresh only for a commit of main not published yet or on
+  a run by hand, and otherwise reused from the `square-history.json` the
   last deploy published beside the page, since only a merge changes them and
   reading them all is the costliest call on the API budget the workflows share
   ([ADR 0054](../adr/0054-history-only-after-a-merge.md); enforced by:
@@ -98,12 +110,14 @@ the page never calls GitHub.
 ## Where it lives
 
 `.github/workflows/pages.yml`, `.github/workflows/preview-build.yml`,
-`vite.config.ts`, `scripts/write-square-history.ts`, `scripts/write-pending.ts`,
+`scripts/pages-state.ts`, `vite.config.ts`, `scripts/write-square-history.ts`, `scripts/write-pending.ts`,
 `scripts/download-avatars.ts`, `scripts/season-data.ts`,
 `scripts/share-pages.ts`, `src/updates.ts`.
 
 ## Tested by
 
 `scripts/share-pages.test.ts`, `scripts/avatars.test.ts`,
-`src/updates.test.ts`, `scripts/square-history.test.ts`. The workflows have
-no automated test.
+`src/updates.test.ts`, `scripts/square-history.test.ts`,
+`scripts/pages-state.test.ts`, `scripts/pages-workflow.test.ts`,
+`scripts/pages-main.test.ts` and `scripts/deploy-history.test.ts` (the deploy
+workflow's wiring). The Preview build has no automated test.
