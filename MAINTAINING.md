@@ -10,12 +10,11 @@ Some of the rules live in the repository's settings, not its code:
 
 - A ruleset, **Protect main**, requires a pull request and the **check** (from
   **CI**) and **ownership** (from **Booth ownership**) status checks, and blocks
-  force pushes and deleting `main`. It requires no approvals for now, so a
-  maintainer can merge a green pull request straight away. To require a review
-  of every change outside `carnival/booths/`, turn on **Require review from
-  Code Owners** and leave the required approvals at 0:
-  [`.github/CODEOWNERS`](.github/CODEOWNERS) lists who may approve, and gives
-  booths no owner, so a booth still merges on its own.
+  force pushes and deleting `main`. **Require review from Code Owners** is on,
+  with stale approvals dismissed and the required approvals at 0, so every
+  change outside `carnival/booths/` needs the approval of a code owner other
+  than its author: [`.github/CODEOWNERS`](.github/CODEOWNERS) lists who may
+  approve, and gives booths no owner, so a booth still merges on its own.
 - The **Merge policy** workflow reports a third status, `carnival/merge-policy`,
   on every pull request ([spec](docs/specs/merge-policy.md),
   [ADR 0099](docs/adr/0099-github-enforces-the-merge-decision.md)). It is not

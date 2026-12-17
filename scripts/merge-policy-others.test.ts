@@ -3,7 +3,6 @@
  * that isn't the factory's for a booth request: it waits for a code owner.
  */
 import { describe, expect, it } from 'vitest';
-import { HttpFailure } from './merge-gate-fake-github.ts';
 import { SHA } from './merge-gate-world.ts';
 import {
   approval,
@@ -84,20 +83,5 @@ describe('a pull request that isn’t the factory’s booth', () => {
       { ...PASSED, description: 'Approved at this commit by code owner stuart' },
     ]);
     expect(run.requests.map(({ path }) => path)).not.toContain('issues/5');
-  });
-
-  it('reports on the others when one pull request can’t be read, and says the round failed', async () => {
-    const other = { ...person, number: 8 };
-    const run = await runRound(
-      withRoutes({
-        'GET pulls?state=open': [other, pull()],
-        'GET pulls/8/reviews': new HttpFailure(500),
-      }),
-    );
-    expect(run.writes()).toEqual([{ method: 'POST', path: `statuses/${SHA}`, body: PASSED }]);
-    expect(run.errors).toEqual([
-      '#8: Error: GET pulls/8/reviews?per_page=100&page=1 answered HTTP 500',
-    ]);
-    expect(run.ok).toBe(false);
   });
 });

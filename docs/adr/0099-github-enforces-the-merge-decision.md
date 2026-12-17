@@ -38,6 +38,12 @@ them.
 - A code owner's approval of the head commit passes any pull request, a held
   booth included. Without that, a booth the gate holds could never merge once
   the status is required.
+- A status belongs to a commit, so pull requests that share a head commit
+  share one status: the strictest of theirs. Whichever was read last would
+  otherwise speak for all of them.
+- A pull request the reporter can't read gets an error status. It fails
+  closed: an approval may have been dismissed since the last success, and
+  the reporter can't tell.
 - The code owners are the people on `CODEOWNERS`' default line, not
   `MAINTAINERS` in `scripts/ownership.ts`: with one maintainer, that list
   would leave nobody to approve the maintainer's own pull requests.
@@ -61,6 +67,10 @@ them.
   workflow here posts as the same app. A workflow given `statuses: write`
   could post this status too, so that permission is itself something to
   review, and the reporter posts its own again on the next round.
+- Anyone can open a pull request on a commit another one already has, and
+  hold that commit's status at pending until theirs is approved or closed.
+  It can hold a merge back, never let one through, and the status names the
+  pull request to close.
 - Requests accepted before the accept reply carried its fingerprint have none
   to match, so their booths wait for a maintainer's label or a code owner.
 - If the reporter breaks once the status is required, nothing can merge,

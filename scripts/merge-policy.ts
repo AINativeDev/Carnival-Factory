@@ -16,7 +16,7 @@ export const CONTEXT = 'carnival/merge-policy';
 const MAX_DESCRIPTION = 140;
 
 export interface PolicyStatus {
-  state: 'success' | 'failure' | 'pending';
+  state: 'success' | 'failure' | 'pending' | 'error';
   description: string;
 }
 
@@ -80,4 +80,32 @@ export function policyStatus({ approvers, booth }: PolicyFacts): PolicyStatus {
   if (!booth.upToDate)
     return status('pending', 'Its checks ran before main moved: its branch needs updating');
   return status('success', 'Every step of the merge gate passed at this commit');
+}
+
+/**
+ * What the status says when the reporter couldn't read a pull request. It
+ * can't vouch for a success it posted earlier, so it says so instead of
+ * leaving that one standing.
+ */
+export const unreadable = (): PolicyStatus =>
+  status('error', 'Could not be read: the reporter tries again on its next run');
+
+/** How much each state holds a merge back, least first. */
+const strictness = (state: PolicyStatus['state']) =>
+  ['success', 'pending', 'failure', 'error'].indexOf(state);
+
+/**
+ * The one status for a head commit that the pull requests in `verdicts`
+ * share. A status belongs to the commit, not to a pull request, so it must
+ * hold for all of them: the strictest wins, the first of equals, and says
+ * which pull request it speaks for.
+ */
+export function sharedStatus(
+  verdicts: readonly { number: number; status: PolicyStatus }[],
+): PolicyStatus {
+  const worst = verdicts.reduce((kept, one) =>
+    strictness(one.status.state) > strictness(kept.status.state) ? one : kept,
+  );
+  if (verdicts.length === 1) return worst.status;
+  return status(worst.status.state, `#${String(worst.number)}: ${worst.status.description}`);
 }

@@ -19,8 +19,16 @@ says why it exists and what has to be seen before it is required.
 - Each run looks at every open pull request, forks' included, and posts the
   status on its head commit when its state or its words changed. A commit
   keeps every status it was given, so one that says the same is not posted
-  again (enforced by: scripts/merge-policy-round.ts,
+  again. That holds only while the reporter's own status is the latest of
+  that name: when another account has posted one since, the reporter posts
+  its own again (enforced by: scripts/merge-policy-round.ts,
   scripts/merge-policy-round.test.ts).
+- A status belongs to a commit, not to a pull request. When several open pull
+  requests share a head commit, the commit gets one status, the strictest of
+  theirs (error, then failure, then pending, then success), which names the
+  pull request it speaks for. So the commit passes only when every one of
+  them does (enforced by: scripts/merge-policy.ts,
+  scripts/merge-policy-shared.test.ts).
 - The reporter writes nothing but that status: no label, no comment, no merge
   and no deploy. The merge gate still does those
   ([auto-merge gate](auto-merge-gate.md)).
@@ -83,9 +91,12 @@ scripts/merge-policy.test.ts):
   .github/workflows/merge-policy.yml, .github/workflows/merge-policy-wake.yml,
   scripts/merge-policy-workflow.test.ts, scripts/actions-policy.test.ts,
   scripts/workflow-hygiene.test.ts).
-- A failure about one pull request is logged and skips only that one: the
-  round reports on the others, then exits non-zero (enforced by:
-  scripts/merge-policy-round.ts, scripts/merge-policy-others.test.ts).
+- A pull request the reporter can't read gets **error**, so a success posted
+  before doesn't stand for a decision nobody could check again. The failure
+  is logged, the round reports on the others, then exits non-zero. When the
+  status itself can't be read or posted, that is logged too, and the round
+  goes on (enforced by: scripts/merge-policy-round.ts,
+  scripts/merge-policy-shared.test.ts).
 - Nothing updates a branch that has fallen behind: the reporter can't write
   to one, and the merge gate's own token starts no checks when it pushes (not
   enforced yet).
@@ -105,7 +116,8 @@ and posts the status. `.github/workflows/merge-policy.yml` and
 
 `scripts/merge-policy.test.ts` (the decision), `scripts/merge-policy-approval.test.ts`
 (the code owners), `scripts/merge-policy-checks.test.ts` (the required checks),
-`scripts/merge-policy-round.test.ts` and `scripts/merge-policy-others.test.ts`
-(a round, end to end against the scripted GitHub of
+`scripts/merge-policy-round.test.ts`, `scripts/merge-policy-others.test.ts`
+and `scripts/merge-policy-shared.test.ts` (a round, end to end against the
+scripted GitHub of
 `scripts/test-support/merge-policy-world.ts`), `scripts/report-merge-policy.test.ts` (the
 runner) and `scripts/merge-policy-workflow.test.ts` (the workflows).

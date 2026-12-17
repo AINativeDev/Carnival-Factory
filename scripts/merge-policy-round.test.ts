@@ -63,6 +63,15 @@ describe('a round of the merge policy', () => {
       [ours('success', 'Something else', at)],
       [ours('success', PASSED.description, at, 12345)],
       [ours('success', PASSED.description, '2026-12-01T11:40:00Z'), ours('failure', 'No', at)],
+      // Another account's later status stands over ours, so ours has to be said again.
+      [
+        ours('success', PASSED.description, '2026-12-01T11:40:00Z'),
+        ours('failure', 'No', at, 12345),
+      ],
+      [
+        ours('failure', 'No', at, 12345),
+        ours('success', PASSED.description, '2026-12-01T11:40:00Z'),
+      ],
       [{ ...ours('success', PASSED.description, at), context: 'carnival/other' }],
       [{ ...ours('success', PASSED.description, at), creator: null }],
     ];
