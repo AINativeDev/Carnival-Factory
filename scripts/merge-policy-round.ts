@@ -69,20 +69,25 @@ export async function reportMergePolicy(
 ): Promise<boolean> {
   const { repository, owners, dryRun } = options;
   let ok = true;
-  const commits = new Map<string, Verdict[]>();
-  for (const pull of await getAll<PolicyPull>(github, 'pulls?state=open')) {
-    let status: PolicyStatus;
-    try {
-      status = policyStatus(await policyFacts(github, repository, pull, owners));
-    } catch (error) {
-      console.error(`#${String(pull.number)}: ${String(error)}`);
-      ok = false;
-      status = unreadable();
+  // A status belongs to a commit, so the pull requests are taken a commit at a time.
+  const commits = new Map<string, PolicyPull[]>();
+  for (const pull of await getAll<PolicyPull>(github, 'pulls?state=open'))
+    commits.set(pull.head.sha, [...(commits.get(pull.head.sha) ?? []), pull]);
+  // Each commit's status is posted before the next is read: a read that hangs
+  // until the job's time limit then holds back only the commits after it.
+  for (const [sha, pulls] of commits) {
+    const verdicts: Verdict[] = [];
+    for (const pull of pulls) {
+      let status: PolicyStatus;
+      try {
+        status = policyStatus(await policyFacts(github, repository, pull, owners));
+      } catch (error) {
+        console.error(`#${String(pull.number)}: ${String(error)}`);
+        ok = false;
+        status = unreadable();
+      }
+      verdicts.push({ number: pull.number, status });
     }
-    const sharing = commits.get(pull.head.sha) ?? [];
-    commits.set(pull.head.sha, [...sharing, { number: pull.number, status }]);
-  }
-  for (const [sha, verdicts] of commits) {
     const numbers = verdicts.map(({ number }) => number).sort((a, b) => a - b);
     const where = `${numbers.map((number) => `#${String(number)}`).join(', ')} (${sha.slice(0, 7)})`;
     const status = sharedStatus(verdicts);

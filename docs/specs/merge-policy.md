@@ -95,7 +95,9 @@ scripts/merge-policy.test.ts):
   before doesn't stand for a decision nobody could check again. The failure
   is logged, the round reports on the others, then exits non-zero. When the
   status itself can't be read or posted, that is logged too, and the round
-  goes on (enforced by: scripts/merge-policy-round.ts,
+  goes on. Each commit's status is posted before the next commit is read, so
+  a read that hangs until the job's time limit holds back only the commits
+  after it, and the next run takes them up (enforced by: scripts/merge-policy-round.ts,
   scripts/merge-policy-shared.test.ts).
 - Nothing updates a branch that has fallen behind: the reporter can't write
   to one, and the merge gate's own token starts no checks when it pushes (not

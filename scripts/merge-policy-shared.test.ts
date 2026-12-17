@@ -107,6 +107,21 @@ describe('a round over a commit several pull requests share', () => {
 });
 
 describe('a round with a pull request it can’t read', () => {
+  it('posts each commit’s status before it reads the next, so a read that hangs holds back only what follows', async () => {
+    const run = await runRound(
+      withRoutes({
+        'GET pulls?state=open': [pull(), person(8, OTHER)],
+        [`GET commits/${OTHER}/statuses`]: [],
+      }),
+    );
+    const asked = run.requests.map(({ method, path }) => `${method} ${path.split('?')[0] ?? ''}`);
+    expect(asked.indexOf(`POST statuses/${SHA}`)).toBeGreaterThan(-1);
+    expect(asked.indexOf(`POST statuses/${SHA}`)).toBeLessThan(
+      asked.indexOf('GET pulls/8/reviews'),
+    );
+    expect(asked.at(-1)).toBe(`POST statuses/${OTHER}`);
+  });
+
   it('posts an error on its commit, so an earlier success doesn’t stand, and goes on', async () => {
     const run = await runRound(
       withRoutes({
