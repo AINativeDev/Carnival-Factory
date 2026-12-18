@@ -47,7 +47,11 @@ scripts/merge-policy.test.ts):
    waits for. On a pull request that carries `needs-human`, only an approval
    given after the label last went on counts, so a hold put on an approved
    pull request holds it until a code owner approves again or the label comes
-   off; a hold with no record of when it went on outlasts every approval
+   off; a hold with no record of when it went on outlasts every approval.
+   After a branch is force-pushed, a rebase included, only an approval given
+   after the push counts: GitHub moves earlier reviews onto the new head
+   commit, so the commit a review names no longer says what its reviewer saw.
+   The time of the push is GitHub's own record of it, not the commit's date
    (enforced by: scripts/merge-policy-facts.ts,
    scripts/merge-policy-others.test.ts, scripts/merge-policy-approval.ts,
    scripts/merge-policy-approval.test.ts).

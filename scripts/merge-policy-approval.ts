@@ -38,9 +38,8 @@ const STANDS = new Set(['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED']);
  * The code owners whose approval counts for `sha`, in CODEOWNERS' order: each
  * one's latest stand is an approval, of that commit and no earlier one, and
  * they did not open the pull request. `reviews` come oldest first, as GitHub
- * lists them. On a pull request held with `needs-human` since `heldSince`,
- * only an approval given after that counts: a hold put on an approved pull
- * request holds it until a code owner approves again or the hold comes off.
+ * lists them. With a `notBefore` (`approvalsCountFrom`), only an approval
+ * given after it counts.
  */
 export function independentApprovers(
   reviews: readonly Review[],
@@ -48,10 +47,10 @@ export function independentApprovers(
     owners: readonly string[];
     author: string;
     sha: string;
-    heldSince: string | undefined;
+    notBefore: string | undefined;
   },
 ): string[] {
-  const { owners, author, sha, heldSince } = options;
+  const { owners, author, sha, notBefore } = options;
   const stands = new Map<string, Review>();
   for (const review of reviews) {
     const login = review.user?.login.toLowerCase();
@@ -60,7 +59,38 @@ export function independentApprovers(
   return owners.filter((owner) => {
     const stand = stands.get(owner);
     if (owner === author.toLowerCase() || stand?.state !== 'APPROVED') return false;
-    if (heldSince !== undefined && !((stand.submitted_at ?? '') > heldSince)) return false;
+    if (notBefore !== undefined && !((stand.submitted_at ?? '') > notBefore)) return false;
     return stand.commit_id === sha;
   });
+}
+
+/** Something that happened to a pull request, as much as approval reads. */
+export interface PullEvent {
+  event: string;
+  created_at: string;
+  label?: { name: string };
+}
+
+/**
+ * The time after which an approval of a pull request counts, from its
+ * `events`, oldest first, or undefined when any does. Two things set one, and
+ * the later holds:
+ *
+ * - Its branch was force-pushed. GitHub then moves earlier reviews onto the
+ *   new head commit, so a review's own commit no longer says what its
+ *   reviewer saw: only one given after the push does.
+ * - It is `held` with `needs-human`: a hold put on an approved pull request
+ *   holds it until a code owner approves again or the hold comes off. A hold
+ *   with no record of when it went on reads as later than any review.
+ */
+export function approvalsCountFrom(
+  events: readonly PullEvent[],
+  held: boolean,
+): string | undefined {
+  const last = (is: (event: PullEvent) => boolean) => events.filter(is).at(-1)?.created_at;
+  const forced = last(({ event }) => event === 'head_ref_force_pushed');
+  if (!held) return forced;
+  const hold = last(({ event, label }) => event === 'labeled' && label?.name === 'needs-human');
+  if (hold === undefined) return '9999';
+  return forced !== undefined && forced > hold ? forced : hold;
 }

@@ -38,7 +38,11 @@ them.
 - A code owner's approval of the head commit passes any pull request, a held
   booth included. Without that, a booth the gate holds could never merge once
   the status is required. The approval has to come after the hold:
-  `needs-human` put on an approved pull request holds it again.
+  `needs-human` put on an approved pull request holds it again. It has to
+  come after the last force-push too: GitHub moves earlier reviews onto the
+  new head commit, as a rebase of an approved Dependabot update showed, so
+  the reporter goes by when the review was given, not by the commit GitHub
+  names for it.
 - A required check counts only from the newest run of its workflow on the
   head commit. A job that run skipped inherits no older run's pass.
 - A status belongs to a commit, so pull requests that share a head commit
