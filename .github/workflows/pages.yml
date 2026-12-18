@@ -424,8 +424,8 @@ jobs:
             fi
             after=$(gh pr view "$number" --json headRefOid --jq .headRefOid) || continue
             [ "$after" = "$sha" ] || continue
-            rm -rf "$dir"
             if [ "$owned" = no ]; then
+              rm -rf "$dir"
               mkdir -p "$dir"
               printf '%s\n' '<!doctype html>' '<meta charset="utf-8" />' \
                 '<title>Carnival Factory</title>' '<meta name="robots" content="noindex" />' \
@@ -434,6 +434,7 @@ jobs:
               continue
             fi
             if [ "$approved" = no ]; then
+              rm -rf "$dir"
               mkdir -p "$dir"
               printf '%s\n' '<!doctype html>' '<meta charset="utf-8" />' \
                 '<title>Carnival Factory</title>' '<meta name="robots" content="noindex" />' \
@@ -441,7 +442,19 @@ jobs:
                 > "$dir/index.html"
               continue
             fi
-            gh run download "$run" --name preview --dir "$dir"
+            # A build's files are kept for 7 days, so an older pull request's
+            # can be gone. That is one preview missing, never a reason to stop
+            # the deploy: it is fetched beside the preview, which changes only
+            # once the files are here, and a new build of the head brings it back.
+            incoming="$dir.incoming"
+            rm -rf "$incoming"
+            if ! gh run download "$run" --name preview --dir "$incoming"; then
+              rm -rf "$incoming"
+              echo "::warning::No preview for pull request #$number: its build's files can't be downloaded."
+              continue
+            fi
+            rm -rf "$dir"
+            mv "$incoming" "$dir"
             # The smoke test's screenshots, if it made any: only PNGs with plain
             # names are copied, so they can't add pages to the site.
             shots=$(mktemp -d)
@@ -467,7 +480,12 @@ jobs:
           history=main/square-history.json
           [ -f "$history" ] || history=site/square-history.json
           if [ -f "$history" ]; then
-            for dir in site/previews/pr-*/; do cp "$history" "$dir"; done
+            # With no preview at all the pattern matches nothing and stays as
+            # written, which is no folder to copy into.
+            for dir in site/previews/pr-*/; do
+              [ -d "$dir" ] || continue
+              cp "$history" "$dir"
+            done
           fi
 
       - name: Commit and push gh-pages
