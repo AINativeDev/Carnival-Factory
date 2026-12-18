@@ -78,8 +78,9 @@ the page never calls GitHub.
   rule, as `main`'s own `scripts/check-booth-ownership.ts` reads it during the
   deploy, never as a check on the pull request reports it. Until then its
   address says the preview isn't published. A preview is kept only with the
-  deploy's own record that the rule passed for the commit it shows; one from
-  before that record goes until a build of its pull request's head is checked. The pull
+  deploy's own records that this rule and the approval rule below passed for
+  the commit it shows; one without them is removed before the deploy looks
+  anything up, so it is gone whatever those lookups answer. The pull
   request's head is read before and after the rule, and nothing published is
   touched unless both are that commit and the rule gave an answer: a lookup
   or a check that fails changes nothing, and the next run tries again
@@ -96,12 +97,15 @@ the page never calls GitHub.
   approved the commit it shows. Until then its address says the preview
   waits for a code owner. A pull request with more files than GitHub lists
   waits too. The deploy asks after the ownership rule passes and before it
-  reads the head again; a lookup that fails changes nothing. A preview is
-  kept only with the deploy's own record that this rule let its commit
-  through, so one placed before the rule is asked about once more, and goes
-  meanwhile when its pull request's head has no build yet (enforced
-  by: scripts/preview-approval.ts, scripts/preview-approval.test.ts,
-  scripts/pages-workflow.test.ts).
+  reads the head again; a lookup that fails changes nothing more. The
+  approval is read as the merge policy reads it
+  ([merge policy](merge-policy.md)): one given before the branch was last
+  force-pushed, or before `needs-human` went on, doesn't count. A preview
+  placed before this rule has no record that it let its commit through, so
+  it goes at once, also when a lookup then fails or its head has no build
+  yet (enforced by: scripts/preview-approval.ts,
+  scripts/preview-approval.test.ts, scripts/pages-workflow.test.ts,
+  scripts/pages-previews.test.ts, which runs the step itself).
 - The workflows hold their tokens close
   ([ADR 0078](../adr/0078-workflows-hold-their-tokens-close.md)): every
   checkout keeps the token out of `.git/config` (`persist-credentials: false`),

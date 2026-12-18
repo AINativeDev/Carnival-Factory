@@ -367,12 +367,18 @@ jobs:
           while read -r number sha; do
             [[ "$number" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ ]] || continue
             dir="site/previews/pr-$number"
-            # Kept only when this workflow recorded that the ownership rule
-            # passed for this very commit: a preview from before that record
-            # is checked once more.
-            if [ "$(cat "$dir/.preview-sha" 2>/dev/null)" = "$sha" ] &&
-              [ "$(cat "$dir/.preview-cleared" 2>/dev/null)" = "$sha" ] &&
-              [ "$(cat "$dir/.preview-owned" 2>/dev/null)" = "$sha" ]; then
+            # A preview stays only with the deploy's own records that both
+            # rules, ownership and approval, passed for the commit it shows.
+            # One without them, such as one placed before a rule existed,
+            # goes here, before any lookup that can skip this pull request:
+            # a lookup that fails must not leave it published.
+            shown=$(cat "$dir/.preview-sha" 2>/dev/null) || shown=
+            if [ -z "$shown" ] ||
+              [ "$(cat "$dir/.preview-owned" 2>/dev/null)" != "$shown" ] ||
+              [ "$(cat "$dir/.preview-cleared" 2>/dev/null)" != "$shown" ]; then
+              rm -rf "$dir"
+            fi
+            if [ "$shown" = "$sha" ] && [ -d "$dir" ]; then
               # Already the head's build: just make sure the visible marker
               # exists, for previews placed before it was added.
               [ -f "$dir/preview-sha.txt" ] || echo "$sha" > "$dir/preview-sha.txt"
@@ -380,15 +386,9 @@ jobs:
             fi
             run=$(gh run list --workflow preview-build.yml --commit "$sha" --status success \
               --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-            if [ -z "$run" ]; then
-              # No build of this head yet. A preview with the deploy's records
-              # stays, as both rules passed for the commit it shows; one from
-              # before either record was never asked that rule, so it goes
-              # until a build of this head is.
-              [ -f "$dir/.preview-owned" ] || rm -rf "$dir"
-              [ -f "$dir/.preview-cleared" ] || rm -rf "$dir"
-              continue
-            fi
+            # No build of this head yet: a preview that is still here shows
+            # an earlier commit both rules passed for, and stays.
+            [ -n "$run" ] || continue
             # A preview goes live on the site's own address, so it is only for a
             # pull request that passes the ownership rule, as main's own code
             # reads it now, never as a check on the pull request reports it.

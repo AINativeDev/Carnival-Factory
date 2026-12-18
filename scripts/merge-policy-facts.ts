@@ -73,19 +73,32 @@ async function boothRoute(
   return { acceptedBy: await acceptedBy(github, issue.number), upToDate: behind_by === 0, gate };
 }
 
+/** What approval reads of a pull request: who wrote it, the commit asked about, and whether it is held. */
+export interface Approvable {
+  number: number;
+  author: string;
+  sha: string;
+  /** It carries `needs-human`. */
+  held: boolean;
+}
+
 /**
- * The code owners who approve `pull`'s head commit. Its events are read only
- * when a review would count by its commit, to see whether it was given
- * before a force-push or a hold.
+ * The code owners among `owners` who approve commit `sha` of a pull request.
+ * Its events are read only when a review would count by its commit, to see
+ * whether it was given before a force-push or a hold. The deploy asks the
+ * same of a preview (scripts/preview-approval.ts).
  */
-async function approvers(github: GitHub, pull: PolicyPull, owners: readonly string[]) {
-  const reviews = await getAll<Review>(github, `pulls/${String(pull.number)}/reviews`);
-  const from = { owners, author: pull.user.login, sha: pull.head.sha };
+export async function codeOwnerApprovers(
+  github: GitHub,
+  { number, author, sha, held }: Approvable,
+  owners: readonly string[],
+): Promise<string[]> {
+  const reviews = await getAll<Review>(github, `pulls/${String(number)}/reviews`);
+  const from = { owners, author, sha };
   const byCommit = independentApprovers(reviews, { ...from, notBefore: undefined });
   if (byCommit.length === 0) return byCommit;
-  const events = await getAll<PullEvent>(github, `issues/${String(pull.number)}/events`);
-  const notBefore = approvalsCountFrom(events, names(pull.labels).includes('needs-human'));
-  return independentApprovers(reviews, { ...from, notBefore });
+  const events = await getAll<PullEvent>(github, `issues/${String(number)}/events`);
+  return independentApprovers(reviews, { ...from, notBefore: approvalsCountFrom(events, held) });
 }
 
 /**
@@ -99,7 +112,16 @@ export async function policyFacts(
   pull: PolicyPull,
   owners: readonly string[],
 ): Promise<PolicyFacts> {
-  const approved = await approvers(github, pull, owners);
+  const approved = await codeOwnerApprovers(
+    github,
+    {
+      number: pull.number,
+      author: pull.user.login,
+      sha: pull.head.sha,
+      held: names(pull.labels).includes('needs-human'),
+    },
+    owners,
+  );
   const booth = approved.length > 0 ? undefined : await boothRoute(github, repository, pull);
   return { approvers: approved, booth };
 }

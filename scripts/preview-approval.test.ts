@@ -4,17 +4,19 @@ import { needsCodeOwner, previewVerdict } from './preview-approval.ts';
 
 const SHA = 'a'.repeat(40);
 const OWNERS = ['jedi4ever', 'joe'];
-const review = (login: string, state = 'APPROVED', commit_id = SHA) => ({
-  user: { login },
-  state,
-  commit_id,
-});
+const review = (
+  login: string,
+  state = 'APPROVED',
+  commit_id = SHA,
+  submitted_at = '2026-12-01T11:30:00Z',
+) => ({ user: { login }, state, commit_id, submitted_at });
 const file = (filename: string, previous_filename?: string) => ({ filename, previous_filename });
 /** Pull request #7 by `login`, changing `files`. */
 const world = (files: object[], reviews: object[] = [], login = 'jedi4ever'): Routes => ({
-  'GET pulls/7': { user: { login }, changed_files: files.length },
+  'GET pulls/7': { user: { login }, changed_files: files.length, labels: [] },
   'GET pulls/7/files': files,
   'GET pulls/7/reviews': reviews,
+  'GET issues/7/events': [],
 });
 const verdict = async (routes: Routes) => {
   const github = scriptedGitHub(routes);
@@ -66,6 +68,32 @@ describe('previewVerdict', () => {
     expect((await verdict(world(SHARED, [review('joe')], 'Joe'))).said).toBe('wait');
   });
 
+  it('counts no approval from before the branch was force-pushed, whatever commit GitHub says it is of', async () => {
+    // GitHub moves a review onto the new head when a force-push leaves the old commit behind.
+    const pushed = (reviewedAt: string) => ({
+      ...world(SHARED, [review('joe', 'APPROVED', SHA, reviewedAt)]),
+      'GET issues/7/events': [
+        { event: 'head_ref_force_pushed', created_at: '2026-12-01T12:00:00Z' },
+      ],
+    });
+    expect((await verdict(pushed('2026-12-01T11:59:59Z'))).said).toBe('wait');
+    expect((await verdict(pushed('2026-12-01T12:00:01Z'))).said).toBe('publish');
+  });
+
+  it('counts, on a held pull request, only an approval given after the hold', async () => {
+    const held = (reviewedAt: string, labels = [{ name: 'needs-human' }]) => ({
+      ...world(SHARED, [review('joe', 'APPROVED', SHA, reviewedAt)]),
+      'GET pulls/7': { user: { login: 'jedi4ever' }, changed_files: SHARED.length, labels },
+      'GET issues/7/events': [
+        { event: 'labeled', label: { name: 'needs-human' }, created_at: '2026-12-01T12:00:00Z' },
+      ],
+    });
+    expect((await verdict(held('2026-12-01T11:59:59Z'))).said).toBe('wait');
+    expect((await verdict(held('2026-12-01T12:00:01Z'))).said).toBe('publish');
+    // The hold came off again: the earlier approval stands.
+    expect((await verdict(held('2026-12-01T11:59:59Z', []))).said).toBe('publish');
+  });
+
   it('reads a file moved out of a booth at both its paths', async () => {
     const moved = [file('carnival/booths/holly/sandbox.ts', 'src/northpole/sandbox.ts')];
     expect((await verdict(world(moved))).said).toBe('wait');
@@ -75,9 +103,9 @@ describe('previewVerdict', () => {
 
   it('holds a pull request whose files GitHub didn’t all list', async () => {
     const routes = world([file('carnival/booths/holly/booth.ts')]);
-    routes['GET pulls/7'] = { user: { login: 'jedi4ever' }, changed_files: 3001 };
+    routes['GET pulls/7'] = { user: { login: 'jedi4ever' }, changed_files: 3001, labels: [] };
     expect((await verdict(routes)).said).toBe('wait');
-    routes['GET pulls/7'] = { user: { login: 'jedi4ever' }, changed_files: 1 };
+    routes['GET pulls/7'] = { user: { login: 'jedi4ever' }, changed_files: 1, labels: [] };
     expect((await verdict(routes)).said).toBe('publish');
   });
 

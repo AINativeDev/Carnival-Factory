@@ -99,11 +99,16 @@ describe('the deploy workflow', () => {
     }
   });
 
-  it('keeps a preview only when this workflow recorded that the rule passed for that commit', () => {
-    expect(workflow).toContain('[ "$(cat "$dir/.preview-owned" 2>/dev/null)" = "$sha" ]');
-    expect(at('echo "$sha" > "$dir/.preview-owned"')).toBeGreaterThan(
-      at('gh run download "$run" --name preview'),
-    );
+  it('records that the rules passed for a commit only once its build is placed', () => {
+    const placed = at('gh run download "$run" --name preview');
+    for (const record of ['.preview-sha', '.preview-owned', '.preview-cleared'])
+      expect(at(`echo "$sha" > "$dir/${record}"`), record).toBeGreaterThan(placed);
+  });
+
+  it('removes a preview without those records before any lookup that can skip it', () => {
+    const removed = at('rm -rf "$dir"\n            fi\n            if [ "$shown" = "$sha" ]');
+    expect(removed).toBeLessThan(at('run=$(gh run list --workflow preview-build.yml'));
+    expect(removed).toBeLessThan(at('before=$(gh pr view "$number"'));
   });
 
   it('reads the pull request’s head before and after the rule, and publishes only when both are this commit', () => {
@@ -118,19 +123,6 @@ describe('the deploy workflow', () => {
     expect(after).toBeGreaterThan(rule);
     expect(workflow).toContain('[ "$before" = "$sha" ] || continue');
     expect(workflow).toContain('[ "$after" = "$sha" ] || continue');
-  });
-
-  it('drops a preview that was never checked when its head has no build yet', () => {
-    const none = at('if [ -z "$run" ]; then');
-    const block = workflow.slice(none, workflow.indexOf('fi\n', none));
-    expect(block).toContain('[ -f "$dir/.preview-owned" ] || rm -rf "$dir"');
-    expect(block.trimEnd().endsWith('continue')).toBe(true);
-  });
-
-  it('drops a preview from before the approval rule when its head has no build yet', () => {
-    const none = at('if [ -z "$run" ]; then');
-    const block = workflow.slice(none, workflow.indexOf('fi\n', none));
-    expect(block).toContain('[ -f "$dir/.preview-cleared" ] || rm -rf "$dir"');
   });
 
   it('asks whether a code owner must approve first, by main’s own code, once the rule passed', () => {
@@ -155,13 +147,6 @@ describe('the deploy workflow', () => {
     expect(block).toContain('a code owner has to approve it first');
     expect(block).toContain('continue\n            fi');
     expect(block).not.toContain('.preview-');
-  });
-
-  it('keeps a preview only with its own record that the approval rule let that commit through', () => {
-    expect(workflow).toContain('[ "$(cat "$dir/.preview-cleared" 2>/dev/null)" = "$sha" ]');
-    expect(at('echo "$sha" > "$dir/.preview-cleared"')).toBeGreaterThan(
-      at('gh run download "$run" --name preview'),
-    );
   });
 
   it('runs again when a review changes, so an approval publishes the preview', () => {

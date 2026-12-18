@@ -16,8 +16,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SETTINGS } from '../src/settings.ts';
-import { get, getAll, githubClient, type GitHub } from './merge-gate-github.ts';
-import { defaultOwners, independentApprovers, type Review } from './merge-policy-approval.ts';
+import { get, getAll, githubClient, names, type GitHub } from './merge-gate-github.ts';
+import { defaultOwners } from './merge-policy-approval.ts';
+import { codeOwnerApprovers } from './merge-policy-facts.ts';
 
 /** The one folder CODEOWNERS gives no owner: what changes only here merges unreviewed. */
 const BOOTHS = 'carnival/booths/';
@@ -30,14 +31,16 @@ export const needsCodeOwner = (files: readonly string[]) =>
  * What to do with the preview of pull request `number` at head commit `sha`,
  * with CODEOWNERS' default `owners`. A renamed file counts at both its paths,
  * and a pull request with more files than GitHub lists is taken to change
- * shared code.
+ * shared code. The approval is read as the merge policy reads it: one given
+ * before the branch was force-pushed, or before a hold, doesn't count.
  */
 export async function previewVerdict(
   github: GitHub,
   { number, sha, owners }: { number: number; sha: string; owners: readonly string[] },
 ): Promise<'publish' | 'wait'> {
   const path = `pulls/${String(number)}`;
-  const pull = await get<{ user: { login: string }; changed_files: number }>(github, path);
+  type Asked = { user: { login: string }; changed_files: number; labels: { name: string }[] };
+  const pull = await get<Asked>(github, path);
   const listed = await getAll<{ filename: string; previous_filename?: string }>(
     github,
     `${path}/files`,
@@ -46,12 +49,11 @@ export async function previewVerdict(
     file.previous_filename ? [file.filename, file.previous_filename] : [file.filename],
   );
   if (listed.length >= pull.changed_files && !needsCodeOwner(files)) return 'publish';
-  const approvers = independentApprovers(await getAll<Review>(github, `${path}/reviews`), {
+  const approvers = await codeOwnerApprovers(
+    github,
+    { number, author: pull.user.login, sha, held: names(pull.labels).includes('needs-human') },
     owners,
-    author: pull.user.login,
-    sha,
-    heldSince: undefined,
-  });
+  );
   return approvers.length > 0 ? 'publish' : 'wait';
 }
 

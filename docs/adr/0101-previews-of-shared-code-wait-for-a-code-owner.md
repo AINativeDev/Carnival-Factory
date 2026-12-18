@@ -27,7 +27,11 @@ match, while the participant's journey stays automatic end to end.
 - Any other pull request gets its preview only once a code owner on the
   default line of `main`'s `CODEOWNERS`, other than its author, approved the
   commit the preview shows. It is the approval the merge policy counts, read
-  by the same code.
+  by the same code: one given before the branch was force-pushed, or before
+  a `needs-human` hold, doesn't count.
+- A preview without the deploy's record that this rule let its commit
+  through is removed before anything is looked up, so one placed before the
+  rule is gone even when a lookup then fails.
 - Until then the preview's address says it waits for a code owner. A review
   starts the deploy again, so the approval publishes it.
 - The deploy decides, from `main`'s own code, never the pull request's.
