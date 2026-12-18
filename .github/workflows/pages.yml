@@ -381,11 +381,12 @@ jobs:
             run=$(gh run list --workflow preview-build.yml --commit "$sha" --status success \
               --limit 1 --json databaseId --jq '.[0].databaseId // empty')
             if [ -z "$run" ]; then
-              # No build of this head yet. A preview with the deploy's record
-              # stays, as the rule passed for the commit it shows; one from
-              # before that record was never checked, so it goes until a build
-              # of this head is.
+              # No build of this head yet. A preview with the deploy's records
+              # stays, as both rules passed for the commit it shows; one from
+              # before either record was never asked that rule, so it goes
+              # until a build of this head is.
               [ -f "$dir/.preview-owned" ] || rm -rf "$dir"
+              [ -f "$dir/.preview-cleared" ] || rm -rf "$dir"
               continue
             fi
             # A preview goes live on the site's own address, so it is only for a

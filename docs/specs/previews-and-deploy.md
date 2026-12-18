@@ -98,7 +98,8 @@ the page never calls GitHub.
   waits too. The deploy asks after the ownership rule passes and before it
   reads the head again; a lookup that fails changes nothing. A preview is
   kept only with the deploy's own record that this rule let its commit
-  through, so one placed before the rule is asked about once more (enforced
+  through, so one placed before the rule is asked about once more, and goes
+  meanwhile when its pull request's head has no build yet (enforced
   by: scripts/preview-approval.ts, scripts/preview-approval.test.ts,
   scripts/pages-workflow.test.ts).
 - The workflows hold their tokens close

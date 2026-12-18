@@ -122,9 +122,15 @@ describe('the deploy workflow', () => {
 
   it('drops a preview that was never checked when its head has no build yet', () => {
     const none = at('if [ -z "$run" ]; then');
-    expect(workflow.slice(none, none + 200)).toContain(
-      '[ -f "$dir/.preview-owned" ] || rm -rf "$dir"\n              continue',
-    );
+    const block = workflow.slice(none, workflow.indexOf('fi\n', none));
+    expect(block).toContain('[ -f "$dir/.preview-owned" ] || rm -rf "$dir"');
+    expect(block.trimEnd().endsWith('continue')).toBe(true);
+  });
+
+  it('drops a preview from before the approval rule when its head has no build yet', () => {
+    const none = at('if [ -z "$run" ]; then');
+    const block = workflow.slice(none, workflow.indexOf('fi\n', none));
+    expect(block).toContain('[ -f "$dir/.preview-cleared" ] || rm -rf "$dir"');
   });
 
   it('asks whether a code owner must approve first, by main’s own code, once the rule passed', () => {
