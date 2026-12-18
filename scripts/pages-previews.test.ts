@@ -108,9 +108,10 @@ describe('the deploy’s previews step', () => {
     expect(run({ preview: legacy, lookup: 'fails' }).page).toBeUndefined();
     // Whichever record is missing, or of another commit.
     for (const records of [['.preview-sha', '.preview-cleared'], ['.preview-cleared'], []])
-      expect(run({ preview: { shows: HEAD, records }, lookup: 'fails' }).page, `${records}`).toBe(
-        undefined,
-      );
+      expect(
+        run({ preview: { shows: HEAD, records }, lookup: 'fails' }).page,
+        records.join(' '),
+      ).toBe(undefined);
   });
 
   it('removes it too when its head has no build yet, or moved on', () => {
