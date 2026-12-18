@@ -60,3 +60,5 @@ the run in progress, who is steering and the best score, for one visit.
   `bellFlash`, `scarfBell`, `drawScarfBell`), tested in `bell.test.ts`, and the
   snow on it in `scarf-snow.ts` (`scarfSnow`, `drawScarfSnow`), tested in
   `scarf-snow.test.ts`.
+
+<!-- Merge policy test (INC-526): not to be merged. -->

@@ -153,3 +153,5 @@ scene.
 A game counts every tap, even two quick ones between frames, and its score
 lasts for the visit: it starts again next time, since a booth can't store
 anything.
+
+<!-- Merge policy test (INC-526): not to be merged. -->
