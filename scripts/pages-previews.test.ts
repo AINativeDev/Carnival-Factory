@@ -79,6 +79,9 @@ describe('the deploy’s previews step', () => {
       writeFileSync(join(root, 'bin', name), script);
       chmodSync(join(root, 'bin', name), 0o755);
     }
+    // The live site's history is there to copy beside each preview, or beside none.
+    mkdirSync(join(root, 'site'));
+    writeFileSync(join(root, 'site/square-history.json'), '{}');
     if (preview) {
       mkdirSync(dir, { recursive: true });
       writeFileSync(join(dir, 'index.html'), 'before');

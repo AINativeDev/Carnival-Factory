@@ -480,7 +480,12 @@ jobs:
           history=main/square-history.json
           [ -f "$history" ] || history=site/square-history.json
           if [ -f "$history" ]; then
-            for dir in site/previews/pr-*/; do cp "$history" "$dir"; done
+            # With no preview at all the pattern matches nothing and stays as
+            # written, which is no folder to copy into.
+            for dir in site/previews/pr-*/; do
+              [ -d "$dir" ] || continue
+              cp "$history" "$dir"
+            done
           fi
 
       - name: Commit and push gh-pages
