@@ -15,12 +15,7 @@ import { evaluateGate } from './booth-gate.ts';
 import { gatherFacts } from './merge-gate-facts.ts';
 import { get, getAll, names, type GitHub, type Pull } from './merge-gate-github.ts';
 import { boothRequest, fromFactory } from './merge-gate-requests.ts';
-import {
-  approvalsCountFrom,
-  independentApprovers,
-  type PullEvent,
-  type Review,
-} from './merge-policy-approval.ts';
+import { codeOwnerApprovers } from './merge-policy-approvers.ts';
 import { workflowChecks } from './merge-policy-checks.ts';
 import type { BoothRoute, PolicyFacts } from './merge-policy.ts';
 import { isMaintainer, type IssueEvent } from './ownership.ts';
@@ -74,21 +69,6 @@ async function boothRoute(
 }
 
 /**
- * The code owners who approve `pull`'s head commit. Its events are read only
- * when a review would count by its commit, to see whether it was given
- * before a force-push or a hold.
- */
-async function approvers(github: GitHub, pull: PolicyPull, owners: readonly string[]) {
-  const reviews = await getAll<Review>(github, `pulls/${String(pull.number)}/reviews`);
-  const from = { owners, author: pull.user.login, sha: pull.head.sha };
-  const byCommit = independentApprovers(reviews, { ...from, notBefore: undefined });
-  if (byCommit.length === 0) return byCommit;
-  const events = await getAll<PullEvent>(github, `issues/${String(pull.number)}/events`);
-  const notBefore = approvalsCountFrom(events, names(pull.labels).includes('needs-human'));
-  return independentApprovers(reviews, { ...from, notBefore });
-}
-
-/**
  * The facts about `pull` in `repository`, with CODEOWNERS' default `owners`.
  * An approval settles the status on its own, so the booth is only looked at
  * without one.
@@ -99,7 +79,16 @@ export async function policyFacts(
   pull: PolicyPull,
   owners: readonly string[],
 ): Promise<PolicyFacts> {
-  const approved = await approvers(github, pull, owners);
+  const approved = await codeOwnerApprovers(
+    github,
+    {
+      number: pull.number,
+      author: pull.user.login,
+      sha: pull.head.sha,
+      held: names(pull.labels).includes('needs-human'),
+    },
+    owners,
+  );
   const booth = approved.length > 0 ? undefined : await boothRoute(github, repository, pull);
   return { approvers: approved, booth };
 }

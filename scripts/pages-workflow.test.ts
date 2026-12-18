@@ -99,11 +99,16 @@ describe('the deploy workflow', () => {
     }
   });
 
-  it('keeps a preview only when this workflow recorded that the rule passed for that commit', () => {
-    expect(workflow).toContain('[ "$(cat "$dir/.preview-owned" 2>/dev/null)" = "$sha" ]');
-    expect(at('echo "$sha" > "$dir/.preview-owned"')).toBeGreaterThan(
-      at('gh run download "$run" --name preview'),
-    );
+  it('records that the rules passed for a commit only once its build is placed', () => {
+    const placed = at('gh run download "$run" --name preview');
+    for (const record of ['.preview-sha', '.preview-owned', '.preview-cleared'])
+      expect(at(`echo "$sha" > "$dir/${record}"`), record).toBeGreaterThan(placed);
+  });
+
+  it('removes a preview without those records before any lookup that can skip it', () => {
+    const removed = at('rm -rf "$dir"\n            fi\n            if [ "$shown" = "$sha" ]');
+    expect(removed).toBeLessThan(at('run=$(gh run list --workflow preview-build.yml'));
+    expect(removed).toBeLessThan(at('before=$(gh pr view "$number"'));
   });
 
   it('reads the pull request’s head before and after the rule, and publishes only when both are this commit', () => {
@@ -120,11 +125,33 @@ describe('the deploy workflow', () => {
     expect(workflow).toContain('[ "$after" = "$sha" ] || continue');
   });
 
-  it('drops a preview that was never checked when its head has no build yet', () => {
-    const none = at('if [ -z "$run" ]; then');
-    expect(workflow.slice(none, none + 200)).toContain(
-      '[ -f "$dir/.preview-owned" ] || rm -rf "$dir"\n              continue',
-    );
+  it('asks whether a code owner must approve first, by main’s own code, once the rule passed', () => {
+    const rule = at('node main/scripts/check-booth-ownership.ts');
+    const ask = at('node main/scripts/preview-approval.ts) || continue');
+    const after = at('after=$(gh pr view "$number"');
+    expect(ask).toBeGreaterThan(rule);
+    expect(ask).toBeLessThan(after);
+    const asked = workflow.slice(workflow.lastIndexOf('if [ "$owned" = yes ]; then', ask), after);
+    expect(asked).toContain('PR_NUMBER="$number" HEAD_SHA="$sha"');
+    expect(asked).toContain('publish) ;;');
+    expect(asked).toContain('wait) approved=no ;;');
+    // Any other answer changes nothing, and the next run asks again.
+    expect(asked).toContain('*) continue ;;');
+  });
+
+  it('says a preview waits for a code owner, and downloads nothing for it', () => {
+    const waiting = at('if [ "$approved" = no ]; then');
+    const download = at('gh run download "$run" --name preview');
+    expect(waiting).toBeLessThan(download);
+    const block = workflow.slice(waiting, download);
+    expect(block).toContain('a code owner has to approve it first');
+    expect(block).toContain('continue\n            fi');
+    expect(block).not.toContain('.preview-');
+  });
+
+  it('runs again when a review changes, so an approval publishes the preview', () => {
+    expect(workflow).toContain('workflows: [CI, Preview build, Merge policy wake]');
+    expect(workflow).toContain("github.event.workflow_run.name == 'Merge policy wake' ||");
   });
 
   it('touches no checked preview until the rule and both lookups are in', () => {

@@ -9,14 +9,31 @@ the page never calls GitHub.
 - **Preview build** runs on a pull request from this repository: one job
   builds `dist/` and uploads it, another runs the smoke test and uploads its
   screenshots. Pull requests from forks get no preview.
-- **Deploy to GitHub Pages** runs on a push to main, a successful Preview
-  build, a pull request closed unmerged or `needs-human` going on or off one,
-  an issue event on a `booth-request` issue, and by hand. It
+- **Deploy to GitHub Pages** runs when CI succeeds on main (its push's run or
+  a dispatched one), on a successful Preview build, when a review changes
+  (through **Merge policy wake**), a pull request closed
+  unmerged or `needs-human` going on or off one, an issue event on a
+  `booth-request` issue, and by hand. It no longer runs on the push itself. It
   skips with a note when Pages is off. Its first job appears as **Pages
   availability**, leaving the required `check` name to CI.
+- The live map is main as full CI passed it
+  ([ADR 0100](../adr/0100-the-map-publishes-after-full-ci.md)). Each run asks
+  whether full CI passed on the commit of main it checked out: the newest CI
+  run of that commit from a push or a dispatch on main, completed and
+  succeeded. Only then does it gather main's data and build main into the
+  root, and it records that commit in `main-sha.txt` beside the page. While
+  that run is missing, running or failed, the root stays as published, a
+  notice says so, and the previews are still reconciled and published. That
+  holds only for a root this workflow put there: when `gh-pages` was last
+  pushed by anyone else and `main` can't be built, the run stops and
+  publishes nothing, since the root left there is theirs and only a build of
+  `main` replaces it. When GitHub can't be asked, the run stops and changes
+  nothing. A run by hand
+  retries: it publishes main under the same rule (enforced by:
+  scripts/pages-state.test.ts, scripts/pages-main.test.ts).
 - Its steps, from main's own code: read every square's history and the
-  factory's numbers, afresh only on a push or a publish by hand or by the gate
-  after its merge, and otherwise reused from the `square-history.json` the
+  factory's numbers, afresh only for a commit of main not published yet or on
+  a run by hand, and otherwise reused from the `square-history.json` the
   last deploy published beside the page, since only a merge changes them and
   reading them all is the costliest call on the API budget the workflows share
   ([ADR 0054](../adr/0054-history-only-after-a-merge.md); enforced by:
@@ -61,13 +78,37 @@ the page never calls GitHub.
   rule, as `main`'s own `scripts/check-booth-ownership.ts` reads it during the
   deploy, never as a check on the pull request reports it. Until then its
   address says the preview isn't published. A preview is kept only with the
-  deploy's own record that the rule passed for the commit it shows; one from
-  before that record goes until a build of its pull request's head is checked. The pull
+  deploy's own records that this rule and the approval rule below passed for
+  the commit it shows; one without them is removed before the deploy looks
+  anything up, so it is gone whatever those lookups answer. The pull
   request's head is read before and after the rule, and nothing published is
   touched unless both are that commit and the rule gave an answer: a lookup
   or a check that fails changes nothing, and the next run tries again
   (enforced by:
   scripts/pages-workflow.test.ts).
+- A preview of anything but booths waits for a code owner
+  ([ADR 0101](../adr/0101-previews-of-shared-code-wait-for-a-code-owner.md)).
+  A pull request whose every changed file is under `carnival/booths/`, a
+  renamed file at both its paths, gets its preview with nobody approving: a
+  booth's code runs in the sandbox, and the booth merges the same way. Any
+  other pull request can change the page or the sandbox itself, and needs a
+  code owner's approval to merge, so its preview is published only once a
+  code owner on `main`'s `CODEOWNERS` default line, other than its author,
+  approved the commit it shows. Until then its address says the preview
+  waits for a code owner. A pull request with more files than GitHub lists
+  waits too. The deploy asks after the ownership rule passes and before it
+  reads the head again; a lookup that fails changes nothing more. The
+  approval is read as the merge policy reads it
+  ([merge policy](merge-policy.md)): one given before the branch was last
+  force-pushed, or before `needs-human` went on, doesn't count. A preview
+  placed before this rule has no record that it let its commit through, so
+  it goes at once, also when a lookup then fails or its head has no build
+  yet (enforced by: scripts/preview-approval.ts,
+  scripts/preview-approval.test.ts, scripts/pages-workflow.test.ts,
+  scripts/pages-previews.test.ts, which runs the step itself). The deploy
+  asks this also in a run that leaves `main` unbuilt and installs no
+  packages, so the script and every file it loads import none (enforced by:
+  scripts/preview-approval-standalone.test.ts).
 - The workflows hold their tokens close
   ([ADR 0078](../adr/0078-workflows-hold-their-tokens-close.md)): every
   checkout keeps the token out of `.git/config` (`persist-credentials: false`),
@@ -98,12 +139,15 @@ the page never calls GitHub.
 ## Where it lives
 
 `.github/workflows/pages.yml`, `.github/workflows/preview-build.yml`,
-`vite.config.ts`, `scripts/write-square-history.ts`, `scripts/write-pending.ts`,
+`scripts/pages-state.ts`, `scripts/preview-approval.ts`, `vite.config.ts`, `scripts/write-square-history.ts`, `scripts/write-pending.ts`,
 `scripts/download-avatars.ts`, `scripts/season-data.ts`,
 `scripts/share-pages.ts`, `src/updates.ts`.
 
 ## Tested by
 
 `scripts/share-pages.test.ts`, `scripts/avatars.test.ts`,
-`src/updates.test.ts`, `scripts/square-history.test.ts`. The workflows have
-no automated test.
+`src/updates.test.ts`, `scripts/square-history.test.ts`,
+`scripts/pages-state.test.ts`, `scripts/preview-approval.test.ts`,
+`scripts/pages-workflow.test.ts`,
+`scripts/pages-main.test.ts` and `scripts/deploy-history.test.ts` (the deploy
+workflow's wiring). The Preview build has no automated test.

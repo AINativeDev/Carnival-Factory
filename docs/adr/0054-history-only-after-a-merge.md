@@ -1,6 +1,6 @@
 # 0054. Read the squares' history only after a merge
 
-- Status: Accepted
+- Status: Accepted, superseded in part by [0100](0100-the-map-publishes-after-full-ci.md)
 - Date: 2026-11-26
 - Spec: [previews-and-deploy.md](../specs/previews-and-deploy.md)
 
