@@ -63,6 +63,15 @@ export function askedAbout(reply: string): string | undefined {
   return /\n<!-- asked:([0-9a-f]{64}) -->$/.exec(reply)?.[1];
 }
 
+/**
+ * The fingerprint of the request the assessors accepted, read off the hidden
+ * last line of that reply. It is how the merge policy tells whether the
+ * request still reads as it did when it was accepted (docs/specs/merge-policy.md).
+ */
+export function acceptedAs(reply: string): string | undefined {
+  return /\n<!-- accepted:([0-9a-f]{64}) -->$/.exec(reply)?.[1];
+}
+
 /** The words for a request that needs something from its author, or undefined when the vote lacks them. */
 function asking(vote: Vote, site: string): string | undefined {
   if (vote.ask === 'booth-first')
@@ -86,7 +95,7 @@ export function decisionReply(vote: Vote, author: string, site: string): string 
   if (vote.verdict === 'accept') {
     const merges =
       vote.kind === 'level' ? ' A maintainer merges a level once its checks pass.' : '';
-    words = `Thanks. This fits your ${vote.kind}, \`carnival/${vote.kind}s/${author.toLowerCase()}/\`, so the factory is building it now. It'll open a pull request and link it here, where you can follow each check.${merges} ${how}`;
+    words = `Thanks. This fits your ${vote.kind}, \`carnival/${vote.kind}s/${author.toLowerCase()}/\`, so the factory is building it now. It'll open a pull request and link it here, where you can follow each check.${merges} ${how}\n<!-- accepted:${vote.request} -->`;
   } else if (vote.verdict === 'needs-info') {
     const question = asking(vote, site);
     words = question === undefined ? undefined : `${question}\n<!-- asked:${vote.request} -->`;

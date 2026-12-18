@@ -5,7 +5,7 @@
  * request through this one file, so the fingerprint a vote carries and the
  * one the workflow checks it against are made of the same things.
  */
-import { askedAbout, DECISION_MARKER } from './assessment-consensus.ts';
+import { acceptedAs, askedAbout, DECISION_MARKER } from './assessment-consensus.ts';
 import { fingerprint, type ThreadEntry } from './assessment-vote.ts';
 import { ACTIONS_BOT } from './ticket-edits.ts';
 
@@ -105,6 +105,20 @@ export function answered(issue: RequestIssue): boolean {
   if (asked === undefined) return false;
   const before = fingerprint(issue.title, issue.body ?? '', issue.thread.slice(0, last));
   return last < issue.thread.length - 1 || before !== asked;
+}
+
+/**
+ * Whether a request still reads as it did when the assessors accepted it:
+ * the factory's last reply is the accept, it names the fingerprint of
+ * everything before it, and the author has said nothing since. An edit to the
+ * title or body, or a comment after the accept, may ask for something nobody
+ * assessed, so it no longer counts as accepted.
+ */
+export function stillAsAccepted(issue: RequestIssue): boolean {
+  const last = issue.thread.map(({ by }) => by).lastIndexOf('factory');
+  const accepted = acceptedAs(issue.thread[last]?.body ?? '');
+  if (accepted === undefined || last !== issue.thread.length - 1) return false;
+  return fingerprint(issue.title, issue.body ?? '', issue.thread.slice(0, last)) === accepted;
 }
 
 /** How many comments one page of the API holds. */

@@ -106,6 +106,9 @@ scripts/auto-merge-booths-needs-human.test.ts):
    enforced by: scripts/review-model.test.ts).
 9. **No one has asked to hold it** (hard): no `needs-human` label.
 
+The [merge policy](merge-policy.md) reports the same decision as a commit
+status, which GitHub can require, and is stricter on three of these steps.
+
 A person's booth changes merge one after another as each passes, with no
 waiting time between them ([ADR 0052](../adr/0052-no-hourly-limit.md)).
 

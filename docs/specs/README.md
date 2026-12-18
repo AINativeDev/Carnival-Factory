@@ -29,6 +29,7 @@ the [glossary](../glossary.md).
 - [Levels](levels.md): a participant's own world, as plain data, reached by sleigh.
 - [Booth and level requests](booth-requests.md): the issue forms, the assessment and the factory's actions.
 - [Auto-merge gate](auto-merge-gate.md): when a booth's pull request merges on its own.
+- [Merge policy](merge-policy.md): the one status that says whether a pull request may merge.
 - [Construction sites](construction-sites.md): booths being built, `pending.json` and the stages of a request.
 - [Visit panel and history](visit-panel-and-history.md): the HUD inside a square, Share, credits and "How was this built?".
 - [Booths panel](booths-panel.md): search, sections and "This is me".
