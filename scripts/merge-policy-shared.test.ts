@@ -18,6 +18,7 @@ const withRoutes = (change: object) => ({
   ...passingBooth(),
   'GET pulls/8/reviews': [],
   'GET pulls/9/reviews': [],
+  'GET issues/8/events': [],
   ...change,
 });
 const person = (number: number, sha = SHA) =>

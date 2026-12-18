@@ -110,7 +110,7 @@ describe('a pull request that isn’t the factory’s booth', () => {
     expect(await statusOf(heldBooth('2026-12-01T11:50:00Z', [other, off]))).toEqual(failed);
   });
 
-  it('holds any other pull request the same way, and reads no events for one that isn’t held', async () => {
+  it('holds any other pull request the same way, and reads no events for one nobody approved', async () => {
     const mine = { ...person, labels: HELD };
     const routes = (reviewedAt: string) =>
       only(mine, {
@@ -122,9 +122,23 @@ describe('a pull request that isn’t the factory’s booth', () => {
       ...PASSED,
       description: 'Approved at this commit by code owner joe',
     });
-    const free = await runRound(only(person, { 'GET pulls/7/reviews': [approval('joe')] }));
-    expect(free.requests.map(({ path }) => path)).not.toContain(
+    const unapproved = await runRound(only(mine));
+    expect(unapproved.requests.map(({ path }) => path)).not.toContain(
       'issues/7/events?per_page=100&page=1',
     );
+  });
+
+  it('counts no approval from before its branch was force-pushed, whatever commit GitHub says it is of', async () => {
+    // GitHub moves a review onto the new head when a force-push leaves the old commit behind.
+    const routes = (reviewedAt: string) =>
+      only(person, {
+        'GET pulls/7/reviews': [approval('joe', 'APPROVED', SHA, reviewedAt)],
+        'GET issues/7/events': [{ event: 'head_ref_force_pushed', created_at: HOLD }],
+      });
+    expect(await statusOf(routes('2026-12-01T11:40:00Z'))).toEqual(NEEDS_OWNER);
+    expect(await statusOf(routes('2026-12-01T11:50:00Z'))).toEqual({
+      ...PASSED,
+      description: 'Approved at this commit by code owner joe',
+    });
   });
 });

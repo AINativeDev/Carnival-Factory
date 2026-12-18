@@ -15,7 +15,12 @@ import { evaluateGate } from './booth-gate.ts';
 import { gatherFacts } from './merge-gate-facts.ts';
 import { get, getAll, names, type GitHub, type Pull } from './merge-gate-github.ts';
 import { boothRequest, fromFactory } from './merge-gate-requests.ts';
-import { independentApprovers, type Review } from './merge-policy-approval.ts';
+import {
+  approvalsCountFrom,
+  independentApprovers,
+  type PullEvent,
+  type Review,
+} from './merge-policy-approval.ts';
 import { workflowChecks } from './merge-policy-checks.ts';
 import type { BoothRoute, PolicyFacts } from './merge-policy.ts';
 import { isMaintainer, type IssueEvent } from './ownership.ts';
@@ -69,18 +74,18 @@ async function boothRoute(
 }
 
 /**
- * When `needs-human` last went on `pull`, or undefined when it isn't held. A
- * hold with no record of when it went on reads as later than any review, so
- * no approval outlasts it.
+ * The code owners who approve `pull`'s head commit. Its events are read only
+ * when a review would count by its commit, to see whether it was given
+ * before a force-push or a hold.
  */
-async function heldSince(github: GitHub, pull: PolicyPull): Promise<string | undefined> {
-  if (!names(pull.labels).includes('needs-human')) return undefined;
-  type Labelled = IssueEvent & { created_at: string };
-  const events = await getAll<Labelled>(github, `issues/${String(pull.number)}/events`);
-  const last = events
-    .filter((event) => event.event === 'labeled' && event.label?.name === 'needs-human')
-    .at(-1);
-  return last?.created_at ?? '9999';
+async function approvers(github: GitHub, pull: PolicyPull, owners: readonly string[]) {
+  const reviews = await getAll<Review>(github, `pulls/${String(pull.number)}/reviews`);
+  const from = { owners, author: pull.user.login, sha: pull.head.sha };
+  const byCommit = independentApprovers(reviews, { ...from, notBefore: undefined });
+  if (byCommit.length === 0) return byCommit;
+  const events = await getAll<PullEvent>(github, `issues/${String(pull.number)}/events`);
+  const notBefore = approvalsCountFrom(events, names(pull.labels).includes('needs-human'));
+  return independentApprovers(reviews, { ...from, notBefore });
 }
 
 /**
@@ -94,13 +99,7 @@ export async function policyFacts(
   pull: PolicyPull,
   owners: readonly string[],
 ): Promise<PolicyFacts> {
-  const reviews = await getAll<Review>(github, `pulls/${String(pull.number)}/reviews`);
-  const approvers = independentApprovers(reviews, {
-    owners,
-    author: pull.user.login,
-    sha: pull.head.sha,
-    heldSince: await heldSince(github, pull),
-  });
-  const booth = approvers.length > 0 ? undefined : await boothRoute(github, repository, pull);
-  return { approvers, booth };
+  const approved = await approvers(github, pull, owners);
+  const booth = approved.length > 0 ? undefined : await boothRoute(github, repository, pull);
+  return { approvers: approved, booth };
 }
