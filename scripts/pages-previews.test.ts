@@ -39,7 +39,7 @@ case "$1 $2" in
   "pr list") [[ "$*" == *"--state open"* ]] && echo "7 ${HEAD}" ;;
   "run list") echo "$BUILD" ;;
   "pr view") [ "$LOOKUP" = fails ] && exit 1; echo "${HEAD}" ;;
-  "run download") [[ "$*" == *"--name preview"* ]] || exit 1; mkdir -p "$7"; echo built > "$7/index.html" ;;
+  "run download") [[ "$DOWNLOAD" != fails && "$*" == *"--name preview"* ]] || exit 1; mkdir -p "$7"; echo built > "$7/index.html" ;;
 esac
 `;
 /** `node` as the step calls it: the ownership rule passes, and the approval rule says $APPROVAL. */
@@ -55,6 +55,8 @@ interface Scripted {
   build?: boolean;
   lookup?: 'answers' | 'fails';
   approval?: string;
+  /** Whether the build's files can still be downloaded: GitHub keeps them for 7 days. */
+  download?: 'answers' | 'fails';
 }
 
 describe('the deploy’s previews step', () => {
@@ -64,7 +66,8 @@ describe('the deploy’s previews step', () => {
   });
 
   /** Runs the step in a folder of its own, and returns what pull request #7's preview is after. */
-  function run({ preview, build = true, lookup = 'answers', approval = 'publish' }: Scripted) {
+  function run(scripted: Scripted) {
+    const { preview, build = true, lookup = 'answers', approval = 'publish' } = scripted;
     const root = mkdtempSync(join(tmpdir(), 'previews-'));
     folders.push(root);
     const dir = join(root, 'site/previews/pr-7');
@@ -90,6 +93,7 @@ describe('the deploy’s previews step', () => {
         BUILD: build ? '99' : '',
         LOOKUP: lookup,
         APPROVAL: approval,
+        DOWNLOAD: scripted.download ?? 'answers',
       },
     });
     const page = join(dir, 'index.html');
@@ -133,6 +137,12 @@ describe('the deploy’s previews step', () => {
     expect(run({})).toEqual({ page: 'built', cleared: true });
     const legacy = { shows: HEAD, records: LEGACY };
     expect(run({ preview: legacy })).toEqual({ page: 'built', cleared: true });
+  });
+
+  it('carries on, changing nothing, when the head’s build can no longer be downloaded', () => {
+    const earlier = { shows: EARLIER, records: ALL };
+    expect(run({ preview: earlier, download: 'fails' })).toEqual({ page: 'before', cleared: true });
+    expect(run({ download: 'fails' }).page).toBeUndefined();
   });
 
   it('puts a notice in its place, with no record, while it waits for a code owner', () => {

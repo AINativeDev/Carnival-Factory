@@ -49,6 +49,10 @@ the page never calls GitHub.
 - An open pull request's preview is the successful Preview build of its head
   commit. A closed pull request's preview becomes a page that redirects to the
   live map, keeping the hash.
+- GitHub keeps a build's files for 7 days. When a head's build can no longer
+  be downloaded, the deploy carries on without that preview, leaves what is
+  published for it as it was and says so in the run's log; a new Preview build
+  of the head brings it back (enforced by: scripts/pages-previews.test.ts).
 - The Preview comment (`<!-- pr-preview -->`) links the preview, the map's
   screenshot, and each changed square with its screenshot.
 - Share links from a preview point at the live site's share page.
