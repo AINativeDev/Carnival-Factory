@@ -11,14 +11,15 @@
  * Run by .github/workflows/pages.yml from main's own code, with GITHUB_TOKEN
  * and GITHUB_REPOSITORY set, so the code owners are main's. It prints
  * `publish` or `wait`, reads the pull request through the API and never
- * checks out or runs its code.
+ * checks out or runs its code. The deploy runs it before any package is
+ * installed, when main isn't built, so it and all it imports use Node alone.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SETTINGS } from '../src/settings.ts';
 import { get, getAll, githubClient, names, type GitHub } from './merge-gate-github.ts';
 import { defaultOwners } from './merge-policy-approval.ts';
-import { codeOwnerApprovers } from './merge-policy-facts.ts';
+import { codeOwnerApprovers } from './merge-policy-approvers.ts';
 
 /** The one folder CODEOWNERS gives no owner: what changes only here merges unreviewed. */
 const BOOTHS = 'carnival/booths/';

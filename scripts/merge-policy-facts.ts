@@ -15,12 +15,7 @@ import { evaluateGate } from './booth-gate.ts';
 import { gatherFacts } from './merge-gate-facts.ts';
 import { get, getAll, names, type GitHub, type Pull } from './merge-gate-github.ts';
 import { boothRequest, fromFactory } from './merge-gate-requests.ts';
-import {
-  approvalsCountFrom,
-  independentApprovers,
-  type PullEvent,
-  type Review,
-} from './merge-policy-approval.ts';
+import { codeOwnerApprovers } from './merge-policy-approvers.ts';
 import { workflowChecks } from './merge-policy-checks.ts';
 import type { BoothRoute, PolicyFacts } from './merge-policy.ts';
 import { isMaintainer, type IssueEvent } from './ownership.ts';
@@ -71,34 +66,6 @@ async function boothRoute(
     `compare/${encodeURIComponent(pull.base.ref)}...${sha}`,
   );
   return { acceptedBy: await acceptedBy(github, issue.number), upToDate: behind_by === 0, gate };
-}
-
-/** What approval reads of a pull request: who wrote it, the commit asked about, and whether it is held. */
-export interface Approvable {
-  number: number;
-  author: string;
-  sha: string;
-  /** It carries `needs-human`. */
-  held: boolean;
-}
-
-/**
- * The code owners among `owners` who approve commit `sha` of a pull request.
- * Its events are read only when a review would count by its commit, to see
- * whether it was given before a force-push or a hold. The deploy asks the
- * same of a preview (scripts/preview-approval.ts).
- */
-export async function codeOwnerApprovers(
-  github: GitHub,
-  { number, author, sha, held }: Approvable,
-  owners: readonly string[],
-): Promise<string[]> {
-  const reviews = await getAll<Review>(github, `pulls/${String(number)}/reviews`);
-  const from = { owners, author, sha };
-  const byCommit = independentApprovers(reviews, { ...from, notBefore: undefined });
-  if (byCommit.length === 0) return byCommit;
-  const events = await getAll<PullEvent>(github, `issues/${String(number)}/events`);
-  return independentApprovers(reviews, { ...from, notBefore: approvalsCountFrom(events, held) });
 }
 
 /**

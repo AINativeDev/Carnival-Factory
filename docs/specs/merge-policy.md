@@ -119,6 +119,7 @@ scripts/merge-policy.test.ts):
 runner the workflow starts: it reads its settings and `main`'s `CODEOWNERS`,
 and runs one round, `scripts/merge-policy-round.ts`. The round gathers the
 facts (`scripts/merge-policy-facts.ts`, with `scripts/merge-policy-approval.ts`
+and `scripts/merge-policy-approvers.ts`
 for the code owners, `scripts/merge-policy-checks.ts` for the required checks,
 and the merge gate's `scripts/merge-gate-facts.ts` and `scripts/booth-gate.ts`)
 and posts the status. `.github/workflows/merge-policy.yml` and

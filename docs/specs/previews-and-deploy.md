@@ -105,7 +105,10 @@ the page never calls GitHub.
   it goes at once, also when a lookup then fails or its head has no build
   yet (enforced by: scripts/preview-approval.ts,
   scripts/preview-approval.test.ts, scripts/pages-workflow.test.ts,
-  scripts/pages-previews.test.ts, which runs the step itself).
+  scripts/pages-previews.test.ts, which runs the step itself). The deploy
+  asks this also in a run that leaves `main` unbuilt and installs no
+  packages, so the script and every file it loads import none (enforced by:
+  scripts/preview-approval-standalone.test.ts).
 - The workflows hold their tokens close
   ([ADR 0078](../adr/0078-workflows-hold-their-tokens-close.md)): every
   checkout keeps the token out of `.git/config` (`persist-credentials: false`),
