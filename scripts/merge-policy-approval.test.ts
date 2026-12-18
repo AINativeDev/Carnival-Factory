@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { defaultOwners, independentApprovers, type Review } from './merge-policy-approval.ts';
+import {
+  approvalsCountFrom,
+  defaultOwners,
+  independentApprovers,
+  type Review,
+} from './merge-policy-approval.ts';
 
 const SHA = 'a'.repeat(40);
 const OLD = 'b'.repeat(40);
@@ -12,7 +17,7 @@ const review = (login: string | null, state: string, commit_id = SHA): Review =>
   commit_id,
 });
 const approvers = (reviews: Review[], author = 'patrick') =>
-  independentApprovers(reviews, { owners: OWNERS, author, sha: SHA, heldSince: undefined });
+  independentApprovers(reviews, { owners: OWNERS, author, sha: SHA, notBefore: undefined });
 
 describe('defaultOwners', () => {
   it('reads the people on the line for everything, in lower case and in order', () => {
@@ -75,19 +80,59 @@ describe('independentApprovers', () => {
     expect(approvers([review('joe', 'COMMENTED')])).toEqual([]);
   });
 
-  it('counts, on a held pull request, only an approval given after the hold went on', () => {
+  it('counts only an approval given after the time it is told, when it is told one', () => {
     const at = (submitted_at?: string): Review[] => [
       { ...review('joe', 'APPROVED'), submitted_at },
     ];
-    const held = (reviews: Review[], heldSince?: string) =>
-      independentApprovers(reviews, { owners: OWNERS, author: 'patrick', sha: SHA, heldSince });
+    const from = (reviews: Review[], notBefore?: string) =>
+      independentApprovers(reviews, { owners: OWNERS, author: 'patrick', sha: SHA, notBefore });
     const hold = '2026-12-01T12:00:00Z';
-    expect(held(at('2026-12-01T12:00:01Z'), hold)).toEqual(['joe']);
-    expect(held(at('2026-12-01T11:59:59Z'), hold)).toEqual([]);
-    expect(held(at(hold), hold)).toEqual([]);
-    expect(held(at(), hold)).toEqual([]);
-    // Not held: when it was approved doesn't matter.
-    expect(held(at('2026-12-01T11:59:59Z'))).toEqual(['joe']);
-    expect(held(at())).toEqual(['joe']);
+    expect(from(at('2026-12-01T12:00:01Z'), hold)).toEqual(['joe']);
+    expect(from(at('2026-12-01T11:59:59Z'), hold)).toEqual([]);
+    expect(from(at(hold), hold)).toEqual([]);
+    expect(from(at(), hold)).toEqual([]);
+    // Told none: when it was approved doesn't matter.
+    expect(from(at('2026-12-01T11:59:59Z'))).toEqual(['joe']);
+    expect(from(at())).toEqual(['joe']);
+  });
+});
+
+describe('approvalsCountFrom', () => {
+  const forced = (created_at: string) => ({ event: 'head_ref_force_pushed', created_at });
+  const held = (created_at: string, event = 'labeled', name = 'needs-human') => ({
+    event,
+    label: { name },
+    created_at,
+  });
+
+  it('is nothing for a pull request never force-pushed and not held', () => {
+    expect(approvalsCountFrom([], false)).toBeUndefined();
+    // A hold that came off again, and another label, bound nothing.
+    const past = [held('2026-12-01T10:00:00Z'), held('2026-12-01T10:05:00Z', 'unlabeled')];
+    expect(approvalsCountFrom(past, false)).toBeUndefined();
+    expect(approvalsCountFrom([held('2026-12-01T10:00:00Z', 'labeled', 'tessl')], false)).toBe(
+      undefined,
+    );
+  });
+
+  it('is the last time its branch was force-pushed', () => {
+    const events = [forced('2026-12-01T10:00:00Z'), forced('2026-12-01T11:00:00Z')];
+    expect(approvalsCountFrom(events, false)).toBe('2026-12-01T11:00:00Z');
+  });
+
+  it('is the last time needs-human went on, while it is held', () => {
+    const events = [held('2026-12-01T10:00:00Z'), held('2026-12-01T11:00:00Z')];
+    expect(approvalsCountFrom(events, true)).toBe('2026-12-01T11:00:00Z');
+    const others = [held('2026-12-01T10:00:00Z', 'labeled', 'tessl')];
+    // Held with no record of when: later than any review.
+    expect(approvalsCountFrom(others, true)).toBe('9999');
+    expect(approvalsCountFrom([forced('2026-12-01T10:00:00Z')], true)).toBe('9999');
+  });
+
+  it('is the later of the two', () => {
+    const early = '2026-12-01T10:00:00Z';
+    const late = '2026-12-01T11:00:00Z';
+    expect(approvalsCountFrom([forced(early), held(late)], true)).toBe(late);
+    expect(approvalsCountFrom([held(early), forced(late)], true)).toBe(late);
   });
 });
