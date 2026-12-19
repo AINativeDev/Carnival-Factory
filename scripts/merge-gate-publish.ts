@@ -4,7 +4,7 @@
  */
 import { get, getAll, names, type GitHub, type Label } from './merge-gate-github.ts';
 import { closedSince } from './merge-gate-requests.ts';
-import { passedFullCi, type CiRun } from './pages-state.ts';
+import { latestFullCi, passedFullCi, type CiRun } from './pages-state.ts';
 
 /** Whether needs-human was last put on a pull request after `since`. */
 async function labelledSince(github: GitHub, number: number, since: number): Promise<boolean> {
@@ -21,17 +21,16 @@ async function labelledSince(github: GitHub, number: number, since: number): Pro
  * main only once it has (docs/adr/0100-the-map-publishes-after-full-ci.md),
  * so one dispatched at a merge leaves the map waiting; and the CI run the
  * gate asks for starts no deploy when it ends, since a run its token started
- * starts no workflows. A run that ended by `since` was there for that deploy
- * to read.
+ * starts no workflows. The newest full run decides, as it does for the
+ * deploy; one that ended by `since` was there for that deploy to read.
  */
 async function passedSince(github: GitHub, since: number): Promise<boolean> {
   type Runs = { workflow_runs: (CiRun & { updated_at: string })[] };
   const head = (await get<{ object: { sha: string } }>(github, 'git/ref/heads/main')).object.sha;
   const ci = `actions/workflows/ci.yml/runs?head_sha=${head}&per_page=20`;
-  const ended = (await get<Runs>(github, ci)).workflow_runs.filter(
-    (run) => new Date(run.updated_at).getTime() > since,
-  );
-  return passedFullCi(ended, head);
+  const latest = latestFullCi((await get<Runs>(github, ci)).workflow_runs, head);
+  if (!latest || !passedFullCi([latest], head)) return false;
+  return new Date(latest.updated_at).getTime() > since;
 }
 
 /**
@@ -63,7 +62,7 @@ export async function publishIfBehind(
       new Date(pull.merged_at).getTime() > lastPublished,
   );
   if (running.workflow_runs.length > 0) return true;
-  let stale = behind || merged || (await passedSince(github, lastPublished));
+  let stale = behind || merged;
   let ok = true;
   for (const number of held) {
     if (stale) break;
@@ -74,6 +73,9 @@ export async function publishIfBehind(
       ok = false;
     }
   }
+  // Read last, and only when nothing else says to publish: a failure to read
+  // main's CI must not stop a publish a merge or a hold already calls for.
+  stale ||= await passedSince(github, lastPublished);
   if (!stale) return ok;
   if (dryRun) console.log('would publish the map');
   else {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { scriptedGitHub, type Routes } from './merge-gate-fake-github.ts';
+import { HttpFailure, scriptedGitHub, type Routes } from './merge-gate-fake-github.ts';
 import { publishIfBehind } from './merge-gate-publish.ts';
 import { MAIN_HEAD, NOW } from './merge-gate-world.ts';
 
@@ -45,11 +45,16 @@ const world = (runs: unknown[], changes: Routes = {}): Routes => ({
   ...changes,
 });
 
-async function publish(routes: Routes, round: { merged?: boolean; dryRun?: boolean } = {}) {
+interface Round {
+  merged?: boolean;
+  dryRun?: boolean;
+  held?: number[];
+}
+async function publish(routes: Routes, round: Round = {}) {
   const github = scriptedGitHub(routes);
   const ok = await publishIfBehind(github.client, {
     merged: round.merged ?? false,
-    held: new Set(),
+    held: new Set(round.held),
     dryRun: round.dryRun ?? false,
   });
   const asked = github.requests.map((r) => `${r.method} ${r.path.split('?')[0] ?? ''}`);
@@ -87,6 +92,25 @@ describe('publishing the map once CI passed on main', () => {
   ])('takes %s for no check of main', async (_name, changes) => {
     expect((await publish(world([ci(2, changes)]))).dispatched).toBe(0);
     expect((await publish(world([ci(1), ci(2, changes)]))).dispatched).toBe(1);
+  });
+
+  it('goes by the newest full run, even one that ended before the last publish', async () => {
+    // The deploy reads the newest run too: an older one run again and passing changes nothing.
+    const failedBefore = ci(2, { conclusion: 'failure', updated_at: ago(40) });
+    expect((await publish(world([ci(1), failedBefore]))).dispatched).toBe(0);
+  });
+
+  it('still publishes for a held pull request when main’s CI can’t be read', async () => {
+    const held = {
+      'GET issues/7/events': [
+        { event: 'labeled', label: { name: 'needs-human' }, created_at: ago(5) },
+      ],
+      [CI]: new HttpFailure(502),
+    };
+    const { ok, asked, dispatched } = await publish(world([], held), { held: [7] });
+    expect({ ok, dispatched }).toEqual({ ok: true, dispatched: 1 });
+    expect(asked).not.toContain('GET actions/workflows/ci.yml/runs');
+    await expect(publish(world([], { [CI]: new HttpFailure(502) }))).rejects.toThrow('HTTP 502');
   });
 
   it('leaves it alone when no run has checked main’s commit, or a deploy is running', async () => {
