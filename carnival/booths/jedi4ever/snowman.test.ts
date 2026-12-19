@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Ctx } from './brushes';
-import { SNOWMAN_GAP, snowmanAt, snowmen, waveAngle, WAVE_REACH } from './snowman';
+import { bobbleSway, SNOWMAN_GAP, snowmanAt, snowmen, waveAngle, WAVE_REACH } from './snowman';
 
 describe('snowmanAt', () => {
   it('stands the same way every time it is asked', () => {
@@ -38,6 +38,21 @@ describe('waveAngle', () => {
     expect(Math.max(...angles)).toBeGreaterThan(0.3);
     expect(Math.min(...angles)).toBeLessThan(Math.max(...angles) - 0.3);
     expect(new Set(angles).size).toBeGreaterThan(1);
+  });
+});
+
+describe('bobbleSway', () => {
+  it('keeps the bobble still while the arm is down', () => {
+    expect(bobbleSway(0, 1.234)).toBe(0);
+  });
+
+  it('wobbles the bobble a little to and fro while he waves', () => {
+    const sways = [0, 0.1, 0.2, 0.3, 0.4].map((t) => bobbleSway(waveAngle(5, t), t));
+    expect(Math.max(...sways)).toBeGreaterThan(0.05);
+    expect(Math.min(...sways)).toBeLessThan(-0.05);
+    sways.forEach((sway) => {
+      expect(Math.abs(sway)).toBeLessThanOrEqual(0.15);
+    });
   });
 });
 
