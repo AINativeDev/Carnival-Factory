@@ -17,7 +17,9 @@ above it.
   in the picture. The snow
   and the dashboard stay bright on top.
 - **The snowman**: now and then a small snowman in a red scarf stands on the
-  snowbank and waves a twig arm as the van comes by (`snowman.ts`).
+  snowbank and waves a twig arm as the van comes by. He wears a little knitted
+  bobble hat, red like his scarf with a ribbed brim, and its white bobble
+  wobbles a little while he waves (`snowman.ts`).
 - **The robin**: every nine seconds a small robin hops along the dashboard's
   rim at the bottom of the scene, one way and then back the other, flicking its
   tail with each hop. It wears a tiny red scarf whose tail flutters out behind
