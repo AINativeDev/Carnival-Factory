@@ -69,15 +69,28 @@ words on a sign.
 
 ## See it before you finish
 
-The factory's sandbox can't start a browser, but you can still look. Write a
-throwaway script outside the repository that calls the booth's `draw` with a
-stand-in context recording each call, writes the frame as an SVG, and turns it
-into a PNG with a converter if one is installed (such as `rsvg-convert`). Look
-at the frame at rest, under the pointer, after a tap, mid-game and at the end,
-at full size and at about 80 pixels across, and fix what you see: glows that
-wash over a face, characters hidden behind scenery, text that overlaps, a
-silhouette that doesn't read small. Delete the script when you're done; never
-commit it.
+The factory's sandbox can't start a browser and has no SVG or PNG converter,
+but you can still look. One command draws a frame of the booth as a PNG, with
+plain `node` and nothing to install:
+
+```sh
+node scripts/craft/look-at-square.ts carnival/booths/<login> /tmp/booth.png [time] [x,y] [--tap=<ms>,…] [--size=80]
+```
+
+It plays the booth's frames from 0 to `time` milliseconds (1000 if left out,
+two minutes at most), as the map does, so a game's steps and what it remembers
+build up, and draws the last one. `x,y` puts the pointer over that share of
+the square across and down, from 0 to 1, without pressing; `--tap` taps there
+at each time listed, such as `--tap=500,900`. `--size` sets how many pixels
+across (480 if left out). Open the PNG to look at it. Text shows as one block a
+letter, and shadows, dashes, images and blend modes are left out, so judge
+where words stand and how shapes and colours read, not the lettering. Look at
+the frame at rest, under the pointer (`x,y`), just after a tap (a `--tap` a
+little before `time`), mid-game and at the end (more taps and a later `time`),
+at full size and at `--size=80`, and fix what you see: glows that wash over a
+face, characters hidden behind scenery, text that overlaps, a silhouette that
+doesn't read small. Don't write a script of your own for this, and never run
+`npx tsx` or `vitest --root /` to draw a frame.
 
 ## Finish
 
