@@ -63,6 +63,9 @@ full CI on the current commit of `main`, with a way to retry by hand.
 - A full run dispatched again on a commit that already passed holds the root
   until that run passes too.
 - The merge gate still asks for a publish after its own merge. That run finds
-  CI still going and leaves the root; the run CI starts when it finishes
-  publishes it. The gate's messages still say a booth is live when it merges,
+  CI still going and leaves the root. The CI run the gate asked for starts no
+  deploy when it finishes, since a run the gate's token started starts no
+  workflows, so the gate asks for the publish again on the first round after
+  full CI passed on `main` since the last successful deploy began. A person's
+  push needs none of this: its CI run starts the deploy. The gate's messages still say a booth is live when it merges,
   which is now early, and that is to change with the gate.

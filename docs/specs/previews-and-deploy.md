@@ -9,8 +9,10 @@ the page never calls GitHub.
 - **Preview build** runs on a pull request from this repository: one job
   builds `dist/` and uploads it, another runs the smoke test and uploads its
   screenshots. Pull requests from forks get no preview.
-- **Deploy to GitHub Pages** runs when CI succeeds on main (its push's run or
-  a dispatched one), on a successful Preview build, when a review changes
+- **Deploy to GitHub Pages** runs when CI succeeds on main (its push's run, or
+  one a person dispatched; after a run the merge gate dispatched, the gate
+  dispatches the deploy itself, see [auto-merge-gate.md](auto-merge-gate.md)),
+  on a successful Preview build, when a review changes
   (through **Merge policy wake**), a pull request closed
   unmerged or `needs-human` going on or off one, an issue event on a
   `booth-request` issue, and by hand. It no longer runs on the push itself. It

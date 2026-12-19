@@ -25,7 +25,13 @@ every check passes on its head commit. Any doubt sends it to a person.
   link is empty. It's part of the one comment, so it starts no Loop or
   workflow of its own.
 - When the map is behind an auto-merge, or `needs-human` went on a pull
-  request since the last Pages run, it dispatches the Pages workflow.
+  request since the last Pages run, it dispatches the Pages workflow. It
+  dispatches it again once full CI passed on `main`'s commit after the last
+  successful Pages run began: the deploy publishes `main` only after full CI
+  ([ADR 0100](../adr/0100-the-map-publishes-after-full-ci.md)), so the run
+  dispatched at the merge leaves the map waiting, and the CI run the gate
+  asks for starts no deploy when it ends (enforced by:
+  scripts/merge-gate-publish.ts, scripts/merge-gate-publish.test.ts).
 - Once a day the digest opens an issue listing the pull requests labelled
   `auto-merged` that merged in the last 24 hours, with a note on how to
   switch a booth off. Titles are stripped of Markdown and @mentions.
