@@ -4,5 +4,11 @@
     "issue": 481,
     "spot": 25,
     "stage": "almost"
+  },
+  {
+    "login": "wycott",
+    "issue": 528,
+    "spot": 26,
+    "stage": "building"
   }
 ]
