@@ -1,5 +1,5 @@
 import { createPrivateKey, generateKeyPairSync, sign } from 'node:crypto';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { publicKeyOf, readVote } from './assessment-vote.ts';
 
 /**
@@ -92,6 +92,9 @@ describe('a signed text that is no vote', () => {
     ['an unknown kind', { kind: 'attraction' }],
     ['no kind', { kind: undefined }],
     ['a time that is no text', { at: ['2026-12-03T12:00:00.000Z'] }],
+    // JSON can write an object that cannot be read as text at all, and it must not stop settling.
+    ['a time that cannot be read as text', { at: { toString: null } }],
+    ['a list of times that cannot be read as text', { at: [{ toString: null }] }],
     ['a time written another way', { at: '2026-12-03 12:00' }],
     ['a time with more after it', { at: '2026-12-03T12:00:00.000Z!' }],
     ['a time with more before it', { at: ' 2026-12-03T12:00:00.000Z' }],
@@ -108,5 +111,35 @@ describe('a signed text that is no vote', () => {
     ['an unknown way of asking', { ask: 'demand' }],
   ])('has %s', (_what, change) => {
     expect(reads(change)).toBeUndefined();
+  });
+});
+
+describe('the rules a vote is read by', () => {
+  it('are set up as the module loads, and know every verdict, way of asking and field', async () => {
+    // Loaded afresh, so its lists of verdicts, asks and fields are made inside this test.
+    vi.resetModules();
+    const fresh = await import('./assessment-vote.ts');
+    const signed = (vote: Record<string, unknown>) => {
+      const text = JSON.stringify({ ...accept, ...vote });
+      const signature = sign(null, Buffer.from(text), KEY).toString('base64');
+      return fresh.readVote(text, signature, LISTED);
+    };
+    const full = {
+      verdict: 'needs-info',
+      ask: 'proposal',
+      what: 'a robin',
+      proposal: 'A robin that hops.',
+      options: ['a robin', 'a wren'],
+      reason: 'It hops.',
+      instead: 'A wren.',
+    };
+    expect(signed(full)).toEqual({ ...accept, ...full });
+    for (const verdict of ['accept', 'needs-info', 'decline'])
+      expect(signed({ verdict })).toMatchObject({ verdict });
+    for (const ask of ['proposal', 'question', 'booth-first'])
+      expect(signed({ verdict: 'needs-info', ask })).toMatchObject({ ask });
+    expect(signed({ '': 1 })).toBeUndefined();
+    expect(signed({ verdict: '' })).toBeUndefined();
+    expect(signed({ ask: '' })).toBeUndefined();
   });
 });
