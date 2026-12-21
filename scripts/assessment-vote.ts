@@ -46,15 +46,12 @@ const ASKS = ['proposal', 'question', 'booth-first'];
  * the one spelling, in a year of four digits, so times sort as text and
  * settling can count from them.
  */
-const isMoment = (value: unknown) => {
-  // Read as text with no check that it is one: only a string can equal what toISOString writes.
-  const text = String(value);
-  return (
-    /^\d{4}-/.test(text) &&
-    !Number.isNaN(Date.parse(text)) &&
-    new Date(text).toISOString() === value
-  );
-};
+const isMoment = (value: unknown) =>
+  // Text first: JSON can write an object such as { "toString": null } that throws when read as text.
+  typeof value === 'string' &&
+  /^\d{4}-/.test(value) &&
+  !Number.isNaN(Date.parse(value)) &&
+  new Date(value).toISOString() === value;
 const FIELDS = new Set([
   'issue',
   'assessor',

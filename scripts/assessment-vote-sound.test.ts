@@ -92,6 +92,9 @@ describe('a signed text that is no vote', () => {
     ['an unknown kind', { kind: 'attraction' }],
     ['no kind', { kind: undefined }],
     ['a time that is no text', { at: ['2026-12-03T12:00:00.000Z'] }],
+    // JSON can write an object that cannot be read as text at all, and it must not stop settling.
+    ['a time that cannot be read as text', { at: { toString: null } }],
+    ['a list of times that cannot be read as text', { at: [{ toString: null }] }],
     ['a time written another way', { at: '2026-12-03 12:00' }],
     ['a time with more after it', { at: '2026-12-03T12:00:00.000Z!' }],
     ['a time with more before it', { at: ' 2026-12-03T12:00:00.000Z' }],
