@@ -11,6 +11,14 @@ way, so a later change can tell a deliberate choice from an accident.
   questions; it becomes **Accepted** when it's made.
 - Number them in order and never reuse a number. To change a decision, add a
   new record and mark the old one **Superseded by** it; don't rewrite history.
+- A record replaced wholly or in part changes only its `Status:` line and its
+  row below, as [0037](0037-carnival-factory-and-plain-words.md)'s Status line
+  does for a part. The rest of it stays as it was.
+- Before adding a record, look below for a **Proposed** one on the same
+  question. A new record that settles it marks it **Superseded by** itself, or
+  the Proposed one is accepted in place instead.
+- Consequences claim only what the change enforces. A time bound, an absolute
+  ("never", "always") or a ratio names what enforces it, or states its limit.
 - Keep them short: the decision, the alternatives turned down and the
   consequences. How the result behaves belongs in its spec, which the record
   links. Link the pull requests that carried it out.
