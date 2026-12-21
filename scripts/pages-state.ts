@@ -76,11 +76,16 @@ export interface CiRun {
  * still going, takes the pass back.
  */
 export function passedFullCi(runs: readonly CiRun[], sha: string): boolean {
-  const latest = runs
+  const latest = latestFullCi(runs, sha);
+  return latest?.status === 'completed' && latest.conclusion === 'success';
+}
+
+/** The newest run that checks main's commit `sha` in full, whatever it found, if there is one. */
+export function latestFullCi<Run extends CiRun>(runs: readonly Run[], sha: string) {
+  return runs
     .filter((run) => run.head_sha === sha && run.head_branch === 'main')
     .filter((run) => run.event === 'push' || run.event === 'workflow_dispatch')
-    .reduce<CiRun | undefined>((kept, run) => (kept && kept.id > run.id ? kept : run), undefined);
-  return latest?.status === 'completed' && latest.conclusion === 'success';
+    .reduce<Run | undefined>((kept, run) => (kept && kept.id > run.id ? kept : run), undefined);
 }
 
 /* v8 ignore start -- the command line: GitHub, through gh, and standard input */

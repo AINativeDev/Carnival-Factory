@@ -4,6 +4,7 @@
  */
 import { get, getAll, names, type GitHub, type Label } from './merge-gate-github.ts';
 import { closedSince } from './merge-gate-requests.ts';
+import { latestFullCi, passedFullCi, type CiRun } from './pages-state.ts';
 
 /** Whether needs-human was last put on a pull request after `since`. */
 async function labelledSince(github: GitHub, number: number, since: number): Promise<boolean> {
@@ -16,10 +17,28 @@ async function labelledSince(github: GitHub, number: number, since: number): Pro
 }
 
 /**
+ * Whether full CI passed on main's commit after `since`. The deploy publishes
+ * main only once it has (docs/adr/0100-the-map-publishes-after-full-ci.md),
+ * so one dispatched at a merge leaves the map waiting; and the CI run the
+ * gate asks for starts no deploy when it ends, since a run its token started
+ * starts no workflows. The newest full run decides, as it does for the
+ * deploy; one that ended by `since` was there for that deploy to read.
+ */
+async function passedSince(github: GitHub, since: number): Promise<boolean> {
+  type Runs = { workflow_runs: (CiRun & { updated_at: string })[] };
+  const head = (await get<{ object: { sha: string } }>(github, 'git/ref/heads/main')).object.sha;
+  const ci = `actions/workflows/ci.yml/runs?head_sha=${head}&per_page=20`;
+  const latest = latestFullCi((await get<Runs>(github, ci)).workflow_runs, head);
+  if (!latest || !passedFullCi([latest], head)) return false;
+  return new Date(latest.updated_at).getTime() > since;
+}
+
+/**
  * Publishes the map if an auto-merge, or needs-human going on a pull request
  * (which moves its booth's construction site to "Waiting for a maintainer"),
- * is newer than the last successful Pages run. A merge or a label by this
- * workflow's token starts no other workflows, so this is how the map updates.
+ * is newer than the last successful Pages run, or full CI passed on main since
+ * that run. A merge or a label by this workflow's token starts no other
+ * workflows, so this is how the map updates.
  * Both are read from GitHub rather than remembered, so every run retries a
  * dispatch that failed or was skipped while a deploy was already running.
  * `merged` says this round merged a booth, and `held` are the pull requests
@@ -54,6 +73,9 @@ export async function publishIfBehind(
       ok = false;
     }
   }
+  // Read last, and only when nothing else says to publish: a failure to read
+  // main's CI must not stop a publish a merge or a hold already calls for.
+  stale ||= await passedSince(github, lastPublished);
   if (!stale) return ok;
   if (dryRun) console.log('would publish the map');
   else {
