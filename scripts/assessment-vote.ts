@@ -46,11 +46,15 @@ const ASKS = ['proposal', 'question', 'booth-first'];
  * the one spelling, in a year of four digits, so times sort as text and
  * settling can count from them.
  */
-const isMoment = (value: unknown) =>
-  typeof value === 'string' &&
-  /^\d{4}-/.test(value) &&
-  !Number.isNaN(Date.parse(value)) &&
-  new Date(value).toISOString() === value;
+const isMoment = (value: unknown) => {
+  // Read as text with no check that it is one: only a string can equal what toISOString writes.
+  const text = String(value);
+  return (
+    /^\d{4}-/.test(text) &&
+    !Number.isNaN(Date.parse(text)) &&
+    new Date(text).toISOString() === value
+  );
+};
 const FIELDS = new Set([
   'issue',
   'assessor',
@@ -89,11 +93,13 @@ const short = (value: unknown, max: number) =>
 
 /** What a text says as JSON, or undefined when it isn't JSON. */
 function parsed(text: string): unknown {
+  let value: unknown;
   try {
-    return JSON.parse(text);
+    value = JSON.parse(text);
   } catch {
-    return undefined;
+    // Not JSON, so it stays undefined: a catch that said so would be a change no test could catch.
   }
+  return value;
 }
 
 /** A vote's text as a vote, when it is exactly one: every field known, of its kind and within its limit. */
