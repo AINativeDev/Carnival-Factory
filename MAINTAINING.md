@@ -10,10 +10,18 @@ Some of the rules live in the repository's settings, not its code:
 
 - A ruleset, **Protect main**, requires a pull request and the **check** (from
   **CI**) and **ownership** (from **Booth ownership**) status checks, and blocks
-  force pushes and deleting `main`. It requires no approvals for now, so a
-  maintainer can merge a green pull request straight away. To require one, set
-  the ruleset's required approvals to 1 and turn on **Require review from Code
-  Owners**.
+  force pushes and deleting `main`. **Require review from Code Owners** is on,
+  with stale approvals dismissed and the required approvals at 0, so every
+  change outside `carnival/booths/` needs the approval of a code owner other
+  than its author: [`.github/CODEOWNERS`](.github/CODEOWNERS) lists who may
+  approve, and gives booths no owner, so a booth still merges on its own.
+- The **Merge policy** workflow reports a third status, `carnival/merge-policy`,
+  on every pull request ([spec](docs/specs/merge-policy.md),
+  [ADR 0099](docs/adr/0099-github-enforces-the-merge-decision.md)). It is not
+  required yet. To require it, add `carnival/merge-policy` to the ruleset's
+  status checks, with **GitHub Actions** as its source. From then on, if the
+  reporter breaks, nothing can merge, its own fix included: take the status
+  off the ruleset, merge the fix, see it report again, and put it back.
 - **Settings → Actions → General** requires approval for workflows from all
   outside contributors, not only first-time ones, and the workflow token is
   read-only by default.
@@ -58,6 +66,15 @@ To add a maintainer, find their numeric GitHub user id
 `MAINTAINERS` in `scripts/ownership.ts` with that id, and add the id to each
 `event.sender.id` list in `tessl.json`. Maintainers are checked by id, because
 a login can be renamed and taken by someone else.
+
+A code owner is not a maintainer. The people on `.github/CODEOWNERS`' first
+line may approve a change to shared files. That gives them none of a
+maintainer's standing with the factory: the **Booth ownership** check still
+fails a pull request of theirs that changes shared files, and the factory
+doesn't act on their labels or comments. It is no limit on what GitHub lets
+them do, though. A code owner needs write access to the repository, and write
+access can push branches and merge any pull request that meets the ruleset, so
+list only people you'd trust with both.
 
 To let the factory build a participant's issue that changes more than their
 booth, such as the map's scenery, add `tessl` to it yourself: the **Booth

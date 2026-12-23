@@ -6,6 +6,21 @@
 import { get, getAll, names, type GitHub, type Issue, type Pull } from './merge-gate-github.ts';
 import { linkedIssue } from './ownership.ts';
 
+/** The account the factory opens its pull requests as. */
+export const FACTORY = 'tessl-app[bot]';
+
+/**
+ * Whether the factory opened `pull` from one of its own branches of this
+ * repository: its account, a `tessl/` branch, and no fork.
+ */
+export function fromFactory(pull: Pull, repository: string): boolean {
+  return (
+    pull.user.login === FACTORY &&
+    pull.head.ref.startsWith('tessl/') &&
+    pull.head.repo?.full_name === repository
+  );
+}
+
 /**
  * The request issue a factory pull request builds, if it's a booth request by
  * a person. Level requests and bots' issues never merge on their own.

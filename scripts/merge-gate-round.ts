@@ -8,11 +8,11 @@ import { SETTINGS } from '../src/settings.ts';
 import { evaluateGate, gateComment } from './booth-gate.ts';
 import { closeRequest, holdForPerson, mergePull, upsertChecklist } from './merge-gate-actions.ts';
 import { holdsForPerson } from './merge-gate-decision.ts';
-import { FACTORY, gatherFacts } from './merge-gate-facts.ts';
+import { gatherFacts } from './merge-gate-facts.ts';
 import { getAll, type GitHub, type Pull } from './merge-gate-github.ts';
 import { checkMainIfBehind } from './merge-gate-check-main.ts';
 import { publishIfBehind } from './merge-gate-publish.ts';
-import { boothRequest } from './merge-gate-requests.ts';
+import { boothRequest, fromFactory } from './merge-gate-requests.ts';
 
 interface Round {
   github: GitHub;
@@ -67,11 +67,7 @@ export async function runMergeGate(
   };
   let ok = true;
   for (const pull of await getAll<Pull>(github, 'pulls?state=open')) {
-    const fromFactory =
-      pull.user.login === FACTORY &&
-      pull.head.ref.startsWith('tessl/') &&
-      pull.head.repo?.full_name === repository;
-    if (!fromFactory) continue;
+    if (!fromFactory(pull, repository)) continue;
     try {
       await gate(round, pull);
     } catch (error) {

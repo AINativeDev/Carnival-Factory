@@ -99,7 +99,7 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0051](0051-booth-only-smoke.md) | A booth-only pull request runs only its booth's browser tests | Accepted |
 | [0052](0052-no-hourly-limit.md) | No hourly limit on a person's booth merges | Accepted |
 | [0053](0053-square-only-check.md) | A booth-only or level-only pull request checks just that folder | Accepted |
-| [0054](0054-history-only-after-a-merge.md) | Read the squares' history only after a merge | Accepted |
+| [0054](0054-history-only-after-a-merge.md) | Read the squares' history only after a merge | Accepted, superseded in part by 0100 |
 | [0055](0055-levels-and-year-in-review-behind-flags.md) | Levels and the Year in Review wait behind feature flags | Accepted; its Year in Review part superseded by [0071](0071-remove-switched-off-features.md) |
 | [0056](0056-peoples-choice-behind-a-flag.md) | People's Choice waits behind a feature flag | Superseded by [0071](0071-remove-switched-off-features.md) |
 | [0057](0057-a-visit-is-the-booth-not-a-room.md) | A visit is the booth, not a room | Accepted |
@@ -143,3 +143,7 @@ way, so a later change can tell a deliberate choice from an accident.
 | [0095](0095-one-assessors-question-goes-to-the-author.md) | One assessor's question goes to the author | Accepted |
 | [0096](0096-a-wider-frame-budget-for-the-map-on-ci.md) | A wider frame budget for the map on CI | Accepted |
 | [0097](0097-the-risk-check-holds-for-its-named-reasons.md) | The risk check holds a booth for its named reasons only | Accepted |
+| [0098](0098-squares-in-view-always-run.md) | Squares in view always run | Accepted |
+| [0099](0099-github-enforces-the-merge-decision.md) | GitHub enforces the merge decision, through one status | Proposed |
+| [0100](0100-the-map-publishes-after-full-ci.md) | The live map publishes after full CI passes on main | Proposed |
+| [0101](0101-previews-of-shared-code-wait-for-a-code-owner.md) | Previews of shared code wait for a code owner | Proposed |

@@ -1,0 +1,76 @@
+name: Merge policy
+
+# Reports the commit status carnival/merge-policy on every open pull request's
+# head commit: success when a code owner other than its author approved that
+# commit, or when it is the factory's pull request for a booth and the merge
+# gate would merge it; failure for a hold or a failed step; pending otherwise
+# (docs/specs/merge-policy.md). The Protect main ruleset can require the
+# status, so a direct merge can't skip the gate's decision.
+#
+# It only reports. It has no permission to merge, label, comment or deploy:
+# the one thing its token may write is a commit status.
+#
+# It runs main's own code on every trigger: none of these events runs a pull
+# request's copy of a workflow. A review does, so merge-policy-wake.yml starts
+# on it with no permissions at all, and this starts when that one finishes.
+on:
+  workflow_run:
+    workflows: [CI, Preview build, Booth ownership, Merge policy wake]
+    types: [completed]
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled, ready_for_review]
+  # A request that changes after it was accepted no longer counts as accepted.
+  issues:
+    types: [edited, labeled, unlabeled, closed, reopened]
+  issue_comment:
+    types: [created, edited, deleted]
+  # When the Tessl Reviewer's check finishes.
+  check_run:
+    types: [completed]
+  # Snyk reports its code scan as a commit status.
+  status:
+  # Whatever an event missed, such as main moving under an open pull request.
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: merge-policy
+  cancel-in-progress: false
+
+jobs:
+  report:
+    # Of all check runs, only the Tessl Reviewer's finishing is news here; of
+    # all statuses, only Snyk's result. This job's own status starts nothing:
+    # GitHub starts no workflow for what a workflow's token did.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'check_run' || github.event.check_run.name == 'Tessl Reviewer') &&
+      (github.event_name != 'status' || (github.event.context == 'code/snyk (Tessl)' &&
+      github.event.state != 'pending'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      checks: read
+      actions: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Keep the token out of .git/config, where the code that runs next could read it.
+          persist-credentials: false
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      # No install scripts: this job may write a status (ADR 0078).
+      - run: npm ci --ignore-scripts
+      - run: node scripts/report-merge-policy.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

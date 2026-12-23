@@ -1,6 +1,7 @@
 /**
- * The waving snowman: a small snowman in a red scarf who stands at the
- * roadside now and then along the run and waves as the van goes by.
+ * The waving snowman: a small snowman in a red scarf and a knitted bobble
+ * hat to match, who stands at the roadside now and then along the run and
+ * waves as the van goes by.
  */
 import { chance } from './game';
 import { circle, colors, polygon, type Ctx } from './brushes';
@@ -26,7 +27,32 @@ export function waveAngle(ahead: number, time: number): number {
   return 0.9 + 0.5 * Math.sin(time * 9);
 }
 
-/** One snowman: three snowballs, a coal face, a carrot nose, a red scarf and a waving twig arm. */
+/** How far the hat's bobble leans sideways, in snowman units: still while the arm is down, a little wobble behind the wave. */
+export function bobbleSway(wave: number, time: number): number {
+  if (wave === 0) return 0;
+  return 0.12 * Math.sin(time * 9 - 0.6);
+}
+
+/** The red knitted bobble hat on a head centred at `headY`: a ribbed brim, a round crown and a white bobble that sways. */
+function bobbleHat(ctx: Ctx, x: number, headY: number, u: number, sway: number) {
+  const brimY = headY - u * 0.25;
+  ctx.fillStyle = colors.berry;
+  ctx.beginPath();
+  ctx.ellipse(x, brimY, u * 0.36, u * 0.32, 0, Math.PI, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(x - u * 0.4, brimY - u * 0.02, u * 0.8, u * 0.14);
+  // Fine ribs across the brim read as knitting, even small.
+  ctx.fillStyle = colors.ink;
+  ctx.globalAlpha = 0.25;
+  for (let rib = -3; rib <= 3; rib += 1) {
+    ctx.fillRect(x + rib * u * 0.11 - u * 0.01, brimY - u * 0.02, u * 0.02, u * 0.14);
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = colors.snow;
+  circle(ctx, x + sway * u, brimY - u * 0.38 + Math.abs(sway) * u * 0.3, u * 0.13);
+}
+
+/** One snowman: three snowballs, a coal face, a carrot nose, a red scarf, a bobble hat and a waving twig arm. */
 function snowman(size: number, d: number, side: number, dist: number, time: number): Roadside {
   const at = project(size, d, side * VERGE, dist);
   const u = at.scale * size * 0.1;
@@ -75,6 +101,7 @@ function snowman(size: number, d: number, side: number, dist: number, time: numb
         ],
         colors.gingerbread,
       );
+      bobbleHat(ctx, at.x, at.y - u * 2.45, u, bobbleSway(wave, time));
     },
   };
 }

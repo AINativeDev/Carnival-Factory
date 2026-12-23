@@ -286,6 +286,12 @@ scripts/
                             (plain functions)
   assessment-apply.ts       the Assessment workflow's command: settles every request
                             with votes waiting
+  merge-policy.ts           what the carnival/merge-policy status says about a pull
+                            request (plain functions); merge-policy-facts.ts,
+                            merge-policy-approval.ts, merge-policy-approvers.ts and
+                            merge-policy-checks.ts gather what it decides on
+  report-merge-policy.ts    the Merge policy workflow's command: posts that status on
+                            every open pull request
   square-size.ts            the size budget for every square
   share-pages.ts            the link-preview page the build writes for every square,
                             and for the factory's numbers
@@ -302,7 +308,10 @@ scripts/
   ticket-handoff.ts         how the weekly, daily and main guard runs file their issue and
                             hand it to the implement loop, whatever an earlier run left
   main-broken.ts            the issue the main guard files when CI fails on main
-  pages-state.ts            what the deploy may trust of the gh-pages branch it builds on
+  pages-state.ts            what the deploy may trust of the gh-pages branch it builds on,
+                            and whether full CI passed on the commit of main it publishes
+  preview-approval.ts       whether a pull request's preview may be published: a booth's
+                            at once, anything else once a code owner approved it
   request-progress.ts       the one comment that tells a requester how far their request is
   write-pending.ts          reads the accepted booth requests from the GitHub API and
                             writes pending.json before the deploy's build (previews have none)

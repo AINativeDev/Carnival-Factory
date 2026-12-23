@@ -22,6 +22,7 @@ jobs:
     concurrency:
       group: ticket-handoff-tessl-docs
       cancel-in-progress: false
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -33,6 +34,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+          package-manager-cache: false
       - name: File or update the Tessl docs issue
         env:
           GH_TOKEN: ${{ github.token }}

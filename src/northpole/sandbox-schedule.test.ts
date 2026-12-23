@@ -57,12 +57,21 @@ describe('which frames keep running', () => {
   });
 
   it('makes room for a frame that starts, releasing the least recently drawn', async () => {
-    const { startRunning, stopRunning, MAX_LIVE_FRAMES } = await schedule();
+    const { startRunning, stopRunning, MAX_LIVE_FRAMES, IN_VIEW_MS } = await schedule();
     const frames = Array.from({ length: MAX_LIVE_FRAMES }, (_, i) => running(stopRunning, i));
     for (const frame of frames) startRunning(frame);
     expect(frames.filter((frame) => frame.release.mock.calls.length)).toEqual([]);
-    startRunning(running(stopRunning, MAX_LIVE_FRAMES));
+    vi.advanceTimersByTime(MAX_LIVE_FRAMES + IN_VIEW_MS);
+    startRunning(running(stopRunning));
     expect(frames.filter((frame) => frame.release.mock.calls.length)).toEqual([frames[0]]);
+  });
+
+  it('starts a square that comes into view without releasing any other in view', async () => {
+    const { startRunning, stopRunning, MAX_LIVE_FRAMES } = await schedule();
+    const frames = Array.from({ length: MAX_LIVE_FRAMES }, () => running(stopRunning));
+    for (const frame of frames) startRunning(frame);
+    startRunning(running(stopRunning));
+    expect(frames.filter((frame) => frame.release.mock.calls.length)).toEqual([]);
   });
 
   it('forgets a frame stopped by hand, so it is never released again', async () => {
