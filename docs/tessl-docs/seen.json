@@ -183,13 +183,16 @@
     "https://docs.tessl.io/changelog-web#update-2026-10-30-weekly-update",
     "https://docs.tessl.io/changelog-web#update-2026-11-06-weekly-update",
     "https://docs.tessl.io/changelog-web#update-2026-11-13-weekly-update",
-    "https://docs.tessl.io/changelog-web#update-2026-11-20-weekly-update"
+    "https://docs.tessl.io/changelog-web#update-2026-11-20-weekly-update",
+    "https://docs.tessl.io/changelog-web#update-2026-11-27-new-features",
+    "https://docs.tessl.io/changelog-web#update-2026-12-04-new-features",
+    "https://docs.tessl.io/changelog-web#update-2026-12-18-new-features"
   ],
   "pages": {
     "https://docs.tessl.io/automations/cloud-setup-hook.md": "b63059f52e8af3bc3cd03aca637e132610780382e5aa9d50fa20f9a3fdeed853",
     "https://docs.tessl.io/automations/factory-on-public-repositories.md": "7b56f41186435e7f497e54981a654c83fb135291aa3b076b738cf464426b71d6",
     "https://docs.tessl.io/codifying-and-enforcing/verifiers-overview.md": "87641f9be7c3e6e26fda66adb8a7a2a19e7163d79ae809a50533f1ab1e4f4268",
-    "https://docs.tessl.io/reference/actions-triggers-schedules.md": "9bdb5725b83ed07556c740a8624915dbd5b62d0e46ba1706cba0c01a592151eb",
+    "https://docs.tessl.io/reference/actions-triggers-schedules.md": "6d4e2392e5d568af7a846039e8ab3314910a60fecc22eaecc6047b1a4c38a79a",
     "https://docs.tessl.io/reference/configuration.md": "2094336a8cc4b2a76916aeec312a55137c8412e427b16c84737901be7e0195a4",
     "https://docs.tessl.io/schedules/validate-in-ci.md": "ae7cc4f3327c0e578fdab7332b2fa4e869e6ba788a8fb9f036fd3671977321d2",
     "https://docs.tessl.io/tutorials/setting-up-agentic-code-review.md": "978ed67305a036eb462c2d6dcc2c075e6161c06017b155686dcc622c66fb0b16"
